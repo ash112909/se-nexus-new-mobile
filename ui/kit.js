@@ -78,7 +78,7 @@
     });
   };
   // the lines waiting to be ordered for a work order
-  ARA.woLines = function (id) { return (ARA.state.cart || []).filter(function (l) { return l.wo === id; }); };
+  ARA.woLines = function (id) { return ARA.woCart(id).filter(function (c) { return !c.replacedBy; }); };
   // 1208 (owner; web's part card: Add to work order and Save to list). ARA.addSheet(pn): 1 sheet for where a part goes.
   // Quantity, then Work order: Add to the current work order (1 tap), Add to a different work order (the open ones),
   // Create new work order (New order, then the part is added to it); List: Add to a list (each list, "On list" when
@@ -290,7 +290,7 @@
     ['home', 'Home', 'home'], ['clipboard-list', 'Work Orders', 'work-orders'],
     ['shopping-cart-check', 'Approvals', 'approvals'], ['time-past', 'Orders', 'work-orders'], ['truck-side', 'Fleet', 'fleet'],
     ['barcode-read', 'Scan Asset Tag', 'scan'],
-    ['#', 'Parts'], ['search', 'Search Parts', 'search'], ['grid-alt', 'Parts Catalog', 'suppliers'], ['star', 'Recommended Parts', 'recommended'], ['list', 'Shopping Lists', 'lists'], ['shopping-cart', 'Cart', 'cart'],
+    ['#', 'Parts'], ['search', 'Search Parts', 'search'], ['grid-alt', 'Parts Catalog', 'suppliers'], ['star', 'Recommended Parts', 'recommended'], ['list', 'Shopping Lists', 'lists'],
     ['#', 'Knowledge'], ['book-alt', 'Manuals & Docs', 'manuals'], ['notebook', 'Knowledge Base', 'kb'], ['bell', 'Notifications', 'notifications'], ['pulse', 'Diagnostics', null],
   ];
 })();

@@ -51,7 +51,7 @@ ARA.views.order = function (el, p) {
     ARA.toWO(live ? o.wo : null, function (id) {
       o.items.forEach(function (i) { ARA.addToCart(i.pn, i.qty, id, { backorderAccepted: false }); });
       ARA.toast('Added to work order #' + id + '. Review current parts and availability.', 'clipboard-list');
-      ARA.go('cart', { wo: id });
+      ARA.go('work-order', { id: id });
     });
   });
 };

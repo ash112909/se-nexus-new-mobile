@@ -9,7 +9,7 @@
   'use strict';
   var D = window.ARA_DATA;
   // demo state survives a reload within the tab (sessionStorage); a fresh tab starts clean
-  function fresh() { return { location: 'all', signedIn: false, cart: [], approved: {}, returned: {}, read: {}, placed: [], cancelled: {}, newWOs: [], nextPO: null, ctx: {}, lists: null, pushAsked: false, search: {}, stockUsed: {}, submissions: {}, nextLine: 1, nextPick: 0, transfers: 4410, returnTo: null }; }
+  function fresh() { return { location: 'all', signedIn: false, cart: [], approved: {}, returned: {}, read: {}, placed: [], cancelled: {}, newWOs: [], nextPO: null, ctx: {}, lists: null, pushAsked: false, search: {}, stockUsed: {}, submissions: {}, nextLine: 1, nextPick: 0, transfers: 4410, returnTo: null, woCart: {}, woEdits: {}, archived: {} }; }
   function load() {
     try { var s = JSON.parse(sessionStorage.getItem('ara-1015-m-state')); if (s) return Object.assign(fresh(), s); } catch (e) { /* private mode */ }
     return fresh();
@@ -69,7 +69,18 @@
   };
   ARA.loc = function (id) { return D.locations.find(function (l) { return l.id === id; }); };
   ARA.wo = function (id) { return ARA.allWorkOrders().find(function (w) { return w.id === id; }); };
-  ARA.allWorkOrders = function () { return ARA.state.newWOs.concat(D.workOrders); };
+  // 1208 (owner, as web SE.allWorkOrders): edits made on the work order (status, priority, assignee, due,
+  // submitted orders) lay over the record
+  ARA.allWorkOrders = function () {
+    var ed = ARA.state.woEdits || {};
+    return ARA.state.newWOs.concat(D.workOrders).map(function (w) { return ed[w.id] ? Object.assign({}, w, ed[w.id].set) : w; });
+  };
+  // 1208 (owner, as web): each work order has its own cart (state.woCart[id]), seeded from the record's cart
+  ARA.woCart = function (id) {
+    var wc = ARA.state.woCart || (ARA.state.woCart = {});
+    if (!wc[id]) { var w = D.workOrders.concat(ARA.state.newWOs).find(function (x) { return x.id === id; }); wc[id] = w && w.cart ? JSON.parse(JSON.stringify(w.cart)) : []; }
+    return wc[id];
+  };
   ARA.approval = function (id) { return D.approvals.find(function (a) { return a.order === id; }); };
   ARA.pendingApprovals = function () { return D.approvals.filter(function (a) { return !ARA.state.approved[a.order] && !ARA.state.returned[a.order]; }); };
   ARA.orders = function () { return ARA.state.placed.concat(D.orders); };
@@ -277,7 +288,7 @@
   // label is the title of the previous screen in this session's stack (as iOS does), "Back" when that title is long.
   // Opened directly (no previous screen), the label is the screen's logical parent and the button goes there.
   var titles = {};
-  var ROUTE_TITLES = { home: 'Home', search: 'Search', suppliers: 'Catalog', supplier: 'Supplier', machine: 'Model', category: 'Parts', part: 'Part', cart: 'Cart', checkout: 'Checkout', placed: 'Orders',
+  var ROUTE_TITLES = { home: 'Home', search: 'Search', suppliers: 'Catalog', supplier: 'Supplier', machine: 'Model', category: 'Parts', part: 'Part', cart: 'Cart', checkout: 'Checkout', 'wo-order': 'Place order', placed: 'Orders',
     orders: 'Orders', order: 'Order', 'work-orders': 'Work Orders', 'work-order': 'Work Order', 'wo-new': 'New Work Order', approvals: 'Approvals', approval: 'Approval', notifications: 'Notifications',
     manuals: 'Manuals', manual: 'Document', kb: 'Knowledge Base', article: 'Article', notice: 'Notice', fleet: 'Fleet', asset: 'Unit', lists: 'Lists', list: 'List', 'list-edit': 'List', recommended: 'Recommended', scan: 'Scan', push: 'Notifications' };
   function routeTitle(h) { var n = (h || '').replace(/^#\/?/, '').split('?')[0]; return ROUTE_TITLES[n] || 'Back'; }

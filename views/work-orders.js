@@ -30,6 +30,7 @@
     var l = ARA.workOrders().slice();
     return l.filter(function (w) { return !ARA.state.cancelled[w.id]; }).concat(l.filter(function (w) { return ARA.state.cancelled[w.id]; }));
   };
+  W.archived = function (w) { return !!(ARA.state.archived || {})[w.id]; };
   W.FILTERS = ['All', 'Open', 'In progress', 'Awaiting approval', 'Done'];
   W.priority = function (p) { return '<span class="wo-pri p-' + p.toLowerCase() + '">' + ARA.esc(p) + '</span>'; };
 })();

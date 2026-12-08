@@ -128,7 +128,20 @@
     };
     function identity(l) { return [l.pn,l.wo || '',l.unit || '',l.serial || '',l.shipTo].join('|'); }
     X.addToCart = function (pn, qty, wo, options) {
-      options = options || {}; if (!X.part(pn)) throw new Error('Part not found: ' + pn);
+      options = options || {};
+      // 1208 (owner, as web): a part added for a work order goes on that work order's cart
+      if (wo) {
+        var WC = X.woCart(wo), ex = WC.find(function (x) { return x.id === pn; });
+        if (ex) ex.qty += (+qty || 1);
+        else {
+          var pt = X.part(pn), sup = pt ? X.supplierOf(pn) : null;
+          WC.push({ id: pn, partNum: pn, description: pt ? pt.name : pn, vendor: sup ? sup.name : '', price: pt ? pt.price : 0,
+            oemOnly: !!(pt && pt.oem), inStock: !pt || pt.stock !== 'Backordered', qty: +qty || 1, uom: 'EA', localInventory: [], crossRefs: [] });
+        }
+        X.save();
+        return ex || WC[WC.length - 1];
+      }
+      if (!X.part(pn)) throw new Error('Part not found: ' + pn);
       if (!Number.isInteger(+qty) || +qty < 1) throw new Error('Choose a positive whole quantity.');
       tx.normalizeCart();
       var next = normalize({pn:pn,qty:+qty,wo:wo || null,from:copy(options.from || {})},options), found = X.state.cart.find(function (l) { return identity(l) === identity(next); });

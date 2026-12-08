@@ -14,7 +14,7 @@
     ['home', 'Home', 'home'], ['work-orders', 'Work Orders', 'clipboard-list'], ['approvals', 'Approvals', 'shopping-cart-check'],
     ['work-orders', 'Orders', 'time-past'], ['fleet', 'Fleet', 'truck-side'], ['search', 'Search Parts', 'search'],
     ['suppliers', 'Browse Catalog', 'grid-alt'], ['recommended', 'Recommended Parts', 'star'], ['lists', 'Shopping Lists', 'list'],
-    ['cart', 'Cart', 'shopping-cart'], ['manuals', 'Manuals & Docs', 'book-alt'], ['kb', 'Knowledge Base', 'notebook'],
+    ['manuals', 'Manuals & Docs', 'book-alt'], ['kb', 'Knowledge Base', 'notebook'],
     ['notifications', 'Notifications', 'bell'], ['scan', 'Scan Asset Tag', 'barcode-read'],
   ];
   var host = null, sel = -1, items = [], lastFocus = null;

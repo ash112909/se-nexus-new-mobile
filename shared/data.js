@@ -1038,7 +1038,81 @@ window.ARA_DATA = {
     [
      "Today",
      "Opened by J. Carter"
+    ],
+    [
+     "20 min ago",
+     "Parts added to cart, 4 lines"
     ]
+   ],
+   "cart": [
+    {
+     "id": "JLG-FV-1131",
+     "partNum": "JLG-FV-1131",
+     "description": "Flow divider valve",
+     "vendor": "JLG",
+     "price": 196,
+     "qty": 1,
+     "uom": "EA",
+     "inStock": true,
+     "oemOnly": true,
+     "localInventory": [],
+     "crossRefs": [
+      {
+       "partNum": "JLG-FV-1131-V2",
+       "description": "Flow divider valve — V2 (supersedes FV-1131, mandatory)",
+       "vendor": "JLG",
+       "uom": "EA",
+       "price": 204,
+       "mandatory": true
+      }
+     ]
+    },
+    {
+     "id": "JLG-LS-2210",
+     "partNum": "JLG-LS-2210",
+     "description": "Lowering solenoid",
+     "vendor": "JLG",
+     "price": 78,
+     "qty": 1,
+     "uom": "EA",
+     "inStock": true,
+     "oemOnly": false,
+     "localInventory": [
+      {
+       "locationId": "san-antonio",
+       "locationName": "San Antonio Yard",
+       "qty": 3,
+       "distance": "78 mi"
+      }
+     ],
+     "crossRefs": []
+    },
+    {
+     "id": "JLG-EC-7721",
+     "partNum": "JLG-EC-7721",
+     "description": "Emergency lowering coil",
+     "vendor": "JLG",
+     "price": 45,
+     "qty": 1,
+     "uom": "EA",
+     "inStock": true,
+     "oemOnly": false,
+     "localInventory": [],
+     "crossRefs": []
+    },
+    {
+     "id": "JLG-RS-1183",
+     "partNum": "JLG-RS-1183",
+     "description": "Relief valve spool",
+     "vendor": "JLG",
+     "price": 62,
+     "qty": 1,
+     "uom": "EA",
+     "inStock": true,
+     "oemOnly": false,
+     "localInventory": [],
+     "crossRefs": []
+    }
    ]
   },
   {
@@ -1056,6 +1130,18 @@ window.ARA_DATA = {
    "opened": "Jun 20, 2026",
    "kind": "equipment",
    "desc": "Platform will not elevate under load. Hydraulic pressure low at the relief valve.",
+   "notes": [
+    {
+     "text": "Ran diagnostic — HYD-04 fault code confirmed. Suspect internal seal failure.",
+     "author": "J. Carter",
+     "time": "9:20 AM"
+    },
+    {
+     "text": "Parts ordered: SKJ-103100, SKJ-103278. Awaiting delivery.",
+     "author": "J. Carter",
+     "time": "9:45 AM"
+    }
+   ],
    "log": [
     [
      "Jun 20, 2026",
@@ -1069,6 +1155,154 @@ window.ARA_DATA = {
      "Just now",
      "Parts sent for approval, 7 lines"
     ]
+   ],
+   "cart": [
+    {
+     "id": "SKJ-104880",
+     "partNum": "SKJ-104880",
+     "description": "Hydraulic filter — return line",
+     "vendor": "Skyjack",
+     "price": 34,
+     "oemOnly": true,
+     "inStock": true,
+     "qty": 1,
+     "uom": "EA",
+     "localInventory": [
+      {
+       "locationId": "dallas",
+       "locationName": "Dallas Shop",
+       "qty": 3,
+       "distance": "182 mi"
+      }
+     ],
+     "crossRefs": [
+      {
+       "partNum": "PAR-HF-3219",
+       "description": "Return-line hydraulic filter — Parker equiv.",
+       "vendor": "Parker",
+       "uom": "EA",
+       "price": 24.5,
+       "mandatory": false
+      }
+     ]
+    },
+    {
+     "id": "SKJ-103601",
+     "partNum": "SKJ-103601",
+     "description": "Hydraulic bleed screw kit",
+     "vendor": "Skyjack",
+     "price": 12,
+     "oemOnly": true,
+     "inStock": true,
+     "qty": 1,
+     "uom": "KIT",
+     "localInventory": [],
+     "crossRefs": []
+    },
+    {
+     "id": "SKJ-HF046-1G",
+     "partNum": "SKJ-HF046-1G",
+     "description": "Hydraulic fluid — ISO 46 · 1 gal",
+     "vendor": "Skyjack",
+     "price": 28,
+     "oemOnly": true,
+     "inStock": true,
+     "qty": 2,
+     "uom": "GAL",
+     "localInventory": [
+      {
+       "locationId": "austin",
+       "locationName": "Austin Shop",
+       "qty": 6,
+       "distance": "On-site"
+      },
+      {
+       "locationId": "san-antonio",
+       "locationName": "San Antonio Yard",
+       "qty": 4,
+       "distance": "78 mi"
+      }
+     ],
+     "crossRefs": []
+    },
+    {
+     "id": "SKJ-HYD-201",
+     "partNum": "SKJ-HYD-201",
+     "description": "Hydraulic pump seal kit",
+     "vendor": "Skyjack",
+     "price": 58,
+     "oemOnly": true,
+     "inStock": false,
+     "qty": 1,
+     "uom": "KIT",
+     "localInventory": [],
+     "crossRefs": [
+      {
+       "partNum": "TRE-HS-3219",
+       "description": "Hydraulic pump seal kit — Trelleborg series",
+       "vendor": "Trelleborg",
+       "uom": "KIT",
+       "price": 47,
+       "mandatory": true
+      }
+     ]
+    }
+   ],
+   "submittedOrders": [
+    {
+     "id": "wo-ord-100094-1",
+     "poNum": "PO-7841",
+     "date": "Jun 20, 2026",
+     "items": [
+      {
+       "id": "SKJ-103100",
+       "partNum": "SKJ-103100",
+       "description": "Hydraulic lift cylinder seal kit",
+       "vendor": "Skyjack",
+       "price": 84,
+       "qty": 1,
+       "inStock": true,
+       "uom": "EA",
+       "localInventory": [],
+       "crossRefs": []
+      },
+      {
+       "id": "SKJ-103278",
+       "partNum": "SKJ-103278",
+       "description": "Pressure relief valve",
+       "vendor": "Skyjack",
+       "price": 126,
+       "qty": 1,
+       "inStock": true,
+       "uom": "EA",
+       "localInventory": [],
+       "crossRefs": []
+      }
+     ],
+     "total": 210,
+     "status": "in_transit"
+    },
+    {
+     "id": "wo-ord-100094-2",
+     "poNum": "PO-7801",
+     "date": "Jun 12, 2026",
+     "items": [
+      {
+       "id": "SKJ-107732",
+       "partNum": "SKJ-107732",
+       "description": "Pump seal kit",
+       "vendor": "Skyjack",
+       "price": 49,
+       "qty": 2,
+       "inStock": false,
+       "uom": "KIT",
+       "localInventory": [],
+       "crossRefs": []
+      }
+     ],
+     "total": 98,
+     "status": "backordered"
+    }
    ]
   },
   {
@@ -1169,6 +1403,179 @@ window.ARA_DATA = {
      "Oct 3, 2026",
      "Work completed"
     ]
+   ]
+  },
+  {
+   "id": "100120",
+   "issue": "Drive motor and tilt sensor fault",
+   "equip": "FL-122",
+   "machine": "Genie Z-45/25J",
+   "status": "Open",
+   "tone": "danger",
+   "updated": "35 min ago",
+   "assignee": "J. Carter",
+   "due": "Oct 10",
+   "priority": "High",
+   "warranty": null,
+   "opened": "Oct 7, 2026",
+   "kind": "equipment",
+   "desc": "Unit reports tilt sensor fault and intermittent drive shutoff. Controller flags E12 (tilt) and E07 (drive motor overcurrent). Service call pending — parts pre-staged.",
+   "notes": [
+    {
+     "text": "E12 tilt sensor confirmed faulty — need replacement. Drive motor brushes worn beyond spec.",
+     "author": "J. Carter",
+     "time": "8:15 AM"
+    }
+   ],
+   "log": [
+    [
+     "Oct 7, 2026",
+     "Opened by J. Carter"
+    ],
+    [
+     "35 min ago",
+     "Parts added to cart, 7 lines"
+    ]
+   ],
+   "cart": [
+    {
+     "id": "GEN-TM-4411",
+     "partNum": "GEN-TM-4411",
+     "description": "Drive motor brush set",
+     "vendor": "Genie",
+     "price": 46,
+     "qty": 1,
+     "uom": "SET",
+     "inStock": true,
+     "oemOnly": true,
+     "localInventory": [],
+     "crossRefs": [
+      {
+       "partNum": "GEN-TM-4411-R2",
+       "description": "Drive motor brush set — Rev 2 (supersedes 4411)",
+       "vendor": "Genie",
+       "uom": "SET",
+       "price": 46,
+       "mandatory": true
+      }
+     ]
+    },
+    {
+     "id": "GEN-MC-1127",
+     "partNum": "GEN-MC-1127",
+     "description": "Motor controller module",
+     "vendor": "Genie",
+     "price": 312,
+     "qty": 1,
+     "uom": "EA",
+     "inStock": true,
+     "oemOnly": true,
+     "localInventory": [],
+     "crossRefs": [
+      {
+       "partNum": "GEN-MC-1127-B",
+       "description": "Motor controller module — Rev B (mandatory upgrade)",
+       "vendor": "Genie",
+       "uom": "EA",
+       "price": 334,
+       "mandatory": true
+      }
+     ]
+    },
+    {
+     "id": "GEN-TS-2200",
+     "partNum": "GEN-TS-2200",
+     "description": "Tilt sensor assembly",
+     "vendor": "Genie",
+     "price": 88,
+     "qty": 1,
+     "uom": "EA",
+     "inStock": true,
+     "oemOnly": false,
+     "localInventory": [
+      {
+       "locationId": "houston",
+       "locationName": "Houston Yard",
+       "qty": 2,
+       "distance": "14 mi"
+      },
+      {
+       "locationId": "dallas",
+       "locationName": "Dallas Shop",
+       "qty": 1,
+       "distance": "239 mi"
+      }
+     ],
+     "crossRefs": []
+    },
+    {
+     "id": "GEN-BT-7731",
+     "partNum": "GEN-BT-7731",
+     "description": "Battery terminal kit",
+     "vendor": "Genie",
+     "price": 18,
+     "qty": 2,
+     "uom": "KIT",
+     "inStock": true,
+     "oemOnly": false,
+     "localInventory": [
+      {
+       "locationId": "austin",
+       "locationName": "Austin Shop",
+       "qty": 5,
+       "distance": "On-site"
+      }
+     ],
+     "crossRefs": []
+    },
+    {
+     "id": "GEN-HF-0920",
+     "partNum": "GEN-HF-0920",
+     "description": "Hydraulic return filter",
+     "vendor": "Genie",
+     "price": 29,
+     "qty": 1,
+     "uom": "EA",
+     "inStock": false,
+     "oemOnly": false,
+     "localInventory": [],
+     "crossRefs": [
+      {
+       "partNum": "PAR-HF-0920",
+       "description": "Hydraulic return filter — Parker equivalent",
+       "vendor": "Parker",
+       "uom": "EA",
+       "price": 22.5,
+       "mandatory": false
+      }
+     ]
+    },
+    {
+     "id": "GEN-WH-3310",
+     "partNum": "GEN-WH-3310",
+     "description": "Wheel hub bearing",
+     "vendor": "Genie",
+     "price": 54,
+     "qty": 2,
+     "uom": "EA",
+     "inStock": true,
+     "oemOnly": false,
+     "localInventory": [],
+     "crossRefs": []
+    },
+    {
+     "id": "GEN-FS-0012",
+     "partNum": "GEN-FS-0012",
+     "description": "Fuel strainer",
+     "vendor": "Genie",
+     "price": 14,
+     "qty": 1,
+     "uom": "EA",
+     "inStock": true,
+     "oemOnly": false,
+     "localInventory": [],
+     "crossRefs": []
+    }
    ]
   }
  ],

@@ -138,7 +138,7 @@ ARA.views['wo-new'] = function (el, p) {
     var machine = make && model ? make + ' ' + model : u.machine || ev || label(TYPES, f.type);
     var due = f.due ? long(new Date(f.due + 'T12:00:00')) : long(addDays(f.priority === 'High' ? 2 : f.priority === 'Medium' ? 5 : 10));
     var prior = D.workOrders.find(function (w) { return w.equip === u.equip; });
-    var id = String(100120 + ARA.state.newWOs.length);
+    var id = String(1 + ARA.allWorkOrders().reduce(function (m, x) { return Math.max(m, +x.id || 0); }, 100000));
     var w = { id: id, issue: issue.value.trim() || label(TYPES, f.type), equip: u.equip || '', machine: machine, serial: $('#f-serial').value.trim() || u.serial || null,
       status: 'Open', tone: 'danger', updated: 'Just now', assignee: f.assignee || null, due: due, priority: f.priority,
       warranty: prior ? prior.warranty : null, opened: long(ARA.tx.today()), kind: f.type, externalId: $('#f-oid').value.trim() || null,
