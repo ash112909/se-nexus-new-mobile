@@ -52,16 +52,17 @@
       (o.n != null ? '<span class="co-num" aria-hidden="true">' + o.n + '</span>' : ARA.ui.thumb()) +
       '<span class="main"><b>' + esc(x.name) + '</b><small>' + esc(x.pn) + (o.sub ? ' · ' + esc(o.sub) : '') + '</small></span>' + end + '</button>';
     var add = !o.add ? '' : C.addable(x, o.unit)
-      ? '<button class="pr-add" type="button" data-quick="' + x.pn + '" aria-label="Add ' + esc(x.name) + ' to the work order">' + icon('plus-small') + '</button>'
+      ? '<button class="pr-add" type="button" data-quick="' + x.pn + '" aria-label="Add ' + esc(x.name) + ' to a work order or list">' + icon('plus-small') + '</button>'
       : '<span class="pr-add off" aria-hidden="true">' + icon('angle-small-right') + '</span>';
     return '<div class="row prow' + (o.add ? ' has-add' : '') + '">' + open + add + '</div>';
   };
-  // quick add from a row: toast and the cart badge
+  // quick add from a row (1208, owner): the Add part sheet, as on Search and the part card: this or the current
+  // work order in 1 tap, a different or new work order, a list or a new list
   C.quickAdd = function (pn, wo, accepted) {
     var pt=ARA.part(pn), unit=C.unit(wo);
     if (!pt || !C.addable(pt,unit)) { ARA.go('part',{pn:pn,wo:wo}); return; }
     if (pt.stock === 'Backordered' && !accepted) { IOS.actionSheet({title:'Accept backorder?',message:pt.name + ' · ' + pt.eta,actions:[{label:'Accept backorder and add',handler:function(){C.quickAdd(pn,wo,true);}},{label:'Cancel',style:'cancel'}]}); return; }
-    ARA.addToWO(pn, 1, wo || null, {backorderAccepted:!!accepted});
+    ARA.addSheet(pn, { wo: wo || null });
   };
   // route from a [data-go] element: every data-* attribute except go and anim becomes a parameter
   C.go = function (t) {
