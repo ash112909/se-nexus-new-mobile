@@ -124,10 +124,10 @@ ARA.views['work-orders'] = function (el, p) {
   }
   function pills() { var c = view === 'po' ? poCount : woCount; return UI.pills('Filter ' + (view === 'po' ? 'purchase orders' : 'work orders'), FL().map(function (f) { return [f, f, c(f)]; }), st[view].filter); }
   function dateBar() {
-    var f = st[view], lbl = (view === 'po' ? 'Placed: ' : 'Due: ') + DATES.find(function (d) { return d[0] === f.date; })[1];
+    var f = st[view], lbl = (view === 'po' ? 'Placed: ' : 'Due: ') + (f.date === 'custom' ? UI.dateRangeLabel(f.from, f.to) : DATES.find(function (d) { return d[0] === f.date; })[1]);
     return '<div class="ord-tools"><span class="ord-count" aria-live="polite"></span>' +
       '<button class="ord-date' + (f.date !== 'any' ? ' on' : '') + '" type="button" data-date aria-haspopup="dialog">' + icon('calendar') + esc(lbl) + icon('angle-small-down') + '</button></div>' +
-      (f.date === 'custom' ? '<div class="ord-range"><label>From<input type="date" data-from value="' + esc(f.from) + '"></label><label>To<input type="date" data-to value="' + esc(f.to) + '"></label></div>' : '');
+''; 
   }
   function list() {
     var f = st[view].filter, rows, nounOne = view === 'po' ? 'purchase order' : 'work order';
@@ -174,22 +174,28 @@ ARA.views['work-orders'] = function (el, p) {
         '<div id="ord-dates"></div>' +
         '<div id="ord-list"></div>' +
       '</div>' +
-    '</section>';
+    '</section>' +
+    '<div class="layer" id="ord-layer"></div>';
   ARA.chrome({ status: 'dark', indicator: 'dark' });
+  var X_DELAY = ARA.reducedMotion ? 0 : 320; // the action sheet leaves before the calendar rises
   render(true);
 
   var input = el.querySelector('#ord-q'), timer;
   input.addEventListener('input', function () { q = input.value; clearTimeout(timer); timer = setTimeout(render, 150); });
   input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { clearTimeout(timer); q = input.value; render(); IOS.hideKeyboard(true); } });
-  el.addEventListener('change', function (e) {
-    if (e.target.matches('[data-from]')) { st[view].from = e.target.value; render(); }
-    if (e.target.matches('[data-to]')) { st[view].to = e.target.value; render(); }
-  });
+  // Custom range: the calendar sheet (ui/datepicker.js); the filter changes only on Apply
+  function chooseRange() {
+    var f = st[view];
+    UI.rangePicker(el.querySelector('#ord-layer'), { from: f.from, to: f.to, title: view === 'po' ? 'Placed between' : 'Due between',
+      onPick: function (a, b) { f.date = 'custom'; f.from = a; f.to = b; render(); } });
+  }
   function chooseDate() {
     IOS.actionSheet({
       title: view === 'po' ? 'Placed date' : 'Due date',
       actions: DATES.map(function (d) {
-        return { label: d[1] + (st[view].date === d[0] ? ' ✓' : ''), handler: function () { st[view].date = d[0]; if (d[0] !== 'custom') { st[view].from = ''; st[view].to = ''; } render(); } };
+        return { label: d[1] + (d[0] === 'custom' ? '…' : '') + (st[view].date === d[0] ? ' ✓' : ''), handler: function () {
+          if (d[0] === 'custom') { setTimeout(chooseRange, X_DELAY); return; }
+          st[view].date = d[0]; st[view].from = ''; st[view].to = ''; render(); } };
       }).concat([{ label: 'Cancel', style: 'cancel' }]),
     });
   }
