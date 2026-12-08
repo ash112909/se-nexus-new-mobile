@@ -228,3 +228,8 @@
   .wor .bottom-bar .btn.primary .i { width: 18px; height: 18px; }
   .wor .bottom-bar .btn-o { flex: 0 1 auto; padding: 0 16px; }
 }
+/* 1208 (owner): Knowledge Base Date and Supplier filters, as on web */
+@layer components {
+  .kb-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 10px; }
+  .ar-wo { color: var(--link, var(--info)); font: inherit; }
+}
