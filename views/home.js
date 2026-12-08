@@ -193,12 +193,13 @@ ARA.views.home = function (el, p) {
     lists: MI('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".6" fill="currentColor"/><circle cx="4.5" cy="12" r=".6" fill="currentColor"/><circle cx="4.5" cy="18" r=".6" fill="currentColor"/>'),
     manuals: MI('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="m9 14.5 2 2 4-4"/>'),
     bell: MI('<path d="M6 9.5a6 6 0 0 1 12 0c0 6.5 2.5 8 2.5 8h-17S6 16 6 9.5Z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>'),
+    kb: MI('<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5Z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5Z"/><path d="M6.5 8h2M6.5 11h2M15.5 8h2M15.5 11h2"/>'),
     diag: MI('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><path d="m12 12 3-3"/>'),
   };
   ARA.ui.MENU = [
     ['#', 'Operations'], ['home', 'Home', 'home'], ['orders', 'Orders', 'work-orders'], ['approvals', 'Approvals', 'approvals'], ['fleet', 'Fleet', 'fleet'],
     ['#', 'Parts'], ['search', 'Search parts', 'search'], ['lists', 'Lists', 'lists'],
-    ['#', 'Knowledge'], ['manuals', 'Manuals & docs', 'manuals'], ['bell', 'Notifications', 'notifications'], ['diag', 'Diagnostics', null],
+    ['#', 'Knowledge'], ['manuals', 'Manuals & docs', 'manuals'], ['kb', 'Knowledge base', 'kb'], ['diag', 'Diagnostics', null],
   ];
   function locInfo(id) {
     if (id === 'all') return { name: 'All locations', sub: D.locations.reduce(function (n, l) { return n + l.units; }, 0) + ' units • ' + D.locations.length + ' branches' };

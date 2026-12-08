@@ -290,7 +290,7 @@
     ['shopping-cart-check', 'Approvals', 'approvals'], ['time-past', 'Orders', 'work-orders'], ['truck-side', 'Fleet', 'fleet'],
     ['barcode-read', 'Scan Asset Tag', 'scan'],
     ['#', 'Parts'], ['search', 'Search Parts', 'search'], ['grid-alt', 'Parts Catalog', 'suppliers'], ['star', 'Recommended Parts', 'recommended'], ['list', 'Shopping Lists', 'lists'],
-    ['#', 'Knowledge'], ['book-alt', 'Manuals & Docs', 'manuals'], ['notebook', 'Knowledge Base', 'kb'], ['bell', 'Notifications', 'notifications'], ['pulse', 'Diagnostics', null],
+    ['#', 'Knowledge'], ['book-alt', 'Manuals & Docs', 'manuals'], ['notebook', 'Knowledge Base', 'kb'], ['pulse', 'Diagnostics', null],
   ];
 })();
 
