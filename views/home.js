@@ -21,32 +21,54 @@
 ARA.views.home = function (el, p) {
   var D = ARA.data, esc = ARA.esc, icon = ARA.icon;
   function pending() { return ARA.pendingApprovals(); }
-  function branch(a) { var l = ARA.loc(a.shipTo); return l ? l.name : ''; }
-  function card(a) {
-    return '<article class="card appr" data-order="' + a.order + '" aria-label="Order #' + a.order + ', ' + esc(branch(a)) + ', needs approval">' +
-      '<div class="appr-top"><span class="pill">Needs approval</span><span class="when">' + esc(a.when) + icon('clock') + '</span></div>' +
-      '<div class="appr-title"><b>Order #' + a.order + '</b><b>' + ARA.money(a.amount) + '</b></div>' +
-      '<p class="appr-meta">' + esc(a.machine) + ', ' + a.lines + ' lines<br>Submitted by ' + esc(a.by) + '</p>' +
-      // 1019 (owner): every card is the same simple case, Review and Approve
-      '<div class="appr-actions"><button class="btn-o" type="button" data-review="' + a.order + '">Review</button><button class="btn-y" type="button" data-approve="' + a.order + '">Approve</button>' +
-      '</div></article>';
+  // ---------- recent orders & work orders, as web's Home table (web-full js/views/home.js renderOps): purchase orders
+  // and active work orders in 1 feed, orders waiting for approval first, then the newest, 5 at most. Each card carries
+  // the table's columns: WO# (or PO), issue with unit and machine (orders add priority and total), due, status and the
+  // Approve action. Cards page sideways; a card opens its work order or order.
+  var DBLCHEV = '<svg class="i ops-dblchev" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,8.5 8,4 13,8.5"/><polyline points="3,13 8,8.5 13,13"/></svg>';
+  function activeWOs() { return ARA.workOrders().filter(function (w) { return w.status !== 'Done' && !ARA.state.cancelled[w.id]; }); }
+  function waitingAppr(o) { return D.approvals.find(function (ap) { return ap.wo === o.wo && !ARA.state.approved[ap.order] && !ARA.state.returned[ap.order]; }); }
+  function woStatus(w) { return ARA.work ? ARA.work.status(w) : w.status; }
+  function feed() {
+    var po = ARA.orders().map(function (o) { return { type: 'po', item: o, date: new Date(o.placed), wait: !!waitingAppr(o) }; });
+    var wo = activeWOs().map(function (w) { return { type: 'wo', item: w, date: new Date(w.opened), wait: false }; });
+    return po.concat(wo).sort(function (a, b) { return a.wait !== b.wait ? (a.wait ? -1 : 1) : b.date - a.date; }).slice(0, 5);
+  }
+  function poCard(o) {
+    var appr = D.approvals.find(function (a) { return a.wo === o.wo; }), waiting = !!waitingAppr(o);
+    var wo = o.wo ? ARA.workOrders().find(function (w) { return w.id === o.wo; }) : null;
+    var isCharge = o.kind !== 'transfer' && o.kind !== 'pick' && o.kind !== 'local-pick';
+    var pri = wo && wo.priority && wo.priority !== 'Low' ? wo.priority + ' · ' : '';
+    var sub = wo ? wo.equip + ' · ' + wo.machine + ' · ' + pri + (isCharge ? ARA.money(o.total) : '—') : o.supplier;
+    var due = wo ? wo.due : (appr && appr.needBy ? appr.needBy : o.placed);
+    var act = appr ? '<button class="btn-y ops-approve" type="button"' + (waiting ? ' data-approve="' + esc(appr.order) + '"' : ' disabled') + '>Approve</button>' : '';
+    return opsCard('order', 'po', o.po, o.po, wo ? wo.issue : o.supplier, sub, due, waiting ? ARA.ui.chip('Needs approval', 'warning') : ARA.ui.chip(o.status), act);
+  }
+  function woCard(w) {
+    return opsCard('work-order', 'id', w.id, 'WO #' + w.id, w.issue, w.equip + ' · ' + w.machine, w.due, ARA.ui.chip(woStatus(w)), '');
+  }
+  function opsCard(go, key, id, label, issue, sub, due, chip, act) {
+    return '<article class="card appr ops" data-card-go="' + go + '" data-card-' + key + '="' + esc(id) + '">' +
+      '<div class="ops-top"><button class="ops-id" type="button" data-go="' + go + '" data-' + key + '="' + esc(id) + '">' + DBLCHEV + '<span>' + esc(label) + '</span></button>' + chip + '</div>' +
+      '<p class="ops-issue">' + esc(issue) + '</p><p class="ops-sub">' + esc(sub) + '</p>' +
+      '<div class="ops-foot"><span class="ops-due">' + icon('calendar') + 'Due ' + esc(due) + '</span>' + act + '</div>' +
+    '</article>';
   }
   function cards() {
-    var list = pending();
-    if (!list.length) return '<article class="card appr done"><span class="done-ico">' + icon('check') + '</span><b>All caught up</b><p>No orders are waiting for your approval.</p></article>';
-    return list.map(card).join('');
+    var list = feed();
+    if (!list.length) return '<article class="card appr done"><b>No recent activity</b></article>';
+    return list.map(function (x) { return x.type === 'po' ? poCard(x.item) : woCard(x.item); }).join('');
   }
   function dots() {
-    var n = Math.max(1, pending().length);
+    var n = Math.max(1, feed().length);
     var h = '';
-    for (var k = 0; k < n; k++) h += '<button type="button" class="dot' + (k ? '' : ' on') + '" data-dot="' + k + '" aria-label="Order ' + (k + 1) + ' of ' + n + '"></button>';
+    for (var k = 0; k < n; k++) h += '<button type="button" class="dot' + (k ? '' : ' on') + '" data-dot="' + k + '" aria-label="Record ' + (k + 1) + ' of ' + n + '"></button>';
     return h;
   }
   // Quick actions, as on web (1021 branding reference web.svg): 4 count tiles, 2 x 2, the one that needs you in
   // yellow. They replace the 6 shortcut tiles; every one of those destinations stays in the menu (ui/kit.js UI.MENU).
   // Work orders and assets follow the location, and their accessible names say which.
   function where() { return ARA.state.location === 'all' ? 'all locations' : 'at ' + ARA.locationLabel().name; }
-  function activeWOs() { return ARA.workOrders().filter(function (w) { return w.status !== 'Done' && !ARA.state.cancelled[w.id]; }); }
   function tiles() {
     var n = pending().length, wos = activeWOs().length, units = ARA.assetsHere().length;
     return [
@@ -77,12 +99,11 @@ ARA.views.home = function (el, p) {
       '<div class="scroll-wrap"><div class="ptr" aria-hidden="true">' + ARA.activity() + '</div>' +
         '<div class="scroll" id="home-body">' +
           '<h1 class="greet">' + ARA.greeting() + ',<br><span class="greet-name">' + esc(D.user.first) + '</span></h1>' +
-          // approvals: hidden when nothing waits; after the last approval "All caught up" shows, then the section folds away
-          '<div class="appr-sec" id="appr-sec"' + (pending().length ? '' : ' hidden') + '>' +
-            '<h2 class="sr-only" id="appr-h">Waiting for your approval, all branches</h2>' +
+          '<div class="appr-sec" id="appr-sec">' +
+            '<h2 class="sr-only" id="appr-h">Recent orders and work orders</h2>' +
             '<div class="cards" id="cards" role="region" aria-roledescription="carousel" aria-labelledby="appr-h">' + cards() + '</div>' +
             '<div class="dots" id="dots">' + dots() + '</div></div>' +
-          '<section class="qa-sec" aria-labelledby="qa-h">' + ARA.ui.overline('Quick actions').replace('<h2>', '<h2 id="qa-h">') +
+          '<section class="qa-sec" aria-label="Quick actions">' +
             '<div class="tiles" id="tiles">' + tiles() + '</div></section>' +
         '</div></div>' +
     '</section>' +
@@ -111,22 +132,8 @@ ARA.views.home = function (el, p) {
     });
     track.addEventListener('click', function (e) { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
   })();
-  // the "All caught up" card has done its job: the section collapses and the tiles move up
-  var foldTimer = null;
-  function foldApprovals() {
-    var sec = el.querySelector('#appr-sec');
-    if (!sec || sec.hidden) return;
-    var h = sec.offsetHeight;
-    sec.style.overflow = 'hidden';
-    // ends where the hidden state rests: the section's 22px margin shrinks to 18 + the tiles' 4 = their 22px gap
-    var mt = parseFloat(getComputedStyle(sec).marginTop) || 0, tt = parseFloat(getComputedStyle(el.querySelector('.qa-sec')).marginTop) || 0;
-    ARA.animate(sec, [{ height: h + 'px', marginTop: mt + 'px', opacity: 1 }, { height: '0px', marginTop: Math.max(0, mt - tt) + 'px', opacity: 0 }], { duration: 420, easing: ARA.EASE }).then(function () {
-      sec.hidden = true; sec.style.overflow = '';
-      sec.getAnimations().forEach(function (a) { a.cancel(); });
-    });
-  }
   function approve(btn) {
-    var order = btn.dataset.approve, c = btn.closest('.appr');
+    var order = btn.dataset.approve, c = btn.closest('.ops');
     if (btn.getAttribute('aria-busy') === 'true' || !ARA.pendingApprovals().some(function(a){return String(a.order)===String(order);})) return;
     btn.innerHTML = ARA.activity();
     btn.setAttribute('aria-busy', 'true');
@@ -143,8 +150,7 @@ ARA.views.home = function (el, p) {
         track.innerHTML = cards();
         dotsEl.innerHTML = dots();
         track.scrollLeft = 0;
-        ARA.animate(track.firstElementChild, [{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: 480, easing: ARA.SPRING, fill: 'none' });
-        if (!pending().length) foldTimer = setTimeout(foldApprovals, ARA.reducedMotion ? 1200 : 2800);
+        if (track.firstElementChild) ARA.animate(track.firstElementChild, [{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: 480, easing: ARA.SPRING, fill: 'none' });
       });
     }, ARA.reducedMotion ? 0 : 650);
   }
@@ -246,6 +252,7 @@ ARA.views.home = function (el, p) {
     setTimeout(function () {
       open && open.close();
       renderTiles();
+      track.innerHTML = cards(); dotsEl.innerHTML = dots(); track.scrollLeft = 0;
       // the counts that follow the location pulse
       el.querySelectorAll('.tile[data-go="work-orders"] .metric, .tile[data-go="fleet"] .metric').forEach(function (m) {
         ARA.animate(m, [{ transform: 'scale(1.35)', color: 'var(--accent-text)' }, { transform: 'scale(1)', color: 'var(--ink)' }], { duration: 600, easing: ARA.SPRING, fill: 'none' });
@@ -269,6 +276,9 @@ ARA.views.home = function (el, p) {
     if (t && t.hasAttribute('data-voice-go')) { ARA.go('search', { voice: ARA.state.micAsked ? (ARA.state.micAllowed ? '1' : 'denied') : 'ask' }); return; }
     if (t && t.dataset.out) { ARA.toast(t.dataset.out + ' is coming soon', 'time-past'); return; }
     if (t && t.dataset.go) { ARA.kitClick(e); return; }
+    // a tap anywhere on a recent-record card opens it, as its WO# or PO link does
+    var rec = !t && e.target.closest('[data-card-go]');
+    if (rec) { ARA.go(rec.dataset.cardGo, rec.dataset.cardPo ? { po: rec.dataset.cardPo } : { id: rec.dataset.cardId }); return; }
     if (!t) return;
     if (t.hasAttribute('data-close')) { open && open.close(); return; }
     if (t.hasAttribute('data-menu-close')) { closeMenu(); return; }
@@ -294,5 +304,5 @@ ARA.views.home = function (el, p) {
   if (p.sheet === 'profile' || p.sheet === 'locations') openProfile();
   if (p.sheet === 'menu') openMenu();
 
-  return function () { clearTimeout(foldTimer); document.removeEventListener('keydown', onKey); detachPtr(); };
+  return function () { document.removeEventListener('keydown', onKey); detachPtr(); };
 };
