@@ -239,3 +239,14 @@
   .mn-flts::-webkit-scrollbar { display: none; }
   .mn-flts .ord-date { flex: none; white-space: nowrap; }
 }
+/* 1208 (owner): Fleet and unit page as web */
+@layer components {
+  .meta-line.fl-sub { display: flex; align-items: center; justify-content: flex-start; gap: 6px; }
+  .fl-sub .i { width: 16px; height: 16px; }
+  .fl-serial, .fa-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; }
+  .fa-man { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 10px; min-height: 48px; }
+  .fa-man .i { width: 18px; height: 18px; }
+  .fa-ro + .fa-ro { margin-top: 10px; }
+  .fa-ro .fa-po { padding-left: 32px; }
+  .fa-ro .fa-po .end, .fa-ro-wo .end { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+}

@@ -535,6 +535,396 @@ window.ARA_DATA = {
     ]
    ],
    "make": "Skyjack"
+  },
+  "RDH-HV3200": {
+   "supplier": "RDH",
+   "model": "HV 3200",
+   "name": "Ridgeline HV 3200",
+   "type": "Hydraulic power unit",
+   "specs": [
+    [
+     "Max pressure",
+     "3200 PSI"
+    ],
+    [
+     "Flow rate",
+     "12 GPM"
+    ],
+    [
+     "Power",
+     "480V 3-phase"
+    ]
+   ],
+   "units": [
+    {
+     "equip": "FL-130",
+     "serial": "RDH3200-10041",
+     "location": "Austin Branch",
+     "hours": 760,
+     "status": "In service",
+     "year": 2024,
+     "lastService": "Oct 1, 2026",
+     "warranty": "Apr 1, 2028"
+    },
+    {
+     "equip": "FL-131",
+     "serial": "RDH3200-10078",
+     "location": "San Marcos Branch",
+     "hours": 530,
+     "status": "In service",
+     "year": 2025,
+     "lastService": "Oct 2, 2026",
+     "warranty": "Apr 1, 2028"
+    }
+   ],
+   "categories": [
+    {
+     "id": "pmp",
+     "name": "Pump and motor",
+     "parts": 6,
+     "live": true
+    },
+    {
+     "id": "val",
+     "name": "Valves and manifolds",
+     "parts": 5,
+     "live": false
+    },
+    {
+     "id": "res",
+     "name": "Reservoir and filtration",
+     "parts": 4,
+     "live": false
+    }
+   ],
+   "schematic": false,
+   "make": "Ridgeline"
+  },
+  "PRF-FL400": {
+   "supplier": "PRF",
+   "model": "FL 400",
+   "name": "Prairie FL 400",
+   "type": "Fluid management system",
+   "specs": [
+    [
+     "Tank capacity",
+     "400 L"
+    ],
+    [
+     "Filter rating",
+     "10 micron"
+    ],
+    [
+     "Flow rate",
+     "80 L/min"
+    ]
+   ],
+   "units": [
+    {
+     "equip": "FL-132",
+     "serial": "PRF400-20110",
+     "location": "Austin Branch",
+     "hours": 420,
+     "status": "In service",
+     "year": 2025,
+     "lastService": "Oct 3, 2026",
+     "warranty": "Jun 1, 2028"
+    },
+    {
+     "equip": "FL-133",
+     "serial": "PRF400-20142",
+     "location": "Kyle Branch",
+     "hours": 310,
+     "status": "In service",
+     "year": 2025,
+     "lastService": "Oct 4, 2026",
+     "warranty": "Jun 1, 2028"
+    }
+   ],
+   "categories": [
+    {
+     "id": "flt",
+     "name": "Filters and housings",
+     "parts": 7,
+     "live": true
+    },
+    {
+     "id": "flm",
+     "name": "Fluid management",
+     "parts": 5,
+     "live": false
+    },
+    {
+     "id": "sen",
+     "name": "Sensors and indicators",
+     "parts": 3,
+     "live": false
+    }
+   ],
+   "schematic": false,
+   "make": "Prairie"
+  },
+  "NGE-BC48V": {
+   "supplier": "NGE",
+   "model": "BC 48V",
+   "name": "Northgate BC 48V",
+   "type": "Battery and charging system",
+   "specs": [
+    [
+     "Voltage",
+     "48V DC"
+    ],
+    [
+     "Capacity",
+     "600 Ah"
+    ],
+    [
+     "Charge time",
+     "8 hrs"
+    ]
+   ],
+   "units": [
+    {
+     "equip": "FL-134",
+     "serial": "NGE48V-30205",
+     "location": "Austin Branch",
+     "hours": 290,
+     "status": "In service",
+     "year": 2025,
+     "lastService": "Oct 5, 2026",
+     "warranty": "May 15, 2028"
+    },
+    {
+     "equip": "FL-135",
+     "serial": "NGE48V-30271",
+     "location": "San Marcos Branch",
+     "hours": 180,
+     "status": "In service",
+     "year": 2026,
+     "lastService": "Oct 6, 2026",
+     "warranty": "May 15, 2028"
+    }
+   ],
+   "categories": [
+    {
+     "id": "bat",
+     "name": "Batteries",
+     "parts": 5,
+     "live": true
+    },
+    {
+     "id": "chg",
+     "name": "Chargers and converters",
+     "parts": 4,
+     "live": false
+    },
+    {
+     "id": "cbl",
+     "name": "Cables and connectors",
+     "parts": 6,
+     "live": false
+    }
+   ],
+   "schematic": false,
+   "make": "Northgate"
+  },
+  "STT-WT1200": {
+   "supplier": "STT",
+   "model": "WT 1200",
+   "name": "Summit WT 1200",
+   "type": "Tire and wheel assembly",
+   "specs": [
+    [
+     "Tire size",
+     "12×4.5-8"
+    ],
+    [
+     "Load rating",
+     "1200 lb"
+    ],
+    [
+     "Tread type",
+     "Non-marking"
+    ]
+   ],
+   "units": [
+    {
+     "equip": "FL-136",
+     "serial": "STT1200-40088",
+     "location": "Austin Branch",
+     "hours": 950,
+     "status": "In service",
+     "year": 2024,
+     "lastService": "Oct 7, 2026",
+     "warranty": "Mar 20, 2027"
+    },
+    {
+     "equip": "FL-137",
+     "serial": "STT1200-40102",
+     "location": "Kyle Branch",
+     "hours": 740,
+     "status": "Service due",
+     "year": 2024,
+     "lastService": "Oct 8, 2026",
+     "warranty": "Mar 20, 2027"
+    }
+   ],
+   "categories": [
+    {
+     "id": "tyr",
+     "name": "Tires",
+     "parts": 4,
+     "live": true
+    },
+    {
+     "id": "whl",
+     "name": "Wheels and hubs",
+     "parts": 5,
+     "live": false
+    },
+    {
+     "id": "bng",
+     "name": "Bearings and seals",
+     "parts": 4,
+     "live": false
+    }
+   ],
+   "schematic": false,
+   "make": "Summit"
+  },
+  "LKF-HW500": {
+   "supplier": "LKF",
+   "model": "HW 500",
+   "name": "Lakeshore HW 500",
+   "type": "Hardware and fastener kit",
+   "specs": [
+    [
+     "Kit size",
+     "500 SKUs"
+    ],
+    [
+     "Grade",
+     "Grade 8 / ISO 10.9"
+    ],
+    [
+     "Coverage",
+     "All major platforms"
+    ]
+   ],
+   "units": [
+    {
+     "equip": "FL-138",
+     "serial": "LKF500-50031",
+     "location": "Austin Branch",
+     "hours": 100,
+     "status": "In service",
+     "year": 2026,
+     "lastService": "Oct 9, 2026",
+     "warranty": "Oct 9, 2029"
+    },
+    {
+     "equip": "FL-139",
+     "serial": "LKF500-50047",
+     "location": "San Marcos Branch",
+     "hours": 85,
+     "status": "In service",
+     "year": 2026,
+     "lastService": "Oct 10, 2026",
+     "warranty": "Oct 9, 2029"
+    }
+   ],
+   "categories": [
+    {
+     "id": "blt",
+     "name": "Bolts and studs",
+     "parts": 8,
+     "live": true
+    },
+    {
+     "id": "nts",
+     "name": "Nuts and washers",
+     "parts": 6,
+     "live": false
+    },
+    {
+     "id": "spc",
+     "name": "Specialty fasteners",
+     "parts": 5,
+     "live": false
+    }
+   ],
+   "schematic": false,
+   "make": "Lakeshore"
+  },
+  "IWE-DE2400": {
+   "supplier": "IWE",
+   "model": "DE 2400",
+   "name": "Ironwood DE 2400",
+   "type": "Diesel engine assembly",
+   "specs": [
+    [
+     "Displacement",
+     "2.4 L"
+    ],
+    [
+     "Output",
+     "55 HP"
+    ],
+    [
+     "Emissions",
+     "Tier 4 Final"
+    ]
+   ],
+   "units": [
+    {
+     "equip": "FL-140",
+     "serial": "IWE2400-60019",
+     "location": "Austin Branch",
+     "hours": 1850,
+     "status": "In service",
+     "year": 2023,
+     "lastService": "Oct 11, 2026",
+     "warranty": "Nov 1, 2027"
+    },
+    {
+     "equip": "FL-141",
+     "serial": "IWE2400-60034",
+     "location": "San Marcos Branch",
+     "hours": 1420,
+     "status": "In service",
+     "year": 2023,
+     "lastService": "Oct 12, 2026",
+     "warranty": "Nov 1, 2027"
+    }
+   ],
+   "categories": [
+    {
+     "id": "eng",
+     "name": "Engine core",
+     "parts": 8,
+     "live": true
+    },
+    {
+     "id": "fue",
+     "name": "Fuel system",
+     "parts": 6,
+     "live": false
+    },
+    {
+     "id": "coo",
+     "name": "Cooling system",
+     "parts": 5,
+     "live": false
+    },
+    {
+     "id": "exh",
+     "name": "Exhaust and emissions",
+     "parts": 4,
+     "live": false
+    }
+   ],
+   "schematic": false,
+   "make": "Ironwood"
   }
  },
  "parts": [
@@ -986,6 +1376,492 @@ window.ARA_DATA = {
    "currency": "USD",
    "xrefs": [],
    "type": "Accessory"
+  },
+  {
+   "pn": "RDH-310-001",
+   "name": "Hydraulic pump assembly",
+   "machine": "RDH-HV3200",
+   "cat": "pmp",
+   "sub": "Main pump",
+   "price": 548,
+   "stock": "In stock",
+   "eta": "Ships in 1 day",
+   "oem": true,
+   "uom": "each",
+   "currency": "USD",
+   "xrefs": [],
+   "type": "Assembly",
+   "weight": "4.2 kg",
+   "dims": "Ø62 × 180 mm",
+   "supplier": "RDH"
+  },
+  {
+   "pn": "RDH-310-002",
+   "name": "Pump seal kit",
+   "machine": "RDH-HV3200",
+   "cat": "pmp",
+   "sub": "Main pump",
+   "price": 68.5,
+   "stock": "In stock",
+   "eta": "Ships in 1 day",
+   "oem": true,
+   "uom": "kit",
+   "currency": "USD",
+   "xrefs": [],
+   "type": "Seal",
+   "weight": "0.3 kg",
+   "dims": "Seal kit",
+   "supplier": "RDH"
+  },
+  {
+   "pn": "RDH-320-001",
+   "name": "Pressure relief valve",
+   "machine": "RDH-HV3200",
+   "cat": "val",
+   "sub": "Relief valves",
+   "price": 134,
+   "stock": "In stock",
+   "eta": "Ships in 2 days",
+   "oem": true,
+   "uom": "each",
+   "currency": "USD",
+   "xrefs": [],
+   "type": "Valve",
+   "weight": "0.8 kg",
+   "dims": "3200 PSI rated",
+   "supplier": "RDH"
+  },
+  {
+   "pn": "RDH-320-002",
+   "name": "Directional control valve",
+   "machine": "RDH-HV3200",
+   "cat": "val",
+   "sub": "Control valves",
+   "price": 219,
+   "stock": "In stock",
+   "eta": "Ships in 2 days",
+   "oem": true,
+   "uom": "each",
+   "currency": "USD",
+   "xrefs": [],
+   "type": "Valve",
+   "weight": "1.4 kg",
+   "dims": "4-way, 3-position",
+   "supplier": "RDH"
+  },
+  {
+   "pn": "RDH-330-001",
+   "name": "Hydraulic reservoir",
+   "machine": "RDH-HV3200",
+   "cat": "res",
+   "sub": "Reservoir",
+   "price": 312,
+   "stock": "Backordered",
+   "eta": "Ships in 7 days",
+   "oem": true,
+   "uom": "each",
+   "currency": "USD",
+   "xrefs": [],
+   "type": "Tank",
+   "weight": "6.0 kg",
+   "dims": "30 L capacity",
+   "supplier": "RDH"
+  },
+  {
+   "pn": "PRF-410-001",
+   "name": "Primary filter element",
+   "machine": "PRF-FL400",
+   "cat": "flt",
+   "sub": "Primary filter",
+   "price": 42,
+   "stock": "In stock",
+   "eta": "Ships in 1 day",
+   "oem": true,
+   "uom": "each",
+   "currency": "USD",
+   "xrefs": [],
+   "type": "Filter",
+   "weight": "0.6 kg",
+   "dims": "Ø90 × 240 mm",
+   "supplier": "PRF"
+  },
+  {
+   "pn": "PRF-410-002",
+   "name": "Filter housing assembly",
+   "machine": "PRF-FL400",
+   "cat": "flt",
+   "sub": "Primary filter",
+   "price": 188,
+   "stock": "In stock",
+   "eta": "Ships in 2 days",
+   "oem": true,
+   "uom": "each",
+   "currency": "USD",
+   "xrefs": [],
+   "type": "Assembly",
+   "weight": "1.8 kg",
+   "dims": "10 micron rated",
+   "supplier": "PRF"
+  },
+  {
+   "pn": "PRF-410-003",
+   "name": "Filter bypass valve",
+   "machine": "PRF-FL400",
+   "cat": "flt",
+   "sub": "Bypass",
+   "price": 54,
+   "stock": "In stock",
+   "eta": "Ships in 1 day",
+   "oem": true,
+   "uom": "each",
+   "currency": "USD",
+   "xrefs": [],
+   "type": "Valve",
+   "weight": "0.3 kg",
+   "dims": "15 PSI bypass",
+   "supplier": "PRF"
+  },
+  {
+   "pn": "PRF-420-001",
+   "name": "Fluid level sensor",
+   "machine": "PRF-FL400",
+   "cat": "sen",
+   "sub": "Level sensors",
+   "price": 76,
+   "stock": "In stock",
+   "eta": "Ships in 1 day",
+   "oem": true,
+   "uom": "each",
+   "currency": "USD",
+   "xrefs": [],
+   "type": "Sensor",
+   "weight": "0.2 kg",
+   "dims": "Float type",
+   "supplier": "PRF"
+  },
+  {
+   "pn": "NGE-510-001",
+   "name": "48V traction battery",
+   "machine": "NGE-BC48V",
+   "cat": "bat",
+   "sub": "Main battery",
+   "price": 1240,
+   "stock": "In stock",
+   "eta": "Ships in 2 days",
+   "oem": true,
+   "uom": "each",
+   "currency": "USD",
+   "xrefs": [],
+   "type": "Battery",
+   "weight": "28.0 kg",
+   "dims": "48V 150Ah",
+   "supplier": "NGE"
+  },
+  {
+   "pn": "NGE-510-002",
+   "name": "Battery hold-down bracket",
+   "machine": "NGE-BC48V",
+   "cat": "bat",
+   "sub": "Main battery",
+   "price": 38,
+   "stock": "In stock",
+   "eta": "Ships in 1 day",
+   "oem": true,
+   "uom": "each",
+   "currency": "USD",
+   "xrefs": [],
+   "type": "Bracket",
+   "weight": "1.2 kg",
+   "dims": "Steel, zinc plated",
+   "supplier": "NGE"
+  },
+  {
+   "pn": "NGE-520-001",
+   "name": "On-board battery charger",
+   "machine": "NGE-BC48V",
+   "cat": "chg",
+   "sub": "Chargers",
+   "price": 445,
+   "stock": "In stock",
+   "eta": "Ships in 2 days",
+   "oem": true,
+   "uom": "each",
+   "currency": "USD",
+   "xrefs": [],
+   "type": "Charger",
+   "weight": "3.4 kg",
+   "dims": "48V 25A output",
+   "supplier": "NGE"
+  },
+  {
+   "pn": "NGE-520-002",
+   "name": "DC-DC converter module",
+   "machine": "NGE-BC48V",
+   "cat": "chg",
+   "sub": "Converters",
+   "price": 192,
+   "stock": "In stock",
+   "eta": "Ships in 2 days",
+   "oem": true,
+   "uom": "each",
+   "currency": "USD",
+   "xrefs": [],
+   "type": "Module",
+   "weight": "0.9 kg",
+   "dims": "48V to 12V, 20A",
+   "supplier": "NGE"
+  },
+  {
+   "pn": "STT-610-001",
+   "name": "Non-marking tire 12×4.5-8",
+   "machine": "STT-WT1200",
+   "cat": "tyr",
+   "sub": "Drive tires",
+   "price": 148,
+   "stock": "In stock",
+   "eta": "Ships in 1 day",
+   "oem": true,
+   "uom": "each",
+   "currency": "USD",
+   "xrefs": [],
+   "type": "Tire",
+   "weight": "5.8 kg",
+   "dims": "12×4.5-8, foam-filled",
+   "supplier": "STT"
+  },
+  {
+   "pn": "STT-610-002",
+   "name": "Smooth-tread steer tire 10×3-4",
+   "machine": "STT-WT1200",
+   "cat": "tyr",
+   "sub": "Steer tires",
+   "price": 92,
+   "stock": "In stock",
+   "eta": "Ships in 1 day",
+   "oem": true,
+   "uom": "each",
+   "currency": "USD",
+   "xrefs": [],
+   "type": "Tire",
+   "weight": "3.2 kg",
+   "dims": "10×3-4, foam-filled",
+   "supplier": "STT"
+  },
+  {
+   "pn": "STT-620-001",
+   "name": "Drive wheel hub assembly",
+   "machine": "STT-WT1200",
+   "cat": "whl",
+   "sub": "Drive wheels",
+   "price": 220,
+   "stock": "In stock",
+   "eta": "Ships in 2 days",
+   "oem": true,
+   "uom": "each",
+   "currency": "USD",
+   "xrefs": [],
+   "type": "Assembly",
+   "weight": "4.6 kg",
+   "dims": "Ø200 bolt circle",
+   "supplier": "STT"
+  },
+  {
+   "pn": "STT-630-001",
+   "name": "Wheel bearing kit",
+   "machine": "STT-WT1200",
+   "cat": "bng",
+   "sub": "Bearings",
+   "price": 54,
+   "stock": "In stock",
+   "eta": "Ships in 1 day",
+   "oem": true,
+   "uom": "kit",
+   "currency": "USD",
+   "xrefs": [],
+   "type": "Bearing",
+   "weight": "0.5 kg",
+   "dims": "Inner/outer pair",
+   "supplier": "STT"
+  },
+  {
+   "pn": "LKF-710-001",
+   "name": "Platform hinge bolt set",
+   "machine": "LKF-HW500",
+   "cat": "blt",
+   "sub": "Structural bolts",
+   "price": 28,
+   "stock": "In stock",
+   "eta": "Ships in 1 day",
+   "oem": true,
+   "uom": "set",
+   "currency": "USD",
+   "xrefs": [],
+   "type": "Fastener",
+   "weight": "0.4 kg",
+   "dims": "M16×80, Grade 10.9",
+   "supplier": "LKF"
+  },
+  {
+   "pn": "LKF-710-002",
+   "name": "Chassis mounting bolt set",
+   "machine": "LKF-HW500",
+   "cat": "blt",
+   "sub": "Chassis bolts",
+   "price": 22,
+   "stock": "In stock",
+   "eta": "Ships in 1 day",
+   "oem": true,
+   "uom": "set",
+   "currency": "USD",
+   "xrefs": [],
+   "type": "Fastener",
+   "weight": "0.3 kg",
+   "dims": "M12×50, Grade 10.9",
+   "supplier": "LKF"
+  },
+  {
+   "pn": "LKF-720-001",
+   "name": "Locking nut assortment",
+   "machine": "LKF-HW500",
+   "cat": "nts",
+   "sub": "Lock nuts",
+   "price": 18.5,
+   "stock": "In stock",
+   "eta": "Ships in 1 day",
+   "oem": true,
+   "uom": "pkg",
+   "currency": "USD",
+   "xrefs": [],
+   "type": "Fastener",
+   "weight": "0.3 kg",
+   "dims": "M8–M20 assorted",
+   "supplier": "LKF"
+  },
+  {
+   "pn": "LKF-730-001",
+   "name": "Roll pin kit",
+   "machine": "LKF-HW500",
+   "cat": "spc",
+   "sub": "Roll pins",
+   "price": 14,
+   "stock": "In stock",
+   "eta": "Ships in 1 day",
+   "oem": true,
+   "uom": "kit",
+   "currency": "USD",
+   "xrefs": [],
+   "type": "Fastener",
+   "weight": "0.2 kg",
+   "dims": "Ø4–Ø10 assorted",
+   "supplier": "LKF"
+  },
+  {
+   "pn": "IWE-810-001",
+   "name": "Engine gasket set",
+   "machine": "IWE-DE2400",
+   "cat": "eng",
+   "sub": "Engine seals",
+   "price": 184,
+   "stock": "In stock",
+   "eta": "Ships in 1 day",
+   "oem": true,
+   "uom": "set",
+   "currency": "USD",
+   "xrefs": [],
+   "type": "Gasket",
+   "weight": "0.8 kg",
+   "dims": "Full set, 2.4L",
+   "supplier": "IWE"
+  },
+  {
+   "pn": "IWE-810-002",
+   "name": "Piston ring set",
+   "machine": "IWE-DE2400",
+   "cat": "eng",
+   "sub": "Pistons",
+   "price": 220,
+   "stock": "In stock",
+   "eta": "Ships in 2 days",
+   "oem": true,
+   "uom": "set",
+   "currency": "USD",
+   "xrefs": [],
+   "type": "Ring",
+   "weight": "0.4 kg",
+   "dims": "Ø88 mm bore",
+   "supplier": "IWE"
+  },
+  {
+   "pn": "IWE-820-001",
+   "name": "Fuel injector",
+   "machine": "IWE-DE2400",
+   "cat": "fue",
+   "sub": "Injectors",
+   "price": 312,
+   "stock": "In stock",
+   "eta": "Ships in 2 days",
+   "oem": true,
+   "uom": "each",
+   "currency": "USD",
+   "xrefs": [],
+   "type": "Injector",
+   "weight": "0.4 kg",
+   "dims": "Common rail, Tier 4F",
+   "supplier": "IWE"
+  },
+  {
+   "pn": "IWE-820-002",
+   "name": "Fuel filter kit",
+   "machine": "IWE-DE2400",
+   "cat": "fue",
+   "sub": "Fuel filters",
+   "price": 48,
+   "stock": "In stock",
+   "eta": "Ships in 1 day",
+   "oem": true,
+   "uom": "kit",
+   "currency": "USD",
+   "xrefs": [],
+   "type": "Filter",
+   "weight": "0.5 kg",
+   "dims": "Primary and secondary",
+   "supplier": "IWE"
+  },
+  {
+   "pn": "IWE-830-001",
+   "name": "Radiator core assembly",
+   "machine": "IWE-DE2400",
+   "cat": "coo",
+   "sub": "Radiator",
+   "price": 540,
+   "stock": "Backordered",
+   "eta": "Ships in 7 days",
+   "oem": true,
+   "uom": "each",
+   "currency": "USD",
+   "xrefs": [],
+   "type": "Assembly",
+   "weight": "8.0 kg",
+   "dims": "360×280 mm core",
+   "supplier": "IWE"
+  },
+  {
+   "pn": "IWE-840-001",
+   "name": "Diesel particulate filter",
+   "machine": "IWE-DE2400",
+   "cat": "exh",
+   "sub": "DPF",
+   "price": 880,
+   "stock": "In stock",
+   "eta": "Ships in 3 days",
+   "oem": true,
+   "uom": "each",
+   "currency": "USD",
+   "xrefs": [],
+   "type": "Filter",
+   "weight": "5.5 kg",
+   "dims": "Tier 4 Final DPF",
+   "supplier": "IWE"
   }
  ],
  "workOrders": [
