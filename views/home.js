@@ -38,32 +38,35 @@ ARA.views.home = function (el, p) {
     var wo = activeWOs().filter(function (w) { return !held[w.id]; }).map(function (w) { return { type: 'wo', item: w, date: new Date(w.opened), wait: false }; });
     return ap.concat(po.concat(wo).sort(function (a, b) { return a.wait !== b.wait ? (a.wait ? -1 : 1) : b.date - a.date; })).slice(0, 5);
   }
+  // owner's frame (2026-12): status pill and the priority chevrons on top, the order or WO number, then machine and
+  // its reference beside Due and the date; Review and Approve on an order waiting for approval, View on the rest
   function apprCard(a) {
     var wo = ARA.wo(a.wo);
-    var pri = wo && wo.priority && wo.priority !== 'Low' ? wo.priority + ' · ' : '';
-    var sub = (wo ? wo.equip + ' · ' + wo.machine : a.machine) + ' · ' + pri + ARA.money(a.amount);
-    return opsCard('approval', 'id', a.order, 'Order #' + a.order, wo ? wo.issue : a.machine, sub, a.needBy || (wo && wo.due) || '',
-      ARA.ui.chip('Needs approval', 'warning'), '<button class="btn-y ops-approve" type="button" data-approve="' + esc(a.order) + '">Approve</button>');
+    return opsCard('approval', 'id', a.order, 'Order #' + a.order, wo ? wo.machine : a.machine, '#' + a.wo, a.needBy || (wo && wo.due) || '',
+      ARA.ui.chip('Needs approval', 'danger'), apprActs(a.order));
+  }
+  function apprActs(order) {
+    return '<button class="btn-o" type="button" data-review="' + esc(order) + '">Review</button><button class="btn-y" type="button" data-approve="' + esc(order) + '">Approve</button>';
   }
   function poCard(o) {
-    var appr = D.approvals.find(function (a) { return a.wo === o.wo; }), waiting = !!waitingAppr(o);
+    var appr = waitingAppr(o);
     var wo = o.wo ? ARA.workOrders().find(function (w) { return w.id === o.wo; }) : null;
-    var isCharge = o.kind !== 'transfer' && o.kind !== 'pick' && o.kind !== 'local-pick';
-    var pri = wo && wo.priority && wo.priority !== 'Low' ? wo.priority + ' · ' : '';
-    var sub = wo ? wo.equip + ' · ' + wo.machine + ' · ' + pri + (isCharge ? ARA.money(o.total) : '—') : o.supplier;
-    var due = wo ? wo.due : (appr && appr.needBy ? appr.needBy : o.placed);
-    // Approve only while the order waits (web also leaves a greyed Approve on signed-off orders; the phone drops it)
-    var act = waiting ? '<button class="btn-y ops-approve" type="button" data-approve="' + esc(appr.order) + '">Approve</button>' : '';
-    return opsCard('order', 'po', o.po, o.po, wo ? wo.issue : o.supplier, sub, due, waiting ? ARA.ui.chip('Needs approval', 'warning') : ARA.ui.chip(o.status), act);
+    var due = wo ? wo.due : o.placed;
+    return opsCard('order', 'po', o.po, o.po, wo ? wo.machine : o.supplier, o.wo ? '#' + o.wo : '', due,
+      appr ? ARA.ui.chip('Needs approval', 'danger') : ARA.ui.chip(o.status),
+      appr ? apprActs(appr.order) : '<button class="btn-o" type="button" data-go="order" data-po="' + esc(o.po) + '">View order</button>');
   }
   function woCard(w) {
-    return opsCard('work-order', 'id', w.id, 'WO #' + w.id, w.issue, w.equip + ' · ' + w.machine, w.due, ARA.ui.chip(woStatus(w)), '');
+    return opsCard('work-order', 'id', w.id, 'WO #' + w.id, w.machine, w.equip, w.due, ARA.ui.chip(woStatus(w)),
+      '<button class="btn-o" type="button" data-go="work-order" data-id="' + esc(w.id) + '">View work order</button>');
   }
-  function opsCard(go, key, id, label, issue, sub, due, chip, act) {
+  function opsCard(go, key, id, title, machine, ref, due, chip, acts) {
     return '<article class="card appr ops" data-card-go="' + go + '" data-card-' + key + '="' + esc(id) + '">' +
-      '<div class="ops-top"><button class="ops-id" type="button" data-go="' + go + '" data-' + key + '="' + esc(id) + '">' + DBLCHEV + '<span>' + esc(label) + '</span></button>' + chip + '</div>' +
-      '<p class="ops-issue">' + esc(issue) + '</p><p class="ops-sub">' + esc(sub) + '</p>' +
-      '<div class="ops-foot"><span class="ops-due">' + icon('calendar') + 'Due ' + esc(due) + '</span>' + act + '</div>' +
+      '<div class="ops-top">' + chip + '<span class="ops-pri">' + DBLCHEV + '</span></div>' +
+      '<button class="ops-id" type="button" data-go="' + go + '" data-' + key + '="' + esc(id) + '">' + esc(title) + '</button>' +
+      '<div class="ops-grid"><span class="ops-m">' + esc(machine) + '</span><span class="ops-dl">Due</span>' +
+        '<span class="ops-ref">' + esc(ref) + '</span><span class="ops-dd">' + esc(due) + '</span></div>' +
+      '<div class="appr-actions ops-acts">' + acts + '</div>' +
     '</article>';
   }
   function cards() {
@@ -103,27 +106,28 @@ ARA.views.home = function (el, p) {
   el.innerHTML =
     '<section class="view home">' +
       '<header class="hdr">' +
-        '<div class="hdr-row">' + ARA.mcLogo('#FFFFFF', 'var(--brand)') + '<span class="spacer"></span>' +
-          // News, as on web (the News button and its unread dot): opens Fleet news & updates in a sheet
-          '<button class="plate news-plate" type="button" aria-label="Fleet news and updates" aria-haspopup="dialog" data-open="news">' + icon('newspaper') + (D.news.length ? '<span class="dot-badge" aria-hidden="true"></span>' : '') + '</button>' +
+        // owner's frame (2026-12): the SmartEquip wordmark, then Search, Notifications and the menu as outlined plates
+        '<div class="hdr-row">' + ARA.seLogo('dark') + '<span class="spacer"></span>' +
+          '<button class="plate" type="button" aria-label="Search SmartEquip" data-go="search">' + icon('search') + '</button>' +
           '<button class="plate" type="button" aria-label="Notifications, ' + ARA.unread() + ' unread" data-go="notifications">' + icon('bell') + (ARA.unread() ? '<span class="dot-badge"></span>' : '') + '</button>' +
-          ARA.ui.cartBtn() +
-          '<button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu" data-open="menu">' +
+          '<button class="menu-btn plate" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu" data-open="menu">' +
             '<svg class="burger" viewBox="0 0 24 24" aria-hidden="true"><line class="b1" x1="2" y1="5" x2="22" y2="5"/><line class="b2" x1="2" y1="12" x2="22" y2="12"/><line class="b3" x1="2" y1="19" x2="22" y2="19"/></svg></button>' +
         '</div>' +
-        '<div class="search-field"><button class="sf-main" type="button" data-go="search" aria-label="Search SmartEquip">' + icon('plus-small') + '<span>Search SmartEquip</span></button>' +
-          '<button class="sf-voice" type="button" aria-label="Voice search" data-voice-go>' + icon('microphone') + '</button></div>' +
       '</header>' +
       '<div class="scroll-wrap"><div class="ptr" aria-hidden="true">' + ARA.activity() + '</div>' +
         '<div class="scroll" id="home-body">' +
-          '<h1 class="greet">' + ARA.greeting() + ',<br><span class="greet-name">' + esc(D.user.first) + '</span></h1>' +
+          '<h1 class="greet">Welcome back, <span class="greet-name">' + esc(D.user.first) + '</span></h1>' +
           // today and the chosen location, as web's sub line under the greeting
           '<p class="greet-sub" id="greet-sub">' + esc(subline()) + '</p>' +
           '<div class="appr-sec" id="appr-sec">' +
             '<div class="ops-head"><h2 id="appr-h">Recent orders &amp; work orders</h2><button class="ops-all" type="button" data-go="work-orders">View all</button></div>' +
             '<div class="cards" id="cards" role="region" aria-roledescription="carousel" aria-labelledby="appr-h">' + cards() + '</div>' +
             '<div class="dots" id="dots">' + dots() + '</div></div>' +
-          '<section class="qa-sec" aria-label="Quick actions">' +
+          '<section class="qa-sec" aria-labelledby="qa-h">' +
+            '<div class="ops-head"><h2 id="qa-h">Quick actions</h2>' +
+              // News, as on web: opens Fleet news & updates in a sheet; the dot says there is news
+              '<button class="ops-all news-btn" type="button" aria-label="News, fleet news and updates" aria-haspopup="dialog" data-open="news">News' + icon('newspaper') +
+                (D.news.length ? '<span class="dot-badge" aria-hidden="true"></span>' : '') + '</button></div>' +
             '<div class="tiles" id="tiles">' + tiles() + '</div></section>' +
         '</div></div>' +
     '</section>' +

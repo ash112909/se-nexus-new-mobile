@@ -438,22 +438,24 @@
   .home .tile:active { box-shadow: none; }
 }
 
-/* Recent orders & work orders, as web's Home table (web-full css/support.css .ops-*): 1 card per record, the table's
-   columns stacked. WO# or PO with the red double chevron, then the status; issue; unit and machine; due and Approve */
+/* Recent orders & work orders cards (owner's frame, 2026-12): status pill top left, the red priority chevrons top
+   right; the order or WO number; machine and its reference on the left, Due and the date on the right; Review and
+   Approve (or View) across the bottom */
 @layer components {
-  .home .appr.ops { border-color: var(--land-tile-edge); cursor: pointer; }
+  .home .appr.ops { border-color: var(--land-tile-edge); cursor: pointer; padding: 16px 16px 16px 18px; }
   .ops-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
-  .ops-id { display: inline-flex; align-items: center; gap: 7px; min-width: 0; min-height: 44px; margin: -8px 0; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 16px; font-weight: 600; letter-spacing: -.2px; }
-  .ops-id span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ops-dblchev { width: 18px; height: 18px; color: #C94030; flex: none; }
-  .ops-top .chip { flex: none; text-transform: none; letter-spacing: 0; font-weight: 600; }
-  .ops-issue { margin-top: 12px; font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -.3px; color: var(--ink); overflow-wrap: anywhere; }
-  .ops-sub { margin-top: 4px; font-size: 14px; line-height: 18px; color: var(--subtle); overflow-wrap: anywhere; }
-  .ops-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 14px; min-height: 44px; }
-  .ops-due { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; line-height: 18px; color: var(--muted); }
-  .ops-due .i { width: 16px; height: 16px; color: var(--subtle); }
-  .ops-approve { min-height: 44px; padding: 0 22px; border-radius: 12px; font-size: 16px; font-weight: 600; }
-  .ops-approve:disabled { opacity: .45; }
+  .ops-top .chip { flex: none; height: auto; min-height: 26px; padding: 4px 10px; border-radius: 4px; font-size: 13px; line-height: 18px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+  .ops-pri { display: grid; place-items: center; width: 24px; height: 24px; }
+  .ops-dblchev { width: 16px; height: 16px; color: #C94030; }
+  .ops-id { align-self: flex-start; min-height: 32px; margin-top: 8px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 17px; line-height: 22px; font-weight: 700; letter-spacing: -.2px; text-align: left; }
+  .ops-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; row-gap: 6px; margin-top: 2px; font-size: 16px; line-height: 20px; }
+  .ops-m { color: var(--ink); overflow-wrap: anywhere; }
+  .ops-dl { color: var(--ink); text-align: right; min-width: 104px; text-align: left; }
+  .ops-ref, .ops-dd { color: var(--subtle); }
+  .ops-dd { min-width: 104px; }
+  .home .ops-acts { margin-top: auto; padding-top: 16px; }
+  .home .ops-acts .btn-o, .home .ops-acts .btn-y { min-height: 48px; font-size: 16px; font-weight: 600; letter-spacing: -.2px; }
+  .home .ops-acts .btn-o { border: 1.5px solid var(--land-tile-edge); background: var(--land-card); }
 }
 
 /* Home head (owner's frame, 2026-12): today and the location under the greeting; Recent orders & work orders with a
@@ -463,14 +465,29 @@
   .home .appr-sec { margin-top: 26px; }
   .ops-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px 8px; }
   .ops-head h2 { min-width: 0; font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -.4px; color: var(--ink); }
-  .ops-all { flex: none; min-height: 44px; padding: 0 14px; border: 1.5px solid var(--land-tile-edge); border-radius: 12px; background: var(--land-card); color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; letter-spacing: -.2px; }
+  .ops-all { position: relative; flex: none; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border: 1.5px solid var(--land-tile-edge); border-radius: 12px; background: var(--land-card); color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; letter-spacing: -.2px; }
+}
+
+/* owner's frame (2026-12): header = the SmartEquip wordmark over the black band (no search field, square bottom),
+   Search, Notifications and the menu as 44px outlined plates; 1-line greeting; News button beside Quick actions */
+@layer components {
+  .home .hdr { padding: 14px 18px 18px 20px; border-radius: 0; }
+  .home .hdr-row { gap: 10px; height: 48px; }
+  .home .hdr-row .se-logo { --se-w: 120px; }
+  .home .hdr-row .plate, .home .hdr-row .menu-btn { width: 44px; height: 44px; margin: 0; border: 1.5px solid #4A4B52; border-radius: 14px; background: transparent; color: #FFF; }
+  .home .hdr-row .plate .i { width: 22px; height: 22px; }
+  .home .hdr-row .menu-btn .burger { width: 22px; height: 22px; stroke: #FFF; }
+  .home .hdr-row .dot-badge { left: auto; right: 6px; top: 5px; width: 8px; height: 8px; }
+  .home .greet { margin-top: 22px; font-size: 28px; line-height: 34px; letter-spacing: -.6px; }
+  .home .qa-sec { margin-top: 8px; }
+  .news-btn .i { width: 22px; height: 22px; }
+  .news-btn .dot-badge { left: auto; right: -4px; top: -4px; width: 10px; height: 10px; border: 2px solid var(--land-band); background: var(--brand); }
 }
 
 /* Fleet news & updates sheet (owner's frame, 2026-12): a white sheet from 256 down, grab handle, centred title with a
    plain X and a full-width rule under it; rows with a tinted kicker (icon + kind), a bold title and a 1-line summary;
    View all pinned at the bottom in brand yellow. The News plate's unread dot is web's red. */
 @layer components {
-  .news-plate .dot-badge { background: #E94444; }
   .sheet.news-sheet { top: 256px; display: flex; flex-direction: column; padding: 0; border-radius: 20px 20px 0 0; background: var(--land-card); }
   .news-sheet .grab { flex: none; }
   .news-hd { position: relative; flex: none; display: flex; align-items: center; justify-content: center; height: 58px; margin-top: 2px; border-bottom: 1px solid var(--line); }
