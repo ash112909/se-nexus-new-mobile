@@ -42,23 +42,25 @@ ARA.views.home = function (el, p) {
     for (var k = 0; k < n; k++) h += '<button type="button" class="dot' + (k ? '' : ' on') + '" data-dot="' + k + '" aria-label="Order ' + (k + 1) + ' of ' + n + '"></button>';
     return h;
   }
-  // the approved tile grid (UI Elements "To" 435:1120): the approved titles; the subtitles say what each opens. The
-  // Work Orders count follows the location (1008), and its accessible name says which
-  function woLabel() { return ARA.workOrders().length + ' work orders, ' + (ARA.state.location === 'all' ? 'all locations' : 'at ' + ARA.locationLabel().name); }
+  // Quick actions, as on web (1021 branding reference web.svg): 4 count tiles, 2 x 2, the one that needs you in
+  // yellow. They replace the 6 shortcut tiles; every one of those destinations stays in the menu (ui/kit.js UI.MENU).
+  // Work orders and assets follow the location, and their accessible names say which.
+  function where() { return ARA.state.location === 'all' ? 'all locations' : 'at ' + ARA.locationLabel().name; }
+  function activeWOs() { return ARA.workOrders().filter(function (w) { return w.status !== 'Done' && !ARA.state.cancelled[w.id]; }); }
   function tiles() {
+    var n = pending().length, wos = activeWOs().length, units = ARA.assetsHere().length;
     return [
-      ['work-orders', 'clipboard-list', '<b class="metric">' + ARA.workOrders().length + '</b>', 'Work Orders'],
-      ['suppliers', 'search', '<b>Browse Parts</b>', 'By machine or serial'],
-      ['manuals', 'document', '<b>Support Content</b>', 'Bulletins & guides'],
-      ['scan', 'scan-frame', '<b>Scan</b>', 'Serial plate'],
-      // 1017 (owner): the 2 tiles of the approved frame come back under the reference's 4, in the same style
-      ['kb', 'notebook', '<b>Support &amp; Knowledge</b>', 'Recalls and how-to'],
-      ['recommended', 'star', '<b>Recommended Parts</b>', 'Due for your fleet'],
+      ['approvals', 'shopping-cart-check', n, n === 1 ? 'Approval waiting' : 'Approvals waiting', n > 0, 'all branches'],
+      ['work-orders', 'clipboard-list', wos, wos === 1 ? 'Active work order' : 'Active work orders', false, where()],
+      ['fleet', 'truck-side', units, units === 1 ? 'Asset' : 'Assets', false, where()],
+      ['suppliers', 'building', D.suppliers.length, 'Suppliers', false, ''],
     ].map(function (t) {
-      return '<button class="card tile" type="button" data-go="' + t[0] + '"' + (t[0] === 'work-orders' ? ' aria-label="' + esc(woLabel()) + '"' : '') + '>' + icon(t[1]) +
-        '<span class="tile-t">' + t[2] + '</span><small class="tile-s">' + esc(t[3]) + '</small></button>';
+      return '<button class="card tile' + (t[4] ? ' on' : '') + '" type="button" data-go="' + t[0] + '" aria-label="' + esc(t[2] + ' ' + t[3].toLowerCase() + (t[5] ? ', ' + t[5] : '')) + '">' +
+        '<span class="qt-top">' + icon(t[1]) + icon('angle-small-right', 'qt-chev') + '</span>' +
+        '<b class="metric">' + t[2] + '</b><span class="tile-s">' + esc(t[3]) + '</span></button>';
     }).join('');
   }
+  function renderTiles() { el.querySelector('#tiles').innerHTML = tiles(); }
 
   el.innerHTML =
     '<section class="view home">' +
@@ -80,7 +82,8 @@ ARA.views.home = function (el, p) {
             '<h2 class="sr-only" id="appr-h">Waiting for your approval, all branches</h2>' +
             '<div class="cards" id="cards" role="region" aria-roledescription="carousel" aria-labelledby="appr-h">' + cards() + '</div>' +
             '<div class="dots" id="dots">' + dots() + '</div></div>' +
-          '<div class="tiles" id="tiles">' + tiles() + '</div>' +
+          '<section class="qa-sec" aria-labelledby="qa-h">' + ARA.ui.overline('Quick actions').replace('<h2>', '<h2 id="qa-h">') +
+            '<div class="tiles" id="tiles">' + tiles() + '</div></section>' +
         '</div></div>' +
     '</section>' +
     '<div class="layer" id="layer"></div>';
@@ -116,7 +119,7 @@ ARA.views.home = function (el, p) {
     var h = sec.offsetHeight;
     sec.style.overflow = 'hidden';
     // ends where the hidden state rests: the section's 22px margin shrinks to 18 + the tiles' 4 = their 22px gap
-    var mt = parseFloat(getComputedStyle(sec).marginTop) || 0, tt = parseFloat(getComputedStyle(el.querySelector('#tiles')).marginTop) || 0;
+    var mt = parseFloat(getComputedStyle(sec).marginTop) || 0, tt = parseFloat(getComputedStyle(el.querySelector('.qa-sec')).marginTop) || 0;
     ARA.animate(sec, [{ height: h + 'px', marginTop: mt + 'px', opacity: 1 }, { height: '0px', marginTop: Math.max(0, mt - tt) + 'px', opacity: 0 }], { duration: 420, easing: ARA.EASE }).then(function () {
       sec.hidden = true; sec.style.overflow = '';
       sec.getAnimations().forEach(function (a) { a.cancel(); });
@@ -135,6 +138,7 @@ ARA.views.home = function (el, p) {
       catch(err) { btn.removeAttribute('aria-busy'); btn.textContent='Approve'; ARA.toast('Request remains pending. Open it to review: '+err.message,'exclamation'); return; }
       ARA.state.approved[order] = true; ARA.save();
       ARA.toast('Order #' + order + ' approved', 'check');
+      renderTiles();
       ARA.animate(c, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-8px) scale(.96)' }], { duration: 260 }).then(function () {
         track.innerHTML = cards();
         dotsEl.innerHTML = dots();
@@ -241,10 +245,11 @@ ARA.views.home = function (el, p) {
     ARA.save();
     setTimeout(function () {
       open && open.close();
-      var metric = el.querySelector('.tile .metric');
-      metric.textContent = ARA.workOrders().length;
-      metric.closest('.tile').setAttribute('aria-label', woLabel());
-      ARA.animate(metric, [{ transform: 'scale(1.35)', color: 'var(--accent-text)' }, { transform: 'scale(1)', color: 'var(--ink)' }], { duration: 600, easing: ARA.SPRING, fill: 'none' });
+      renderTiles();
+      // the counts that follow the location pulse
+      el.querySelectorAll('.tile[data-go="work-orders"] .metric, .tile[data-go="fleet"] .metric').forEach(function (m) {
+        ARA.animate(m, [{ transform: 'scale(1.35)', color: 'var(--accent-text)' }, { transform: 'scale(1)', color: 'var(--ink)' }], { duration: 600, easing: ARA.SPRING, fill: 'none' });
+      });
     }, ARA.reducedMotion ? 0 : 220);
   }
   function signOut() {

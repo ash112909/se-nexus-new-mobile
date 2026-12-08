@@ -310,7 +310,6 @@
 
 /* approvals folded away (nothing to approve): the tiles sit right under the greeting */
 @layer components {
-  .appr-sec[hidden] + .tiles { margin-top: 0; }
 }
 
 /* 1016: Appearance in the profile sheet (System, Light, Dark) */
@@ -393,15 +392,19 @@
   .home .dot::after { content: none; }
   .home .dot::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 5px; margin-top: -2.5px; border-radius: 3px; background: var(--land-bar); transition: background-color .3s; }
   .home .dot.on::before { background: var(--brand); }
-  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 4px; }
-  /* no approvals left: the tiles take the card's place, 22px under the greeting (owner, 2026-10-18) */
-  .home .appr-sec[hidden] + .tiles { margin-top: 22px; }
-  .tile { display: flex; flex-direction: column; align-items: flex-start; height: auto; min-height: 118px; padding: 16px 15px 16px; border: 1px solid var(--land-tile-edge); border-radius: 16px; background: var(--land-card); text-align: left; }
-  .tile > .i { width: 20px; height: 20px; margin: 2px 0; color: var(--ink); }
-  .tile-t { max-width: 100%; margin-top: 9px; }
-  .tile-t b { display: block; font-size: 16px; line-height: 20px; font-weight: 600; letter-spacing: -.3px; color: var(--ink); hyphens: auto; overflow-wrap: break-word; }
-  .tile .metric { display: inline-block; transform-origin: 0 60%; font-variant-numeric: tabular-nums; }
-  .tile-s { margin-top: auto; padding-top: 14px; font-size: 14px; line-height: 18px; font-weight: 400; color: var(--subtle); }
+  /* Quick actions, as on web (web-full css/shell.css .qt): 4 count tiles 2 x 2, icon and chevron on top, the count,
+     then what it counts; the tile that needs you (approvals waiting) is yellow */
+  .qa-sec .overline { margin-top: 26px; }
+  .home .appr-sec[hidden] + .qa-sec .overline { margin-top: 24px; }
+  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 12px; }
+  .tile { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; height: auto; min-height: 118px; padding: 16px; border: 1px solid var(--land-tile-edge); border-radius: 16px; background: var(--land-card); color: var(--ink); text-align: left; }
+  .qt-top { display: flex; align-items: flex-start; justify-content: space-between; width: 100%; margin-bottom: auto; }
+  .qt-top > .i { width: 24px; height: 24px; color: var(--ink); }
+  .tile .qt-chev { width: 18px; height: 18px; color: var(--subtle); opacity: .7; flex: none; }
+  .tile .metric { display: inline-block; margin-top: 8px; font-size: 28px; font-weight: 700; line-height: 1; letter-spacing: -.3px; color: var(--ink); transform-origin: 0 60%; font-variant-numeric: tabular-nums; }
+  .tile-s { font-size: 14px; line-height: 18px; font-weight: 500; color: var(--subtle); }
+  .tile.on, .home .tile.on { border-color: var(--brand); background: var(--brand); color: var(--brand-on); }
+  .tile.on .qt-top > .i, .tile.on .qt-chev, .tile.on .metric, .tile.on .tile-s { color: var(--brand-on); opacity: 1; }
 }
 
 
@@ -427,7 +430,7 @@
   .home .appr.done { border-color: var(--land-tile-edge); }
   .home .appr-actions .btn-o { border-color: var(--land-review-edge); background: var(--land-review); }
   .home .tile { border-width: var(--edge-w); border-color: var(--land-tile-edge); border-radius: 14px; background: var(--land-card); }
-  .home .tile > .i { color: var(--land-tile-icon); }
+  .home .tile:not(.on) .qt-top > .i { color: var(--land-tile-icon); }
   .home .btn-y { background: var(--brand); color: var(--brand-on); }
   /* elevation from the reference drop shadows (light: tiles 0 0 4 at 25%; dark: card and tiles 0 2 8 at 55%) */
   .home .appr { box-shadow: var(--land-card-shadow); }
