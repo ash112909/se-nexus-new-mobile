@@ -319,7 +319,8 @@
   };
   // the same groups as Order History's filter (views/orders.js)
   var ORDER_F = { Open: ['Recorded', 'Submitted', 'Requested', 'Backordered', 'Shipped'] };
-  var SHOWN = 5;
+  var SHOWN = 5, MAXSUP = 3;
+  function needsSup(t) { return t === 'parts' || t === 'manuals'; }
   function catLabel(t) { var c = CATS.find(function (x) { return x[0] === t; }); return c ? c[1] : 'Parts'; }
   function SVG(d) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; }
   var X_ICON = SVG('<path d="M6 6l12 12M18 6 6 18"/>'), BACK_ICON = SVG('<path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/>');
@@ -329,8 +330,10 @@
     var S = X.state.search || (X.state.search = {});
     var t0 = p.type === 'news' ? 'kb' : p.type === 'machines' ? 'fleet' : p.type;
     var isCat = function (t) { return CATS.some(function (c) { return c[0] === t; }); };
-    var type = isCat(t0) ? t0 : isCat(S.type) ? S.type : 'parts';
-    var F = S.facets || (S.facets = { suppliers: [], machines: [], pill: {} });
+    var type = isCat(t0) ? t0 : isCat(S.type) ? S.type : 'orders';
+    var F = S.facets || (S.facets = { pill: {} });
+    // Parts and Manuals search within 1 to 3 chosen suppliers (owner, 2026-12)
+    if (!F.sup) F.sup = { parts: (F.suppliers || []).slice(0, MAXSUP), manuals: [] };
     S.type = type; X.save();
     var submitted = p.q != null && p.q.trim() !== '' ? p.q.trim() : (p.ctx ? '' : null);
     // a described query arriving by link or by Enter: its words become context chips, the rest stays the query
@@ -367,7 +370,8 @@
     var timer = null, liveQ = '', showAll = false;
 
     function pill() { var d = PILLS[type]; return d ? (F.pill[type] || d[0][0]) : null; }
-    function facetSel() { return type === 'parts' ? F.suppliers : type === 'manuals' ? F.machines : []; }
+    function facetSel(t) { t = t || type; return needsSup(t) ? (F.sup[t] || []) : []; }
+    function supNames(t) { return facetSel(t).map(function (id) { var x = D.suppliers.find(function (y) { return y.id === id; }); return x ? x.name : id; }); }
 
     // ---------- results of the category, as cards
     function card(o) {
@@ -376,10 +380,9 @@
         (o.chip ? '<span class="sx-chip">' + o.chip + '</span>' : '') + '</button>';
     }
     function partsList(q) {
-      var r = X.searchParts(q), sel = F.suppliers;
+      var r = X.searchParts(q), sel = facetSel('parts');
       var groups = r.groups.map(function (g) {
-        if (!sel.length) return g;
-        var ps = g.parts.filter(function (x) { return sel.indexOf(X.supplierOf(x.pn).id) >= 0; });
+                var ps = g.parts.filter(function (x) { return sel.indexOf(X.supplierOf(x.pn).id) >= 0; });
         return ps.length ? { parts: ps, lead: ps[0] } : null;
       }).filter(Boolean);
       return groups.map(function (g) {
@@ -399,7 +402,7 @@
       if (type === 'fleet') return X.find(q, 'fleet').filter(function (a) { return f === 'All' || a.status === f; }).map(function (a) {
         return card({ go: ' data-go="asset" data-id="' + esc(a.equip) + '"', icon: 'truck-side', title: X.hl(a.equip, q) + ' · ' + X.hl(a.machine, q), ref: X.hl(a.serial, q), line: esc(a.location), chip: UI.chip(a.status) });
       });
-      if (type === 'manuals') return X.find(q, 'manuals').filter(function (x) { return !F.machines.length || F.machines.indexOf(x.m.machine) >= 0; }).map(function (x) {
+      if (type === 'manuals') return X.find(q, 'manuals').filter(function (x) { var mc = X.machine(x.m.machine); return mc && facetSel('manuals').indexOf(mc.supplier) >= 0; }).map(function (x) {
         var m = x.m;
         return card({ go: ' data-go="manual" data-id="' + esc(m.id) + '" data-page="' + x.page + '"', icon: 'book-alt', title: X.hl(m.title, q),
           ref: esc(m.type + (m.language === 'es' ? ' · Spanish' : ' · English')), line: x.sec ? 'Page ' + x.page + ' · ' + X.hl(x.sec.title, q) : esc(m.edition || '') });
@@ -415,8 +418,13 @@
     function head() {
       var sel = facetSel(), d = PILLS[type], cur = pill();
       var cat = '<button class="sx-pill sx-cat" type="button" data-cat aria-haspopup="dialog" aria-label="Search for: ' + esc(catLabel(type)) + '. Change category">' +
-        esc(catLabel(type)) + (sel.length ? ' <span class="sx-n">' + sel.length + '</span>' : '') + icon('angle-small-down') + '</button>';
+        esc(catLabel(type)) + icon('angle-small-down') + '</button>';
       var more = '';
+      if (needsSup(type)) {
+        var nm = supNames();
+        cat += '<button class="sx-pill sx-sup' + (nm.length ? '' : ' need') + '" type="button" data-sup-edit aria-haspopup="dialog" aria-label="Suppliers: ' + esc(nm.join(', ') || 'none chosen') + '. Change">' +
+          esc(nm.length ? nm.join(', ') : 'Select suppliers') + icon('angle-small-down') + '</button>';
+      }
       if (d) more = d.map(function (x) { return '<button class="sx-pill" type="button" aria-pressed="' + (x[0] === cur) + '" data-pf="' + esc(x[0]) + '">' + esc(x[1]) + '</button>'; }).join('');
       if (type === 'parts') more = X.ctxChips().filter(function (c) { return !c.derived; }).map(function (c) {
         return '<button class="sx-pill sx-ctx" type="button" data-ctx-x="' + c.key + '" aria-label="Remove ' + esc(c.label + ' ' + c.value) + '">' + esc(c.label + ' ' + c.value) + SVG('<path d="M7 7l10 10M17 7 7 17"/>') + '</button>';
@@ -429,7 +437,9 @@
     function render() {
       var q = input.value.trim(), ctxAll = type === 'parts' && p.ctx && X.ctxChips().length && !q;
       var out = head();
-      if (!q && !ctxAll) out += '<div class="sx-meta"><p class="sx-count">Showing 0 results</p></div>' + empty('search', 'Start your search', 'Enter a term and tap Search on your keyboard.');
+      if (needsSup(type) && !facetSel().length) out += '<div class="sx-meta"><p class="sx-count">Showing 0 results</p></div>' +
+        empty('box', 'Select suppliers', catLabel(type) + ' search looks in the suppliers you choose. Pick up to ' + MAXSUP + '.', '<button class="btn-y sx-need-btn" type="button" data-sup-edit>Select suppliers</button>');
+      else if (!q && !ctxAll) out += '<div class="sx-meta"><p class="sx-count">Showing 0 results</p></div>' + empty('search', 'Start your search', 'Enter a term and tap Search on your keyboard.');
       else {
         var all = list(q), shown = showAll ? all : all.slice(0, SHOWN);
         var moreBtn = type === 'parts' ? (all.length > shown.length ? '<button class="sx-more" type="button" data-more>View more in Parts' + icon('angle-small-right') + '</button>' : '')
@@ -455,7 +465,7 @@
       if (q) X.addRecent(type, q);
       if (type === 'orders') X.go('orders', Object.assign({ q: q }, f !== 'All' ? { filter: f } : {}));
       else if (type === 'fleet') X.go('fleet', Object.assign({ q: q }, f !== 'All' ? { status: f } : {}));
-      else if (type === 'manuals') X.go('manuals', Object.assign({ q: q }, F.machines.length === 1 ? { m: F.machines[0] } : {}));
+      else if (type === 'manuals') X.go('manuals', { q: q });
       else X.go('kb', Object.assign({ q: q }, f !== 'all' ? { kind: f } : {}));
     }
     function setType(t) { type = t; S.type = t; showAll = false; X.save(); }
@@ -477,15 +487,14 @@
     }
 
     // ---------- category sheet, then Select Suppliers / Select Machines
-    function facetOpts(t) {
-      return t === 'parts' ? D.suppliers.map(function (s) { return [s.id, s.name]; })
-        : Object.keys(D.machines).map(function (k) { return [k, D.machines[k].name]; });
-    }
-    function openCats() {
+    function facetOpts() { return D.suppliers.map(function (s) { return [s.id, s.name]; }); }
+    // the category sheet; Parts and Manuals go on to Select Suppliers, and only Apply (1 to 3 chosen) switches to them.
+    // supOnly: straight to Select Suppliers for the current category (the suppliers pill)
+    function openCats(supOnly) {
       IOS.hideKeyboard(true);
       var sh = IOS.sheet(layer, '<div class="sx-sheet-in"></div>', { label: 'sx-sh-t', onClose: function () { if (input.isConnected) render(); } });
       sh.el.classList.add('sx-sheet');
-      var box = sh.el.querySelector('.sx-sheet-in'), pick = null, step = 'cats', find = '';
+      var box = sh.el.querySelector('.sx-sheet-in'), pick = null, step = 'cats', find = '', pend = null;
       function hd(title, sub, back) {
         return '<div class="sx-sh-hd">' + (back ? '<button class="sx-sh-btn sx-sh-back" type="button" aria-label="Back to categories" data-sh-back>' + BACK_ICON + '</button>' : '') +
           '<div class="sx-sh-t"><h2 id="sx-sh-t">' + title + '</h2><p>' + sub + '</p></div>' +
@@ -500,22 +509,24 @@
           }).join('') + '</div>';
       }
       function facet() {
-        var t = type, opts = facetOpts(t), noun = t === 'parts' ? 'Suppliers' : 'Machines';
+        var t = pend, opts = facetOpts(), noun = 'Suppliers', full = pick.length >= MAXSUP;
         sh.el.classList.add('tall');
         var shown = opts.filter(function (o) { return !find || o[1].toLowerCase().indexOf(find.toLowerCase()) >= 0; });
-        box.innerHTML = hd('Select ' + noun, 'Search by ' + catLabel(t), true) +
+        box.innerHTML = hd('Select ' + noun, 'Search by ' + catLabel(t), !supOnly) +
           '<div class="sx-sh-body scrollable">' +
             '<label class="sx-find"><span class="sr-only">Search ' + noun.toLowerCase() + '</span><input type="text" data-sh-find placeholder="Search ' + noun.toLowerCase().replace(/s$/, '') + '…" value="' + esc(find) + '" autocomplete="off"><span class="sx-div" aria-hidden="true"></span>' + icon('search') + '</label>' +
-            '<p class="sx-sel-n" aria-live="polite">' + pick.length + ' of ' + opts.length + ' selected</p>' +
+            '<p class="sx-sel-n" aria-live="polite">' + pick.length + ' of ' + MAXSUP + ' selected' + (full ? ' · the most you can choose' : '') + '</p>' +
             '<div class="sx-rows multi" role="group" aria-label="' + noun + '">' + shown.map(function (o) {
               var on = pick.indexOf(o[0]) >= 0;
-              return '<button class="sx-row' + (on ? ' on' : '') + '" type="button" role="checkbox" aria-checked="' + on + '" data-opt="' + esc(o[0]) + '"><span>' + esc(o[1]) + '</span>' + (on ? icon('check') : '') + '</button>';
+              var off = full && !on;
+              return '<button class="sx-row' + (on ? ' on' : '') + (off ? ' dim' : '') + '" type="button" role="checkbox" aria-checked="' + on + '"' + (off ? ' aria-disabled="true"' : '') + ' data-opt="' + esc(o[0]) + '"><span>' + esc(o[1]) + '</span>' + (on ? icon('check') : '') + '</button>';
             }).join('') + (shown.length ? '' : '<p class="sx-none">No ' + noun.toLowerCase() + ' match</p>') + '</div>' +
           '</div>' +
-          '<div class="sx-sh-foot"><button class="btn-y sx-apply" type="button" data-sh-apply>Apply' + (pick.length ? ' (' + pick.length + ')' : '') + '</button>' +
+          '<div class="sx-sh-foot"><button class="btn-y sx-apply" type="button" data-sh-apply' + (pick.length ? '' : ' disabled') + '>Apply' + (pick.length ? ' (' + pick.length + ')' : '') + '</button>' +
             '<button class="btn-o sx-clear" type="button" data-sh-clear>Clear filter</button></div>';
       }
       function show() { if (step === 'cats') cats(); else facet(); }
+      if (supOnly) { pend = type; pick = facetSel().slice(); step = 'facet'; }
       show();
       box.addEventListener('input', function (e) {
         if (!e.target.matches('[data-sh-find]')) return;
@@ -529,14 +540,20 @@
         if (b.hasAttribute('data-sh-back')) { step = 'cats'; show(); return; }
         if (b.dataset.pick) {
           var c = CATS.find(function (x) { return x[0] === b.dataset.pick; });
-          setType(c[0]);
-          if (c[2]) { pick = facetSel().slice(); find = ''; step = 'facet'; show(); return; }
-          sh.close(); return;
+          if (c[2]) { pend = c[0]; pick = facetSel(pend).slice(); find = ''; step = 'facet'; show(); return; }
+          setType(c[0]); sh.close(); return;
         }
-        if (b.dataset.opt) { var k = pick.indexOf(b.dataset.opt); if (k >= 0) pick.splice(k, 1); else pick.push(b.dataset.opt); facet(); return; }
+        if (b.dataset.opt) {
+          var k = pick.indexOf(b.dataset.opt);
+          if (k >= 0) pick.splice(k, 1);
+          else if (pick.length >= MAXSUP) { X.toast('Choose up to ' + MAXSUP + ' suppliers', 'info'); return; }
+          else pick.push(b.dataset.opt);
+          facet(); return;
+        }
         if (b.hasAttribute('data-sh-clear')) { pick = []; facet(); return; }
         if (b.hasAttribute('data-sh-apply')) {
-          if (type === 'parts') F.suppliers = pick.slice(); else F.machines = pick.slice();
+          if (!pick.length) return;
+          F.sup[pend] = pick.slice(); setType(pend);
           X.save(); sh.close();
         }
       });
@@ -549,6 +566,7 @@
       if (!t || t.closest('[inert]') || layer.contains(t)) return;
       if (t === mic) { dictate(); return; }
       if (t.hasAttribute('data-cat')) { openCats(); return; }
+      if (t.hasAttribute('data-sup-edit')) { openCats(true); return; }
       if (t.dataset.pf) { F.pill[type] = t.dataset.pf; X.save(); showAll = false; render(); return; }
       if (t.dataset.ctxX) { X.ctxRemove(t.dataset.ctxX); render(); return; }
       if (t.hasAttribute('data-more')) { viewMore(); return; }

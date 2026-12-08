@@ -232,3 +232,16 @@
   .sx-sh-foot .btn-y, .sx-sh-foot .btn-o { width: 100%; min-height: 52px; border-radius: 14px; font-size: 17px; line-height: 22px; font-weight: 600; }
   .sx-sh-foot .btn-o { flex: none; border: 1.5px solid var(--ink); background: transparent; }
 }
+
+/* 1208 (owner): Parts and Manuals search within 1 to 3 chosen suppliers. The suppliers pill sits next to the
+   category and reopens Select Suppliers; with none chosen it asks in brand yellow and the page asks too.
+   Rows past the third are dimmed; Apply waits for 1. */
+@layer components {
+  .sx-sup { max-width: 220px; padding: 0 10px 0 14px; }
+  .sx-sup { overflow: hidden; text-overflow: ellipsis; }
+  .sx-sup.need { border-color: var(--brand); background: rgba(244, 168, 0, .14); }
+  .sx-sup .i { width: 18px; height: 18px; flex: none; }
+  .sx-need-btn { margin-top: 18px; min-height: 48px; padding: 0 22px; border-radius: 14px; font-size: 16px; font-weight: 600; }
+  .sx-row.dim { color: var(--subtle); }
+  .sx-sh-foot .btn-y:disabled { opacity: .45; }
+}
