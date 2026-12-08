@@ -66,11 +66,13 @@ ARA.views['work-order'] = function (el, p) {
   }
   function render() {
     var st = W.status(w), live = st !== 'Done' && st !== 'Cancelled';
+    // the work order Sarah is in: the nav bars' work order plate opens it (ui/kit.js UI.woBtn)
+    if (live && ARA.state.currentWo !== w.id) { ARA.state.currentWo = w.id; ARA.save(); }
     var key = W.machineKey(w);
     el.innerHTML =
       '<section class="view screen">' +
         // 1016 (review F11): cancelling is occasional and destructive, so it sits under More actions, not in the task bar
-        UI.nav({ back: 'Work Orders', title: '#' + w.id, right: (live ? '<button class="plate" type="button" aria-label="More actions" data-more>' + icon('menu-dots') + '</button>' : '') + UI.cartBtn() }) +
+        UI.nav({ back: 'Work Orders', title: '#' + w.id, right: (live ? '<button class="plate" type="button" aria-label="More actions" data-more>' + icon('menu-dots') + '</button>' : '') + UI.woBtn(w.id) }) +
         '<div class="pane' + (live ? ' with-bar' : '') + '">' +
           '<div class="wo-head"><div class="chips">' + UI.chip(st) + W.priority(w.priority) + '</div>' +
             '<h2 class="h-title">' + esc(w.issue) + '</h2>' +
@@ -82,7 +84,7 @@ ARA.views['work-order'] = function (el, p) {
           UI.overline('Unit') +
           UI.kv([['Machine', esc(w.machine)], ['Asset', esc(w.equip)], ['Serial', esc(unit.serial || 'Unknown')], ['Branch', esc(unit.location || 'Unknown')]]) +
           UI.overline('Work') +
-          UI.kv([['Assignee', esc(w.assignee)], ['Opened', esc(w.opened)], ['Due', esc(w.due || 'Not set')], ['Warranty', w.warranty ? 'Until ' + esc(w.warranty) : '<span class="muted">Expired</span>']]) +
+          UI.kv([['Assignee', esc(w.assignee || 'Unassigned')], ['Opened', esc(w.opened)], ['Due', esc(w.due || 'Not set')], ['Warranty', w.warranty ? 'Until ' + esc(w.warranty) : '<span class="muted">Expired</span>']]) +
           UI.overline('Parts') + parts() +
           UI.overline('Activity') + log() +
         '</div>' +
@@ -100,7 +102,7 @@ ARA.views['work-order'] = function (el, p) {
   function cancel() {
     IOS.actionSheet({
       title: 'Cancel work order #' + w.id + '?',
-      message: 'Choose why. ' + w.assignee + ' can be informed separately. Parts already ordered stay ordered.',
+      message: 'Choose why. ' + (w.assignee || 'The assignee') + ' can be informed separately. Parts already ordered stay ordered.',
       actions: REASONS.map(function (r) {
         return { label: r, style: 'destructive', handler: function () {
           ARA.state.cancelled[w.id] = r;

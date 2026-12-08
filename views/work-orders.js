@@ -86,9 +86,9 @@ ARA.views['work-orders'] = function (el, p) {
   function woCount(f) { return woBase().filter(function (w) { return f === 'All' || woGroup(w) === f; }).length; }
   function shortName(s) { if (!s) return 'Unassigned'; var x = s.split(' '); return x.length > 1 ? x[0] + ' ' + x[1].charAt(0) + '.' : s; }
   function woRow(w) {
-    var d = woStatus(w), due = parse(w.due), late = due && due < today() && d !== 'Closed';
+    var cur = ARA.currentWO(), d = woStatus(w), due = parse(w.due), late = due && due < today() && d !== 'Closed';
     return '<button class="row wo-row' + (d === 'Closed' ? ' cancelled' : '') + '" type="button" data-go="work-order" data-id="' + w.id + '">' +
-      '<span class="main"><span class="wo-top"><b class="wo-id">#' + hl(w.id) + '</b>' + UI.chip(d, WO_TONE[d]) + '</span>' +
+      '<span class="main"><span class="wo-top"><b class="wo-id">#' + hl(w.id) + (cur && cur.id === w.id ? '<span class="wo-cur">Current</span>' : '') + '</b>' + UI.chip(d, WO_TONE[d]) + '</span>' +
         '<b class="wo-issue">' + hl(w.issue) + '</b>' +
         '<small>' + hl(w.machine) + ' · ' + hl(w.equip) + '</small>' +
         '<span class="wo-foot">' + W.priority(w.priority) + '<span>' + icon('user') + esc(shortName(w.assignee)) + '</span>' +

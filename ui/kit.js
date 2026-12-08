@@ -20,13 +20,26 @@
   // stock line under a price: green, amber or plain
   UI.stock = function (p) { return '<span class="stock ' + UI.tone(p.stock) + '">' + esc(p.stock) + '</span>'; };
 
-  // cart plate; every screen with a nav bar carries it. 1017 (owner request): the same small dot as the bell when the
-  // cart has items, no number on it; the count stays in the button's accessible name
-  UI.cartBtn = function () {
-    var n = ARA.cartCount();
-    return '<button class="plate nav-cart" type="button" aria-label="Cart, ' + n + ' items" data-go="cart">' + icon('shopping-cart') +
-      '<span class="dot-badge" data-cart-badge aria-hidden="true"' + (n ? '' : ' hidden') + '></span></button>';
+  // 1208 (owner): no cart. All buying happens inside a work order, so the plate every nav bar carries opens the current
+  // work order (the last open one Sarah opened, ARA.currentWO), or Orders' work orders to choose one when there is none.
+  // On that work order's own page it is left out. UI.cartBtn stays as its old name for the screens that call it.
+  ARA.currentWO = function () {
+    var id = ARA.state.currentWo, w = id && ARA.wo(id);
+    if (!w || !ARA.work) return null;
+    var st = ARA.work.status(w);
+    return st === 'Done' || st === 'Cancelled' ? null : w;
   };
+  UI.woBtn = function (here) {
+    var w = ARA.currentWO();
+    if (w && w.id === here) return '';
+    var ic = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5V3h6v1.5"/><path d="M9 11h6M9 15h4"/></svg>';
+    return w ? '<button class="plate nav-wo" type="button" aria-label="Current work order #' + w.id + ', ' + esc(w.issue) + '" data-go="work-order" data-id="' + w.id + '">' + ic + '<span class="dot-badge" aria-hidden="true"></span></button>'
+      : '<button class="plate nav-wo" type="button" aria-label="Choose a work order" data-go="work-orders" data-view="wo" data-wo-pick>' + ic + '</button>';
+  };
+  UI.cartBtn = function () { return UI.woBtn(); };
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('[data-wo-pick]')) setTimeout(function () { ARA.toast('Choose a work order to work in', 'clipboard-list'); }, 350);
+  }, true);
   // nav bar: o.back (label of the screen it returns to), o.title, o.right (html), o.close (modal: Cancel on the left)
   // o.back: the logical parent's name, o.backTo: its route (else derived from the name). The label shown is the
   // screen Back really returns to (ARA.backTarget, 1017): the previous screen, or the parent when opened directly
@@ -127,7 +140,7 @@
     if (t.hasAttribute('data-back')) { ARA.back(t.dataset.back || 'home'); return true; }
     if (t.hasAttribute('data-close')) { ARA.close(t.dataset.close || 'home'); return true; }
     var params = {};
-    ['pn', 'wo', 'id', 'po', 'sup', 'm', 'cat', 'q', 'filter', 'page', 'type'].forEach(function (k) { if (t.dataset[k]) params[k] = t.dataset[k]; });
+    ['pn', 'wo', 'id', 'po', 'sup', 'm', 'cat', 'q', 'filter', 'page', 'type', 'view'].forEach(function (k) { if (t.dataset[k]) params[k] = t.dataset[k]; });
     ARA.go(t.dataset.go, Object.keys(params).length ? params : null, t.dataset.anim);
     return true;
   };
