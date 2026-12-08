@@ -196,7 +196,7 @@ ARA.views.home = function (el, p) {
     diag: MI('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><path d="m12 12 3-3"/>'),
   };
   ARA.ui.MENU = [
-    ['#', 'Operations'], ['home', 'Home', 'home'], ['orders', 'Orders', 'orders'], ['approvals', 'Approvals', 'approvals'], ['fleet', 'Fleet', 'fleet'],
+    ['#', 'Operations'], ['home', 'Home', 'home'], ['orders', 'Orders', 'work-orders'], ['approvals', 'Approvals', 'approvals'], ['fleet', 'Fleet', 'fleet'],
     ['#', 'Parts'], ['search', 'Search parts', 'search'], ['lists', 'Lists', 'lists'],
     ['#', 'Knowledge'], ['manuals', 'Manuals & docs', 'manuals'], ['bell', 'Notifications', 'notifications'], ['diag', 'Diagnostics', null],
   ];

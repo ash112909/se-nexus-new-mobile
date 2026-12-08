@@ -7,7 +7,7 @@ ARA.views.order = function (el, p) {
   var o = ARA.order(p.po);
   if (!o) {
     el.innerHTML = '<section class="view screen">' + UI.nav({ back: 'Orders', title: 'Order' }) + '<div class="pane">' +
-      UI.empty({ icon: 'receipt', tone: 'neutral', title: 'Order not found', text: 'This purchase order could not be found.', action: { label: 'Order History', attrs: ' data-go="orders"' } }) + '</div></section>';
+      UI.empty({ icon: 'receipt', tone: 'neutral', title: 'Order not found', text: 'This purchase order could not be found.', action: { label: 'Orders', attrs: ' data-go="orders"' } }) + '</div></section>';
     ARA.chrome({ status: 'dark', indicator: 'dark' });
     el.addEventListener('click', ARA.kitClick);
     return;

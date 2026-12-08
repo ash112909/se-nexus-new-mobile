@@ -12,7 +12,7 @@
   var X = window.ARA, esc = X.esc, icon = X.icon;
   var PAGES = [
     ['home', 'Home', 'home'], ['work-orders', 'Work Orders', 'clipboard-list'], ['approvals', 'Approvals', 'shopping-cart-check'],
-    ['orders', 'Order History', 'time-past'], ['fleet', 'Fleet', 'truck-side'], ['search', 'Search Parts', 'search'],
+    ['work-orders', 'Orders', 'time-past'], ['fleet', 'Fleet', 'truck-side'], ['search', 'Search Parts', 'search'],
     ['suppliers', 'Browse Catalog', 'grid-alt'], ['recommended', 'Recommended Parts', 'star'], ['lists', 'Shopping Lists', 'list'],
     ['cart', 'Cart', 'shopping-cart'], ['manuals', 'Manuals & Docs', 'book-alt'], ['kb', 'Knowledge Base', 'notebook'],
     ['notifications', 'Notifications', 'bell'], ['scan', 'Scan Asset Tag', 'barcode-read'],

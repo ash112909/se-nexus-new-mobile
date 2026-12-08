@@ -18,11 +18,11 @@ ARA.views.placed = function (el, p) {
   var head = list.length
     ? '<div class="or-success"><span class="or-ok">' + icon('check') + '</span><h2 class="h-title">' + list.length + ' order' + (list.length === 1 ? '' : 's') + ' submitted</h2>' +
       '<p class="h-sub">You get a notification when each one is confirmed.</p></div>'
-    : UI.empty({ icon: 'receipt', tone: 'neutral', title: 'No orders to show', text: 'Open Order History to see every purchase order.', action: { label: 'Order History', attrs: ' data-go="orders"' } });
+    : UI.empty({ icon: 'receipt', tone: 'neutral', title: 'No orders to show', text: 'Open Orders to see every purchase order.', action: { label: 'Orders', attrs: ' data-go="orders"' } });
 
   el.innerHTML = '<section class="view screen or-placed">' + UI.nav({ title: 'Order submitted' }) +
     '<div class="pane with-bar">' + head + list.map(card).join('') + '</div>' +
-    UI.bottomBar('<button class="btn-o" type="button" data-go="orders">Order History</button><button class="btn-k" type="button" data-home>Back to Home</button>') +
+    UI.bottomBar('<button class="btn-o" type="button" data-go="orders">Orders</button><button class="btn-k" type="button" data-home>Back to Home</button>') +
     '</section>';
   ARA.chrome({ status: 'dark', indicator: 'dark' });
   if (list.length) ARA.animate(el.querySelector('.or-ok'), [{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 600, easing: ARA.SPRING, fill: 'none' });

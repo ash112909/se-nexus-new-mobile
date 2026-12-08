@@ -313,12 +313,12 @@
   //   #/search  #/search?q=PO78&type=orders  #/search?type=parts&ctx=1  #/search?voice=1
   var CATS = [['orders', 'Orders'], ['parts', 'Parts', 'suppliers'], ['fleet', 'Fleet'], ['manuals', 'Manuals', 'machines'], ['kb', 'Knowledge Base']];
   var PILLS = {
-    orders: [['All', 'All'], ['Open', 'Open'], ['Shipped', 'Shipped'], ['Delivered', 'Delivered'], ['Backordered', 'Backordered'], ['Cancelled', 'Cancelled']],
+    orders: [['All', 'All'], ['Pending', 'Pending'], ['Confirmed', 'Confirmed'], ['Shipped', 'Shipped'], ['Delivered', 'Delivered'], ['Cancelled', 'Cancelled']],
     fleet: [['All', 'All'], ['In service', 'In service'], ['Service due', 'Service due'], ['Down', 'Down']],
     kb: [['all', 'All'], ['Recall', 'Recalls'], ['Bulletin', 'Bulletins'], ['Notice', 'Notices'], ['Article', 'Articles']],
   };
-  // the same groups as Order History's filter (views/orders.js)
-  var ORDER_F = { Open: ['Recorded', 'Submitted', 'Requested', 'Backordered', 'Shipped'] };
+  // the same groups as the Orders screen's Purchase Orders filter (views/work-orders.js)
+  var ORDER_F = { Pending: ['Recorded', 'Submitted', 'Requested', 'Pending'], Confirmed: ['Confirmed', 'Backordered'] };
   var SHOWN = 5, MAXSUP = 3;
   function needsSup(t) { return t === 'parts' || t === 'manuals'; }
   function catLabel(t) { var c = CATS.find(function (x) { return x[0] === t; }); return c ? c[1] : 'Parts'; }
@@ -463,7 +463,7 @@
       if (type === 'parts') { showAll = true; render(); return; }
       IOS.hideKeyboard(true);
       if (q) X.addRecent(type, q);
-      if (type === 'orders') X.go('orders', Object.assign({ q: q }, f !== 'All' ? { filter: f } : {}));
+      if (type === 'orders') X.go('work-orders', Object.assign({ view: 'po', q: q }, f !== 'All' ? { filter: f } : {}));
       else if (type === 'fleet') X.go('fleet', Object.assign({ q: q }, f !== 'All' ? { status: f } : {}));
       else if (type === 'manuals') X.go('manuals', { q: q });
       else X.go('kb', Object.assign({ q: q }, f !== 'all' ? { kind: f } : {}));

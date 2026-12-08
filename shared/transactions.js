@@ -144,7 +144,7 @@
       var o = options || {}, list = lines.map(function (l) { normalize(l,o); return copy(l); });
       var fingerprint = JSON.stringify({lines:list.map(function (l) { return [l.id,l.pn,+l.qty,l.wo,l.unit,l.serial,l.shipTo,l.from,!!l.backorderAccepted]; }),need:o.need || '',picked:o.picked || '',needBy:o.needBy || '',note:o.note || '',from:o.from || 'cart'});
       var key = o.idempotencyKey || 'draft:' + fingerprint, previous = state().submissions[key];
-      if (previous) { if (previous.fingerprint !== fingerprint) throw new Error('This order was already submitted with different details. Review it in Order History.'); return previous.records.map(function (id) { return X.order(id); }).filter(Boolean); }
+      if (previous) { if (previous.fingerprint !== fingerprint) throw new Error('This order was already submitted with different details. Review it in Orders.'); return previous.records.map(function (id) { return X.order(id); }).filter(Boolean); }
       tx.validate(list);
       if (o.need) { var guard = tx.guard(list,o.need,o.picked); if (guard) throw new Error(guard); }
       var groups = {};
