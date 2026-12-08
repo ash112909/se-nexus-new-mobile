@@ -1,0 +1,1850 @@
+{
+ "build": "mobile-full",
+ "size": "402 x 874 @2x",
+ "when": "2026-10-27T01:01:21.293Z",
+ "states": [
+  {
+   "id": "01-splash-launch",
+   "file": "B0/01-splash-launch.png",
+   "branch": "B0",
+   "title": "Launch screen",
+   "route": "splash?phase=launch&hold=1",
+   "actions": [],
+   "view": "splash"
+  },
+  {
+   "id": "02-splash-boot",
+   "file": "B0/02-splash-boot.png",
+   "branch": "B0",
+   "title": "Boot, checking version",
+   "route": "splash?phase=boot&hold=1",
+   "actions": [],
+   "view": "splash"
+  },
+  {
+   "id": "03-splash-ready",
+   "file": "B0/03-splash-ready.png",
+   "branch": "B0",
+   "title": "Boot, ready",
+   "route": "splash?phase=ready&hold=1",
+   "actions": [],
+   "view": "splash"
+  },
+  {
+   "id": "04-sign-in",
+   "file": "B0/04-sign-in.png",
+   "branch": "B0",
+   "title": "Sign in, pre-filled",
+   "route": "login",
+   "actions": [],
+   "view": "login"
+  },
+  {
+   "id": "05-sign-in-username",
+   "file": "B0/05-sign-in-username.png",
+   "branch": "B0",
+   "title": "Sign in, username field (next key)",
+   "route": "login",
+   "actions": [
+    "eval ARA.flags.capture = false; ARA.reducedMotion = false",
+    "click #u",
+    "wait 700"
+   ],
+   "view": "login"
+  },
+  {
+   "id": "06-sign-in-keyboard",
+   "file": "B0/06-sign-in-keyboard.png",
+   "branch": "B0",
+   "title": "Sign in, password field (go key, Passwords)",
+   "route": "login",
+   "actions": [
+    "eval ARA.flags.capture = false; ARA.reducedMotion = false",
+    "click input[type=password]",
+    "wait 700"
+   ],
+   "view": "login"
+  },
+  {
+   "id": "07-sign-in-show-password",
+   "file": "B0/07-sign-in-show-password.png",
+   "branch": "B0",
+   "title": "Sign in, password shown",
+   "route": "login",
+   "actions": [
+    "click .reveal",
+    "wait 300"
+   ],
+   "view": "login"
+  },
+  {
+   "id": "08-sign-in-busy",
+   "file": "B0/08-sign-in-busy.png",
+   "branch": "B0",
+   "title": "Signing in",
+   "route": "login?state=busy",
+   "actions": [],
+   "view": "login"
+  },
+  {
+   "id": "09-sign-in-error",
+   "file": "B0/09-sign-in-error.png",
+   "branch": "B0",
+   "title": "Sign-in error",
+   "route": "login?state=error",
+   "actions": [],
+   "view": "login"
+  },
+  {
+   "id": "10-push",
+   "file": "B0/10-push.png",
+   "branch": "B0",
+   "title": "Turn on notifications (first sign in)",
+   "route": "push",
+   "actions": [],
+   "view": "push"
+  },
+  {
+   "id": "11-push-alert",
+   "file": "B0/11-push-alert.png",
+   "branch": "B0",
+   "title": "iOS notifications alert",
+   "route": "push?alert=1",
+   "actions": [],
+   "view": "push"
+  },
+  {
+   "id": "12-home",
+   "file": "B0/12-home.png",
+   "branch": "B0",
+   "title": "Home",
+   "route": "home",
+   "actions": [],
+   "view": "home"
+  },
+  {
+   "id": "13-home-approval-2",
+   "file": "B0/13-home-approval-2.png",
+   "branch": "B0",
+   "title": "Home, second approval card",
+   "route": "home",
+   "actions": [
+    "click [data-dot=\"1\"]",
+    "wait 700"
+   ],
+   "view": "home"
+  },
+  {
+   "id": "14-home-approving",
+   "file": "B0/14-home-approving.png",
+   "branch": "B0",
+   "title": "Home, approving",
+   "route": "home",
+   "actions": [
+    "eval ARA.flags.capture = false; ARA.reducedMotion = false",
+    "click [data-approve=\"100094\"]",
+    "wait 250"
+   ],
+   "view": "home"
+  },
+  {
+   "id": "15-home-approved",
+   "file": "B0/15-home-approved.png",
+   "branch": "B0",
+   "title": "Home, approved (toast)",
+   "route": "home",
+   "actions": [
+    "click [data-approve=\"100094\"]",
+    "wait 1300"
+   ],
+   "view": "home"
+  },
+  {
+   "id": "16-home-all-caught-up",
+   "file": "B0/16-home-all-caught-up.png",
+   "branch": "B0",
+   "title": "Home, all caught up (before it folds away)",
+   "route": "home",
+   "actions": [
+    "eval ['100094','100118'].forEach(function (o) { ARA.state.approved[o] = true; }); ARA.save(); ARA.replace('home')",
+    "wait 500",
+    "click [data-approve=\"100102\"]",
+    "wait 900"
+   ],
+   "view": "home"
+  },
+  {
+   "id": "17-home-no-approvals",
+   "file": "B0/17-home-no-approvals.png",
+   "branch": "B0",
+   "title": "Home, nothing to approve: the section has folded away",
+   "route": "home",
+   "actions": [
+    "eval ['100094','100118','100102'].forEach(function (o) { ARA.state.approved[o] = true; }); ARA.save(); ARA.replace('home')",
+    "wait 500"
+   ],
+   "view": "home"
+  },
+  {
+   "id": "18-home-menu",
+   "file": "B0/18-home-menu.png",
+   "branch": "B0",
+   "title": "Menu",
+   "route": "home?sheet=menu",
+   "actions": [
+    "wait 700"
+   ],
+   "view": "home"
+  },
+  {
+   "id": "19-home-profile",
+   "file": "B0/19-home-profile.png",
+   "branch": "B0",
+   "title": "Profile and locations",
+   "route": "home?sheet=profile",
+   "actions": [
+    "wait 800"
+   ],
+   "view": "home"
+  },
+  {
+   "id": "20-home-location",
+   "file": "B0/20-home-location.png",
+   "branch": "B0",
+   "title": "Home, Austin Branch chosen",
+   "route": "home?sheet=profile",
+   "actions": [
+    "wait 800",
+    "click [data-loc=\"austin\"]",
+    "wait 1200"
+   ],
+   "view": "home"
+  },
+  {
+   "id": "21-home-sign-out",
+   "file": "B0/21-home-sign-out.png",
+   "branch": "B0",
+   "title": "Sign out confirmation",
+   "route": "home?sheet=profile",
+   "actions": [
+    "wait 800",
+    "click [data-signout]",
+    "wait 700"
+   ],
+   "view": "home"
+  },
+  {
+   "id": "22-home-menu-scrolled",
+   "file": "B0/22-home-menu-scrolled.png",
+   "branch": "B0",
+   "title": "Menu, scrolled: Scan Asset Tag, Recommended Parts, Knowledge Base",
+   "route": "home?sheet=menu",
+   "actions": [
+    "wait 700",
+    "eval var m = document.querySelector('.menu-panel'); if (m) m.scrollTop = m.scrollHeight",
+    "wait 300"
+   ],
+   "view": "home"
+  },
+  {
+   "id": "23-home-location-monterrey",
+   "file": "B0/23-home-location-monterrey.png",
+   "branch": "B0",
+   "title": "Monterrey Branch chosen: a branch outside the US",
+   "route": "home?sheet=profile",
+   "actions": [
+    "wait 800",
+    "click [data-loc=\"monterrey\"]",
+    "wait 1200"
+   ],
+   "view": "home"
+  },
+  {
+   "id": "24-home-voice",
+   "file": "B0/24-home-voice.png",
+   "branch": "B0",
+   "title": "Home microphone: the microphone is asked for once",
+   "route": "home",
+   "actions": [
+    "click .sf-voice",
+    "wait 900"
+   ],
+   "view": "search"
+  },
+  {
+   "id": "01-search",
+   "file": "B1/01-search.png",
+   "branch": "B1",
+   "title": "Search, empty: types and recent",
+   "route": "search",
+   "actions": [],
+   "view": "search"
+  },
+  {
+   "id": "02-search-keyboard",
+   "file": "B1/02-search-keyboard.png",
+   "branch": "B1",
+   "title": "Search, keyboard up",
+   "route": "search",
+   "actions": [
+    "eval ARA.flags.capture = false; ARA.reducedMotion = false",
+    "click #s-q",
+    "wait 700"
+   ],
+   "view": "search"
+  },
+  {
+   "id": "03-search-typing",
+   "file": "B1/03-search-typing.png",
+   "branch": "B1",
+   "title": "Typing \"seal\": suggestions",
+   "route": "search",
+   "actions": [
+    "eval ARA.flags.capture = false; ARA.reducedMotion = false",
+    "click #s-q",
+    "type #s-q seal",
+    "wait 700"
+   ],
+   "view": "search"
+  },
+  {
+   "id": "04-search-results-parts",
+   "file": "B1/04-search-results-parts.png",
+   "branch": "B1",
+   "title": "Results, parts: \"seal kit\"",
+   "route": "search?q=seal%20kit",
+   "actions": [],
+   "view": "search"
+  },
+  {
+   "id": "05-search-results-grouped",
+   "file": "B1/05-search-results-grouped.png",
+   "branch": "B1",
+   "title": "Results, 1 part from 2 suppliers: \"hydraulic oil\"",
+   "route": "search?q=hydraulic%20oil",
+   "actions": [],
+   "view": "search"
+  },
+  {
+   "id": "06-search-results-fleet",
+   "file": "B1/06-search-results-fleet.png",
+   "branch": "B1",
+   "title": "Results, fleet: partial serial \"JL1930-044\"",
+   "route": "search?q=JL1930-044&type=fleet",
+   "actions": [],
+   "view": "search"
+  },
+  {
+   "id": "07-search-results-orders",
+   "file": "B1/07-search-results-orders.png",
+   "branch": "B1",
+   "title": "Results, orders: \"PO-78\"",
+   "route": "search?q=PO-78&type=orders",
+   "actions": [],
+   "view": "search"
+  },
+  {
+   "id": "08-search-results-manuals",
+   "file": "B1/08-search-results-manuals.png",
+   "branch": "B1",
+   "title": "Results, manuals: \"lowering\"",
+   "route": "search?q=lowering&type=manuals",
+   "actions": [],
+   "view": "search"
+  },
+  {
+   "id": "09-search-no-results",
+   "file": "B1/09-search-no-results.png",
+   "branch": "B1",
+   "title": "No results: \"boom cylinder\"",
+   "route": "search?q=boom%20cylinder",
+   "actions": [],
+   "view": "search"
+  },
+  {
+   "id": "10-search-no-results-filter",
+   "file": "B1/10-search-no-results-filter.png",
+   "branch": "B1",
+   "title": "No results because a filter hides them",
+   "route": "search?q=seal%20kit",
+   "actions": [
+    "eval ARA.setContext({ equip: 'FL-112' }); ARA.setContext({ type: 'Filter' }); ARA.replace('search', 'fade', { q: 'seal kit' })",
+    "wait 700"
+   ],
+   "view": "search"
+  },
+  {
+   "id": "11-search-types-scrolled",
+   "file": "B1/11-search-types-scrolled.png",
+   "branch": "B1",
+   "title": "6 search types: the row scrolls to News & Bulletins and Knowledge Base",
+   "route": "search",
+   "actions": [
+    "eval var r = document.querySelector('#app .page:not([inert]) .pills'); r.scrollLeft = r.scrollWidth",
+    "wait 300"
+   ],
+   "view": "search"
+  },
+  {
+   "id": "12-search-results-news",
+   "file": "B1/12-search-results-news.png",
+   "branch": "B1",
+   "title": "Results, News & Bulletins: \"lowering\"",
+   "route": "search?q=lowering&type=news",
+   "actions": [],
+   "view": "search"
+  },
+  {
+   "id": "13-search-results-kb",
+   "file": "B1/13-search-results-kb.png",
+   "branch": "B1",
+   "title": "Results, Knowledge Base: \"battery\"",
+   "route": "search?q=battery&type=kb",
+   "actions": [],
+   "view": "search"
+  },
+  {
+   "id": "14-palette",
+   "file": "B1/14-palette.png",
+   "branch": "B1",
+   "title": "Command palette (Cmd+K with a keyboard): pages",
+   "route": "home",
+   "actions": [
+    "eval ARA.palette.open('')",
+    "wait 400"
+   ],
+   "view": "home"
+  },
+  {
+   "id": "15-palette-query",
+   "file": "B1/15-palette-query.png",
+   "branch": "B1",
+   "title": "Command palette: \"seal\" finds parts, orders, manuals, articles",
+   "route": "home",
+   "actions": [
+    "eval ARA.palette.open('seal')",
+    "wait 400"
+   ],
+   "view": "home"
+  },
+  {
+   "id": "16-palette-selected",
+   "file": "B1/16-palette-selected.png",
+   "branch": "B1",
+   "title": "Command palette: Down selects the first pick, Enter opens it",
+   "route": "home",
+   "actions": [
+    "eval ARA.palette.open('FL-094')",
+    "wait 300",
+    "key ArrowDown",
+    "wait 300"
+   ],
+   "view": "home"
+  },
+  {
+   "id": "01-nlq",
+   "file": "B11/01-nlq.png",
+   "branch": "B11",
+   "title": "Described part: \"seal kit for the lift cylinder on FL-094\"",
+   "route": "search?q=seal%20kit%20for%20the%20lift%20cylinder%20on%20FL-094",
+   "actions": [],
+   "view": "search"
+  },
+  {
+   "id": "02-filter-sheet",
+   "file": "B11/02-filter-sheet.png",
+   "branch": "B11",
+   "title": "Filter bar: add a filter",
+   "route": "search?q=seal%20kit",
+   "actions": [
+    "click [data-fb-open]",
+    "wait 800"
+   ],
+   "view": "search"
+  },
+  {
+   "id": "03-filter-sheet-wo",
+   "file": "B11/03-filter-sheet-wo.png",
+   "branch": "B11",
+   "title": "Filter: work orders to choose from",
+   "route": "search?q=seal%20kit",
+   "actions": [
+    "click [data-fb-open]",
+    "wait 800",
+    "click [data-fs-pick=\"wo\"]",
+    "wait 600"
+   ],
+   "view": "search"
+  },
+  {
+   "id": "04-filter-from-wo",
+   "file": "B11/04-filter-from-wo.png",
+   "branch": "B11",
+   "title": "Work order #100094 fills equipment, serial and model",
+   "route": "search?q=seal%20kit",
+   "actions": [
+    "eval ARA.setContext({ wo: '100094' }); ARA.replace('search', 'fade', { q: 'seal kit' })",
+    "wait 700"
+   ],
+   "view": "search"
+  },
+  {
+   "id": "05-filter-bar-many",
+   "file": "B11/05-filter-bar-many.png",
+   "branch": "B11",
+   "title": "Many filters: the chip row runs past the screen edge",
+   "route": "search?q=seal%20kit",
+   "actions": [
+    "eval ARA.setContext({ wo: '100094' }); ARA.setContext({ type: 'Seal', keyword: 'lift cylinder' }); ARA.replace('search', 'fade', { q: 'seal kit' })",
+    "wait 700"
+   ],
+   "view": "search"
+  },
+  {
+   "id": "06-filter-bar-scrolled",
+   "file": "B11/06-filter-bar-scrolled.png",
+   "branch": "B11",
+   "title": "Many filters, row scrolled: Filters stays pinned, the chips scroll under it",
+   "route": "search?q=seal%20kit",
+   "actions": [
+    "eval ARA.setContext({ wo: '100094' }); ARA.setContext({ type: 'Seal', keyword: 'lift cylinder' }); ARA.replace('search', 'fade', { q: 'seal kit' })",
+    "wait 700",
+    "eval var b = document.querySelector('#app .page:not([inert]) .fbar'); b.scrollLeft = b.scrollWidth",
+    "wait 300"
+   ],
+   "view": "search"
+  },
+  {
+   "id": "07-filter-sheet-equipment",
+   "file": "B11/07-filter-sheet-equipment.png",
+   "branch": "B11",
+   "title": "Filter: 29 units, the list scrolls inside the sheet",
+   "route": "search?q=seal%20kit",
+   "actions": [
+    "click [data-fb-open]",
+    "wait 800",
+    "click [data-fs-pick=\"equip\"]",
+    "wait 600"
+   ],
+   "view": "search"
+  },
+  {
+   "id": "08-filter-sheet-equipment-scrolled",
+   "file": "B11/08-filter-sheet-equipment-scrolled.png",
+   "branch": "B11",
+   "title": "Filter: unit list scrolled",
+   "route": "search?q=seal%20kit",
+   "actions": [
+    "click [data-fb-open]",
+    "wait 800",
+    "click [data-fs-pick=\"equip\"]",
+    "wait 600",
+    "eval var l = document.querySelector('.fs-list'); l.scrollTop = l.scrollHeight",
+    "wait 300"
+   ],
+   "view": "search"
+  },
+  {
+   "id": "09-voice-permission",
+   "file": "B11/09-voice-permission.png",
+   "branch": "B11",
+   "title": "Voice search: the microphone permission (first use)",
+   "route": "search?voice=ask",
+   "actions": [],
+   "view": "search"
+  },
+  {
+   "id": "10-voice-listening",
+   "file": "B11/10-voice-listening.png",
+   "branch": "B11",
+   "title": "Voice search: listening",
+   "route": "search?voice=1",
+   "actions": [],
+   "view": "search"
+  },
+  {
+   "id": "11-voice-heard",
+   "file": "B11/11-voice-heard.png",
+   "branch": "B11",
+   "title": "Voice search: the words heard, Done ready",
+   "route": "search?voice=2",
+   "actions": [],
+   "view": "search"
+  },
+  {
+   "id": "12-voice-results",
+   "file": "B11/12-voice-results.png",
+   "branch": "B11",
+   "title": "Voice search: the words become filters and keywords",
+   "route": "search?voice=2",
+   "actions": [
+    "click [data-vd-go]",
+    "wait 1200"
+   ],
+   "view": "search"
+  },
+  {
+   "id": "01-suppliers",
+   "file": "B2/01-suppliers.png",
+   "branch": "B2",
+   "title": "Catalog, fleet view: your models first",
+   "route": "suppliers",
+   "actions": [],
+   "view": "suppliers"
+  },
+  {
+   "id": "02-suppliers-scrolled",
+   "file": "B2/02-suppliers-scrolled.png",
+   "branch": "B2",
+   "title": "Suppliers, scrolled",
+   "route": "suppliers",
+   "actions": [
+    "scroll"
+   ],
+   "view": "suppliers"
+  },
+  {
+   "id": "03-supplier-jlg",
+   "file": "B2/03-supplier-jlg.png",
+   "branch": "B2",
+   "title": "JLG",
+   "route": "supplier?sup=JLG",
+   "actions": [],
+   "view": "supplier"
+  },
+  {
+   "id": "04-supplier-jlg-scrolled",
+   "file": "B2/04-supplier-jlg-scrolled.png",
+   "branch": "B2",
+   "title": "JLG, scrolled",
+   "route": "supplier?sup=JLG",
+   "actions": [
+    "scroll"
+   ],
+   "view": "supplier"
+  },
+  {
+   "id": "05-supplier-skyjack",
+   "file": "B2/05-supplier-skyjack.png",
+   "branch": "B2",
+   "title": "Skyjack",
+   "route": "supplier?sup=SKJ",
+   "actions": [],
+   "view": "supplier"
+  },
+  {
+   "id": "06-supplier-line",
+   "file": "B2/06-supplier-line.png",
+   "branch": "B2",
+   "title": "JLG consumables (supplier line, not in any machine tree)",
+   "route": "supplier?sup=JLG&line=consumables",
+   "actions": [],
+   "view": "supplier"
+  },
+  {
+   "id": "07-machine-1930es",
+   "file": "B2/07-machine-1930es.png",
+   "branch": "B2",
+   "title": "JLG 1930ES",
+   "route": "machine?m=1930ES",
+   "actions": [],
+   "view": "machine"
+  },
+  {
+   "id": "08-machine-1930es-scrolled",
+   "file": "B2/08-machine-1930es-scrolled.png",
+   "branch": "B2",
+   "title": "JLG 1930ES, scrolled: categories",
+   "route": "machine?m=1930ES",
+   "actions": [
+    "scroll"
+   ],
+   "view": "machine"
+  },
+  {
+   "id": "09-machine-sjiii3219",
+   "file": "B2/09-machine-sjiii3219.png",
+   "branch": "B2",
+   "title": "Skyjack SJIII 3219",
+   "route": "machine?m=SJIII3219",
+   "actions": [],
+   "view": "machine"
+  },
+  {
+   "id": "10-machine-work-order",
+   "file": "B2/10-machine-work-order.png",
+   "branch": "B2",
+   "title": "Machine, opened from work order #100094",
+   "route": "machine?m=SJIII3219&wo=100094",
+   "actions": [],
+   "view": "machine"
+  },
+  {
+   "id": "11-category-list",
+   "file": "B2/11-category-list.png",
+   "branch": "B2",
+   "title": "Hydraulic system, list",
+   "route": "category?m=1930ES&cat=hyd",
+   "actions": [],
+   "view": "category"
+  },
+  {
+   "id": "12-category-list-scrolled",
+   "file": "B2/12-category-list-scrolled.png",
+   "branch": "B2",
+   "title": "Hydraulic system, list scrolled",
+   "route": "category?m=1930ES&cat=hyd",
+   "actions": [
+    "scroll"
+   ],
+   "view": "category"
+  },
+  {
+   "id": "13-category-diagram",
+   "file": "B2/13-category-diagram.png",
+   "branch": "B2",
+   "title": "Hydraulic system, diagram",
+   "route": "category?m=1930ES&cat=hyd&view=diagram",
+   "actions": [],
+   "view": "category"
+  },
+  {
+   "id": "14-category-diagram-filtered",
+   "file": "B2/14-category-diagram-filtered.png",
+   "branch": "B2",
+   "title": "Diagram, lift cylinder chosen",
+   "route": "category?m=1930ES&cat=hyd&view=diagram&sub=Lift%20cylinder",
+   "actions": [],
+   "view": "category"
+  },
+  {
+   "id": "15-category-skyjack",
+   "file": "B2/15-category-skyjack.png",
+   "branch": "B2",
+   "title": "Skyjack hydraulic system (no schematic)",
+   "route": "category?m=SJIII3219&cat=hyd",
+   "actions": [],
+   "view": "category"
+  },
+  {
+   "id": "16-category-skyjack-image",
+   "file": "B2/16-category-skyjack-image.png",
+   "branch": "B2",
+   "title": "Skyjack: image with numbered callouts",
+   "route": "category?m=SJIII3219&cat=hyd",
+   "actions": [
+    "click [data-cview=\"image\"]",
+    "wait 500"
+   ],
+   "view": "category"
+  },
+  {
+   "id": "17-part",
+   "file": "B2/17-part.png",
+   "branch": "B2",
+   "title": "Part: lift cylinder seal kit",
+   "route": "part?pn=JLG-4120-118",
+   "actions": [],
+   "view": "part"
+  },
+  {
+   "id": "18-part-quantity",
+   "file": "B2/18-part-quantity.png",
+   "branch": "B2",
+   "title": "Part, quantity 3",
+   "route": "part?pn=JLG-4120-118",
+   "actions": [
+    "click [data-step=\"1\"]",
+    "click [data-step=\"1\"]",
+    "wait 300"
+   ],
+   "view": "part"
+  },
+  {
+   "id": "19-part-added",
+   "file": "B2/19-part-added.png",
+   "branch": "B2",
+   "title": "Part, added to cart",
+   "route": "part?pn=JLG-4120-118",
+   "actions": [
+    "click [data-add]",
+    "wait 900"
+   ],
+   "view": "part"
+  },
+  {
+   "id": "20-part-superseded",
+   "file": "B2/20-part-superseded.png",
+   "branch": "B2",
+   "title": "Replaced part: cannot be ordered",
+   "route": "part?pn=JLG-4120-327",
+   "actions": [],
+   "view": "part"
+  },
+  {
+   "id": "21-part-replacement",
+   "file": "B2/21-part-replacement.png",
+   "branch": "B2",
+   "title": "The replacement part",
+   "route": "part?pn=JLG-4120-329",
+   "actions": [],
+   "view": "part"
+  },
+  {
+   "id": "22-part-backordered",
+   "file": "B2/22-part-backordered.png",
+   "branch": "B2",
+   "title": "Backordered part",
+   "route": "part?pn=JLG-4120-204",
+   "actions": [],
+   "view": "part"
+  },
+  {
+   "id": "23-part-backordered-scrolled",
+   "file": "B2/23-part-backordered-scrolled.png",
+   "branch": "B2",
+   "title": "Backordered part, the alternate",
+   "route": "part?pn=JLG-4120-204",
+   "actions": [
+    "scroll"
+   ],
+   "view": "part"
+  },
+  {
+   "id": "24-part-alternate",
+   "file": "B2/24-part-alternate.png",
+   "branch": "B2",
+   "title": "Alternate: remanufactured assembly",
+   "route": "part?pn=JLG-4120-204R",
+   "actions": [],
+   "view": "part"
+  },
+  {
+   "id": "25-part-skyjack",
+   "file": "B2/25-part-skyjack.png",
+   "branch": "B2",
+   "title": "Skyjack part",
+   "route": "part?pn=SKJ-103100",
+   "actions": [],
+   "view": "part"
+  },
+  {
+   "id": "26-part-work-order",
+   "file": "B2/26-part-work-order.png",
+   "branch": "B2",
+   "title": "Part, for work order #100094",
+   "route": "part?pn=SKJ-103100&wo=100094",
+   "actions": [],
+   "view": "part"
+  },
+  {
+   "id": "27-part-serial-priced",
+   "file": "B2/27-part-serial-priced.png",
+   "branch": "B2",
+   "title": "Serial-priced part: no price without a unit",
+   "route": "part?pn=SKJ-104210",
+   "actions": [],
+   "view": "part"
+  },
+  {
+   "id": "28-part-choose-unit",
+   "file": "B2/28-part-choose-unit.png",
+   "branch": "B2",
+   "title": "Choose your unit",
+   "route": "part?pn=SKJ-104210",
+   "actions": [
+    "click .bottom-bar [data-pick-unit]",
+    "wait 800"
+   ],
+   "view": "part"
+  },
+  {
+   "id": "29-part-serial-priced-unit",
+   "file": "B2/29-part-serial-priced-unit.png",
+   "branch": "B2",
+   "title": "Serial-priced part with FL-094 chosen: price shows",
+   "route": "part?pn=SKJ-104210",
+   "actions": [
+    "eval ARA.setContext({ equip: 'FL-094' }); ARA.replace('part', 'fade', { pn: 'SKJ-104210' })",
+    "wait 600"
+   ],
+   "view": "part"
+  },
+  {
+   "id": "30-part-supplier-line",
+   "file": "B2/30-part-supplier-line.png",
+   "branch": "B2",
+   "title": "Supplier line item: no machine, no fits",
+   "route": "part?pn=JLG-7000-032",
+   "actions": [],
+   "view": "part"
+  },
+  {
+   "id": "31-part-comments",
+   "file": "B2/31-part-comments.png",
+   "branch": "B2",
+   "title": "Part card: published comments from technicians",
+   "route": "part?pn=JLG-4120-118",
+   "actions": [
+    "scroll"
+   ],
+   "view": "part"
+  },
+  {
+   "id": "32-part-branch-currency",
+   "file": "B2/32-part-branch-currency.png",
+   "branch": "B2",
+   "title": "Part card at Monterrey Branch: price in MXN, settles in USD",
+   "route": "part?pn=JLG-4120-118",
+   "actions": [
+    "eval ARA.state.location = 'monterrey'; ARA.save(); ARA.replace('part', 'fade', { pn: 'JLG-4120-118' })",
+    "wait 600"
+   ],
+   "view": "part"
+  },
+  {
+   "id": "33-recommended",
+   "file": "B2/33-recommended.png",
+   "branch": "B2",
+   "title": "Recommended parts, from your fleet records",
+   "route": "recommended",
+   "actions": [],
+   "view": "recommended"
+  },
+  {
+   "id": "34-recommended-medium",
+   "file": "B2/34-recommended-medium.png",
+   "branch": "B2",
+   "title": "Recommended parts: medium priority",
+   "route": "recommended?priority=Medium",
+   "actions": [],
+   "view": "recommended"
+  },
+  {
+   "id": "35-recommended-added",
+   "file": "B2/35-recommended-added.png",
+   "branch": "B2",
+   "title": "Recommended: 1 filter per unit due, added",
+   "route": "recommended",
+   "actions": [
+    "click [data-add=\"JLG-4120-415\"]",
+    "wait 600"
+   ],
+   "view": "recommended"
+  },
+  {
+   "id": "36-recommended-part",
+   "file": "B2/36-recommended-part.png",
+   "branch": "B2",
+   "title": "Part detail opened from a recommendation",
+   "route": "part?pn=JLG-4120-415&from=Recommended",
+   "actions": [],
+   "view": "part"
+  },
+  {
+   "id": "01-cart-empty",
+   "file": "B3/01-cart-empty.png",
+   "branch": "B3",
+   "title": "Cart, empty",
+   "route": "cart",
+   "actions": [],
+   "view": "cart"
+  },
+  {
+   "id": "02-cart",
+   "file": "B3/02-cart.png",
+   "branch": "B3",
+   "title": "Cart: 2 suppliers, 1 purchase order each",
+   "route": "cart",
+   "actions": [
+    "eval ARA.addToCart('JLG-4120-118', 2, '100118'); ARA.addToCart('SKJ-103100', 1); ARA.replace('cart', 'fade')",
+    "wait 600"
+   ],
+   "view": "cart"
+  },
+  {
+   "id": "03-cart-quantity",
+   "file": "B3/03-cart-quantity.png",
+   "branch": "B3",
+   "title": "Cart, quantity raised",
+   "route": "cart",
+   "actions": [
+    "eval ARA.addToCart('JLG-4120-118', 2, '100118'); ARA.addToCart('SKJ-103100', 1); ARA.replace('cart', 'fade')",
+    "wait 600",
+    "click [data-step=\"1\"]",
+    "wait 400"
+   ],
+   "view": "cart"
+  },
+  {
+   "id": "04-checkout",
+   "file": "B3/04-checkout.png",
+   "branch": "B3",
+   "title": "Checkout",
+   "route": "checkout",
+   "actions": [
+    "eval ARA.addToCart('JLG-4120-118', 2, '100118'); ARA.addToCart('SKJ-103100', 1); ARA.replace('checkout', 'fade')",
+    "wait 600"
+   ],
+   "view": "checkout"
+  },
+  {
+   "id": "05-checkout-validation",
+   "file": "B3/05-checkout-validation.png",
+   "branch": "B3",
+   "title": "Checkout, needed-by date missing",
+   "route": "checkout",
+   "actions": [
+    "eval ARA.addToCart('JLG-4120-118', 2, '100118'); ARA.addToCart('SKJ-103100', 1); ARA.replace('checkout', 'fade')",
+    "wait 600",
+    "click [data-submit]",
+    "wait 500"
+   ],
+   "view": "checkout"
+  },
+  {
+   "id": "06-placed",
+   "file": "B3/06-placed.png",
+   "branch": "B3",
+   "title": "2 purchase orders recorded",
+   "route": "checkout",
+   "actions": [
+    "eval ARA.addToCart('JLG-4120-118', 2, '100118'); ARA.addToCart('SKJ-103100', 1); ARA.replace('checkout', 'fade')",
+    "wait 600",
+    "click [data-need=\"next\"]",
+    "click [data-submit]",
+    "wait 2800"
+   ],
+   "view": "placed"
+  },
+  {
+   "id": "07-orders",
+   "file": "B3/07-orders.png",
+   "branch": "B3",
+   "title": "Order history",
+   "route": "orders",
+   "actions": [],
+   "view": "orders"
+  },
+  {
+   "id": "08-orders-backordered",
+   "file": "B3/08-orders-backordered.png",
+   "branch": "B3",
+   "title": "Order history, Backordered: the chip row scrolls to the last filter",
+   "route": "orders",
+   "actions": [
+    "click [data-pill=\"Backordered\"]",
+    "wait 900"
+   ],
+   "view": "orders"
+  },
+  {
+   "id": "09-orders-shipped",
+   "file": "B3/09-orders-shipped.png",
+   "branch": "B3",
+   "title": "Order history, Shipped",
+   "route": "orders?filter=Shipped",
+   "actions": [],
+   "view": "orders"
+  },
+  {
+   "id": "10-orders-search",
+   "file": "B3/10-orders-search.png",
+   "branch": "B3",
+   "title": "Orders search: part number",
+   "route": "orders?q=JLG-4120-415",
+   "actions": [],
+   "view": "orders"
+  },
+  {
+   "id": "11-order-transit",
+   "file": "B3/11-order-transit.png",
+   "branch": "B3",
+   "title": "Order in transit",
+   "route": "order?po=PO-7838",
+   "actions": [],
+   "view": "order"
+  },
+  {
+   "id": "12-order-backordered",
+   "file": "B3/12-order-backordered.png",
+   "branch": "B3",
+   "title": "Backordered order",
+   "route": "order?po=PO-7845",
+   "actions": [],
+   "view": "order"
+  },
+  {
+   "id": "13-cart-actions",
+   "file": "B3/13-cart-actions.png",
+   "branch": "B3",
+   "title": "Cart actions: save as a shopping list, share, export",
+   "route": "cart",
+   "actions": [
+    "eval ARA.addToCart('JLG-4120-118', 2, '100118'); ARA.addToCart('SKJ-103100', 1); ARA.replace('cart', 'fade')",
+    "wait 600",
+    "click [data-tools]",
+    "wait 700"
+   ],
+   "view": "cart"
+  },
+  {
+   "id": "14-cart-saved-list",
+   "file": "B3/14-cart-saved-list.png",
+   "branch": "B3",
+   "title": "Cart saved as a shopping list",
+   "route": "cart",
+   "actions": [
+    "eval ARA.addToCart('JLG-4120-118', 2, '100118'); ARA.addToCart('SKJ-103100', 1); ARA.replace('cart', 'fade')",
+    "wait 600",
+    "click [data-tools]",
+    "wait 700",
+    "click !.as-btn[data-i=\"0\"]",
+    "wait 1300"
+   ],
+   "view": "list"
+  },
+  {
+   "id": "15-orders-cancelled",
+   "file": "B3/15-orders-cancelled.png",
+   "branch": "B3",
+   "title": "Order history, Cancelled",
+   "route": "orders?filter=Cancelled",
+   "actions": [],
+   "view": "orders"
+  },
+  {
+   "id": "16-order-cancelled",
+   "file": "B3/16-order-cancelled.png",
+   "branch": "B3",
+   "title": "Cancelled order, with the reason",
+   "route": "order?po=PO-7812",
+   "actions": [],
+   "view": "order"
+  },
+  {
+   "id": "01-work-orders",
+   "file": "B4/01-work-orders.png",
+   "branch": "B4",
+   "title": "Work orders",
+   "route": "work-orders",
+   "actions": [],
+   "view": "work-orders"
+  },
+  {
+   "id": "02-work-orders-open",
+   "file": "B4/02-work-orders-open.png",
+   "branch": "B4",
+   "title": "Work orders, Open",
+   "route": "work-orders",
+   "actions": [
+    "click [data-pill=\"Open\"]",
+    "wait 700"
+   ],
+   "view": "work-orders"
+  },
+  {
+   "id": "03-work-orders-done",
+   "file": "B4/03-work-orders-done.png",
+   "branch": "B4",
+   "title": "Work orders, Done: the chip row scrolls to the last filter",
+   "route": "work-orders",
+   "actions": [
+    "click [data-pill=\"Done\"]",
+    "wait 900"
+   ],
+   "view": "work-orders"
+  },
+  {
+   "id": "04-work-order",
+   "file": "B4/04-work-order.png",
+   "branch": "B4",
+   "title": "Work order #100094",
+   "route": "work-order?id=100094",
+   "actions": [],
+   "view": "work-order"
+  },
+  {
+   "id": "05-work-order-scrolled",
+   "file": "B4/05-work-order-scrolled.png",
+   "branch": "B4",
+   "title": "Work order, parts and activity",
+   "route": "work-order?id=100094",
+   "actions": [
+    "scroll"
+   ],
+   "view": "work-order"
+  },
+  {
+   "id": "06-work-order-cancel",
+   "file": "B4/06-work-order-cancel.png",
+   "branch": "B4",
+   "title": "Cancel work order: choose a reason",
+   "route": "work-order?id=100106",
+   "actions": [
+    "click [data-more]",
+    "wait 700",
+    "click !.as-btn.destructive",
+    "wait 900"
+   ],
+   "view": "work-order"
+  },
+  {
+   "id": "07-wo-new",
+   "file": "B4/07-wo-new.png",
+   "branch": "B4",
+   "title": "New work order",
+   "route": "wo-new",
+   "actions": [],
+   "view": "wo-new"
+  },
+  {
+   "id": "08-wo-new-validation",
+   "file": "B4/08-wo-new-validation.png",
+   "branch": "B4",
+   "title": "New work order, required fields",
+   "route": "wo-new",
+   "actions": [
+    "click button[form=\"wo-form\"]",
+    "wait 500"
+   ],
+   "view": "wo-new"
+  },
+  {
+   "id": "09-wo-new-filled",
+   "file": "B4/09-wo-new-filled.png",
+   "branch": "B4",
+   "title": "New work order, filled",
+   "route": "wo-new",
+   "actions": [
+    "click #f-asset",
+    "wait 700",
+    "click [data-equip=\"FL-113\"]",
+    "wait 600",
+    "type #f-issue Platform drifts down under load",
+    "click [data-pri=\"High\"]",
+    "wait 300"
+   ],
+   "view": "wo-new"
+  },
+  {
+   "id": "10-wo-created",
+   "file": "B4/10-wo-created.png",
+   "branch": "B4",
+   "title": "Work order #100120 created",
+   "route": "wo-new",
+   "actions": [
+    "click #f-asset",
+    "wait 700",
+    "click [data-equip=\"FL-113\"]",
+    "wait 600",
+    "type #f-issue Platform drifts down under load",
+    "click [data-pri=\"High\"]",
+    "click button[form=\"wo-form\"]",
+    "wait 2400"
+   ],
+   "view": "work-order"
+  },
+  {
+   "id": "11-work-order-not-found",
+   "file": "B4/11-work-order-not-found.png",
+   "branch": "B4",
+   "title": "Work order not found (a link to a removed work order)",
+   "route": "work-order?id=999999",
+   "actions": [],
+   "view": "work-order"
+  },
+  {
+   "id": "01-approvals",
+   "file": "B5/01-approvals.png",
+   "branch": "B5",
+   "title": "Approval queue",
+   "route": "approvals",
+   "actions": [],
+   "view": "approvals"
+  },
+  {
+   "id": "02-approval",
+   "file": "B5/02-approval.png",
+   "branch": "B5",
+   "title": "Approval: 7 lines from Skyjack, with the technician",
+   "route": "approval?id=100094",
+   "actions": [],
+   "view": "approval"
+  },
+  {
+   "id": "03-approval-scrolled",
+   "file": "B5/03-approval-scrolled.png",
+   "branch": "B5",
+   "title": "Approval: lines, shipping and the technician note",
+   "route": "approval?id=100094",
+   "actions": [
+    "scroll"
+   ],
+   "view": "approval"
+  },
+  {
+   "id": "04-approval-approved",
+   "file": "B5/04-approval-approved.png",
+   "branch": "B5",
+   "title": "Approved: the purchase order is recorded locally",
+   "route": "approval?id=100094",
+   "actions": [
+    "click [data-approve]",
+    "wait 2200"
+   ],
+   "view": "approval"
+  },
+  {
+   "id": "05-approval-return",
+   "file": "B5/05-approval-return.png",
+   "branch": "B5",
+   "title": "Return to the technician: choose a reason",
+   "route": "approval?id=100118&sheet=return",
+   "actions": [
+    "wait 800"
+   ],
+   "view": "approval"
+  },
+  {
+   "id": "06-approval-return-required",
+   "file": "B5/06-approval-return-required.png",
+   "branch": "B5",
+   "title": "Return: a reason is required",
+   "route": "approval?id=100118&sheet=return",
+   "actions": [
+    "wait 800",
+    "click [data-send]",
+    "wait 500"
+   ],
+   "view": "approval"
+  },
+  {
+   "id": "07-approval-returned",
+   "file": "B5/07-approval-returned.png",
+   "branch": "B5",
+   "title": "Returned to the technician",
+   "route": "approval?id=100118&sheet=return",
+   "actions": [
+    "wait 800",
+    "click [data-reason]",
+    "click [data-send]",
+    "wait 2000"
+   ],
+   "view": "approval"
+  },
+  {
+   "id": "08-approvals-approved",
+   "file": "B5/08-approvals-approved.png",
+   "branch": "B5",
+   "title": "Approvals: the Approved tab",
+   "route": "approvals?filter=Approved",
+   "actions": [
+    "eval ARA.state.approved['100094'] = true; ARA.save(); ARA.replace('approvals', 'fade', { filter: 'Approved' })",
+    "wait 600"
+   ],
+   "view": "approvals"
+  },
+  {
+   "id": "09-approvals-caught-up",
+   "file": "B5/09-approvals-caught-up.png",
+   "branch": "B5",
+   "title": "Approvals: all caught up",
+   "route": "approvals",
+   "actions": [
+    "eval ['100094','100118','100102'].forEach(function (o) { ARA.state.approved[o] = true; }); ARA.save(); ARA.replace('approvals', 'fade')",
+    "wait 600"
+   ],
+   "view": "approvals"
+  },
+  {
+   "id": "01-notifications",
+   "file": "B6/01-notifications.png",
+   "branch": "B6",
+   "title": "Notifications",
+   "route": "notifications",
+   "actions": [],
+   "view": "notifications"
+  },
+  {
+   "id": "02-notifications-scrolled",
+   "file": "B6/02-notifications-scrolled.png",
+   "branch": "B6",
+   "title": "Notifications, scrolled",
+   "route": "notifications",
+   "actions": [
+    "scroll"
+   ],
+   "view": "notifications"
+  },
+  {
+   "id": "03-notifications-unread",
+   "file": "B6/03-notifications-unread.png",
+   "branch": "B6",
+   "title": "Notifications: unread",
+   "route": "notifications?filter=unread",
+   "actions": [],
+   "view": "notifications"
+  },
+  {
+   "id": "04-notifications-bulletins",
+   "file": "B6/04-notifications-bulletins.png",
+   "branch": "B6",
+   "title": "Notifications: bulletins",
+   "route": "notifications?filter=bulletin",
+   "actions": [],
+   "view": "notifications"
+  },
+  {
+   "id": "05-notifications-news",
+   "file": "B6/05-notifications-news.png",
+   "branch": "B6",
+   "title": "Notifications: news (notices)",
+   "route": "notifications?filter=notice",
+   "actions": [],
+   "view": "notifications"
+  },
+  {
+   "id": "06-notifications-all-read",
+   "file": "B6/06-notifications-all-read.png",
+   "branch": "B6",
+   "title": "Notifications: all marked read",
+   "route": "notifications",
+   "actions": [
+    "click [data-markall]",
+    "wait 700"
+   ],
+   "view": "notifications"
+  },
+  {
+   "id": "07-notification-opens-order",
+   "file": "B6/07-notification-opens-order.png",
+   "branch": "B6",
+   "title": "A notification opens its record: the order",
+   "route": "notifications",
+   "actions": [
+    "click [data-note=\"n2\"]",
+    "wait 1300"
+   ],
+   "view": "order"
+  },
+  {
+   "id": "08-notice-milestone",
+   "file": "B6/08-notice-milestone.png",
+   "branch": "B6",
+   "title": "Notice: a milestone",
+   "route": "notice?id=n7",
+   "actions": [],
+   "view": "notice"
+  },
+  {
+   "id": "09-notice-visit",
+   "file": "B6/09-notice-visit.png",
+   "branch": "B6",
+   "title": "Notice: a team visit",
+   "route": "notice?id=n8",
+   "actions": [],
+   "view": "notice"
+  },
+  {
+   "id": "10-notice-visit-added",
+   "file": "B6/10-notice-visit-added.png",
+   "branch": "B6",
+   "title": "Notice: added to the calendar",
+   "route": "notice?id=n8",
+   "actions": [
+    "click [data-cal]",
+    "wait 700"
+   ],
+   "view": "notice"
+  },
+  {
+   "id": "01-manuals",
+   "file": "B7/01-manuals.png",
+   "branch": "B7",
+   "title": "Manuals & Docs: Text, Scanned and Mixed documents",
+   "route": "manuals",
+   "actions": [],
+   "view": "manuals"
+  },
+  {
+   "id": "02-manuals-1930es",
+   "file": "B7/02-manuals-1930es.png",
+   "branch": "B7",
+   "title": "Manuals for the JLG 1930ES",
+   "route": "manuals?m=1930ES",
+   "actions": [],
+   "view": "manuals"
+  },
+  {
+   "id": "03-manuals-search",
+   "file": "B7/03-manuals-search.png",
+   "branch": "B7",
+   "title": "Manuals search: snippets for text documents only",
+   "route": "manuals?q=seal",
+   "actions": [],
+   "view": "manuals"
+  },
+  {
+   "id": "04-manuals-spanish",
+   "file": "B7/04-manuals-spanish.png",
+   "branch": "B7",
+   "title": "Manuals in Spanish",
+   "route": "manuals?lang=es",
+   "actions": [],
+   "view": "manuals"
+  },
+  {
+   "id": "05-manuals-search-mixed",
+   "file": "B7/05-manuals-search-mixed.png",
+   "branch": "B7",
+   "title": "Manuals search: a mixed manual matches at document level, no snippet",
+   "route": "manuals?q=skyjack%20parts",
+   "actions": [],
+   "view": "manuals"
+  },
+  {
+   "id": "17-search-results-manuals-mixed",
+   "file": "B1/17-search-results-manuals-mixed.png",
+   "branch": "B1",
+   "title": "Results, manuals: a mixed manual opens at page 1, no snippet",
+   "route": "search?q=skyjack%20parts&type=manuals",
+   "actions": [],
+   "view": "search"
+  },
+  {
+   "id": "06-manual-viewer",
+   "file": "B7/06-manual-viewer.png",
+   "branch": "B7",
+   "title": "Manual viewer at section 4.3, page 4",
+   "route": "manual?id=jlg-1930es-service&page=4",
+   "actions": [],
+   "view": "manual"
+  },
+  {
+   "id": "07-manual-pages",
+   "file": "B7/07-manual-pages.png",
+   "branch": "B7",
+   "title": "Manual viewer: page thumbnails",
+   "route": "manual?id=jlg-1930es-service&page=4",
+   "actions": [
+    "click [data-thumbs]",
+    "wait 700"
+   ],
+   "view": "manual"
+  },
+  {
+   "id": "08-manual-scanned",
+   "file": "B7/08-manual-scanned.png",
+   "branch": "B7",
+   "title": "Scanned manual (Spanish): opens at page 1",
+   "route": "manual?id=jlg-1930es-operator-es",
+   "actions": [],
+   "view": "manual"
+  },
+  {
+   "id": "09-manual-mixed",
+   "file": "B7/09-manual-mixed.png",
+   "branch": "B7",
+   "title": "Mixed manual (text and scanned pages)",
+   "route": "manual?id=skj-3219-parts",
+   "actions": [],
+   "view": "manual"
+  },
+  {
+   "id": "10-bulletin",
+   "file": "B7/10-bulletin.png",
+   "branch": "B7",
+   "title": "Service bulletin SB-2026-047",
+   "route": "manual?id=sb-2026-047",
+   "actions": [],
+   "view": "manual"
+  },
+  {
+   "id": "11-kb",
+   "file": "B7/11-kb.png",
+   "branch": "B7",
+   "title": "Knowledge Base: recalls, bulletins, notices, articles",
+   "route": "kb",
+   "actions": [],
+   "view": "kb"
+  },
+  {
+   "id": "12-kb-recalls",
+   "file": "B7/12-kb-recalls.png",
+   "branch": "B7",
+   "title": "Knowledge Base: recalls",
+   "route": "kb?kind=Recall",
+   "actions": [],
+   "view": "kb"
+  },
+  {
+   "id": "13-kb-search",
+   "file": "B7/13-kb-search.png",
+   "branch": "B7",
+   "title": "Knowledge Base search: \"lowering\"",
+   "route": "kb?q=lowering",
+   "actions": [],
+   "view": "kb"
+  },
+  {
+   "id": "14-article-recall",
+   "file": "B7/14-article-recall.png",
+   "branch": "B7",
+   "title": "Recall: the affected units and the part",
+   "route": "article?id=nb-recall-103322",
+   "actions": [],
+   "view": "article"
+  },
+  {
+   "id": "15-article-recall-scrolled",
+   "file": "B7/15-article-recall-scrolled.png",
+   "branch": "B7",
+   "title": "Recall, scrolled",
+   "route": "article?id=nb-recall-103322",
+   "actions": [
+    "scroll"
+   ],
+   "view": "article"
+  },
+  {
+   "id": "16-article-bulletin",
+   "file": "B7/16-article-bulletin.png",
+   "branch": "B7",
+   "title": "Bulletin: the units to inspect and the PDF",
+   "route": "article?id=nb-sb-2026-047",
+   "actions": [],
+   "view": "article"
+  },
+  {
+   "id": "17-article-howto",
+   "file": "B7/17-article-howto.png",
+   "branch": "B7",
+   "title": "How-to article: steps and the parts it uses",
+   "route": "article?id=kb-cylinder-drift",
+   "actions": [],
+   "view": "article"
+  },
+  {
+   "id": "18-article-notice",
+   "file": "B7/18-article-notice.png",
+   "branch": "B7",
+   "title": "Supplier notice",
+   "route": "article?id=nb-holiday",
+   "actions": [],
+   "view": "article"
+  },
+  {
+   "id": "01-fleet",
+   "file": "B9/01-fleet.png",
+   "branch": "B9",
+   "title": "Fleet: 28 units, all locations",
+   "route": "fleet",
+   "actions": [],
+   "view": "fleet"
+  },
+  {
+   "id": "02-fleet-search",
+   "file": "B9/02-fleet-search.png",
+   "branch": "B9",
+   "title": "Fleet search: partial serial \"JL1930-044\", with the year",
+   "route": "fleet?q=JL1930-044",
+   "actions": [],
+   "view": "fleet"
+  },
+  {
+   "id": "03-fleet-down",
+   "file": "B9/03-fleet-down.png",
+   "branch": "B9",
+   "title": "Fleet: units that are down",
+   "route": "fleet?status=Down",
+   "actions": [],
+   "view": "fleet"
+  },
+  {
+   "id": "04-fleet-austin",
+   "file": "B9/04-fleet-austin.png",
+   "branch": "B9",
+   "title": "Fleet at Austin Branch",
+   "route": "fleet",
+   "actions": [
+    "eval ARA.state.location = 'austin'; ARA.save(); ARA.replace('fleet', 'fade')",
+    "wait 600"
+   ],
+   "view": "fleet"
+  },
+  {
+   "id": "05-asset",
+   "file": "B9/05-asset.png",
+   "branch": "B9",
+   "title": "Asset FL-094: down, open work order",
+   "route": "asset?id=FL-094",
+   "actions": [],
+   "view": "asset"
+  },
+  {
+   "id": "06-asset-scrolled",
+   "file": "B9/06-asset-scrolled.png",
+   "branch": "B9",
+   "title": "Asset FL-094, scrolled: Find parts",
+   "route": "asset?id=FL-094",
+   "actions": [
+    "scroll"
+   ],
+   "view": "asset"
+  },
+  {
+   "id": "07-scan",
+   "file": "B9/07-scan.png",
+   "branch": "B9",
+   "title": "Scan asset tag: aim at the QR code or barcode",
+   "route": "scan",
+   "actions": [],
+   "view": "scan"
+  },
+  {
+   "id": "08-scan-found",
+   "file": "B9/08-scan-found.png",
+   "branch": "B9",
+   "title": "Scan: tag read, FL-094",
+   "route": "scan?state=found",
+   "actions": [],
+   "view": "scan"
+  },
+  {
+   "id": "09-scan-unknown",
+   "file": "B9/09-scan-unknown.png",
+   "branch": "B9",
+   "title": "Scan: tag not in your fleet",
+   "route": "scan?state=unknown",
+   "actions": [],
+   "view": "scan"
+  },
+  {
+   "id": "01-lists",
+   "file": "B10/01-lists.png",
+   "branch": "B10",
+   "title": "Shopping lists, tagged by job",
+   "route": "lists",
+   "actions": [],
+   "view": "lists"
+  },
+  {
+   "id": "02-lists-repair",
+   "file": "B10/02-lists-repair.png",
+   "branch": "B10",
+   "title": "Shopping lists: Repair",
+   "route": "lists?tag=Repair",
+   "actions": [],
+   "view": "lists"
+  },
+  {
+   "id": "03-list",
+   "file": "B10/03-list.png",
+   "branch": "B10",
+   "title": "Annual inspection kit: quantity review catches a replaced part",
+   "route": "list?id=sl-insp-1930",
+   "actions": [],
+   "view": "list"
+  },
+  {
+   "id": "04-list-use-replacement",
+   "file": "B10/04-list-use-replacement.png",
+   "branch": "B10",
+   "title": "List: the replacement used for this order",
+   "route": "list?id=sl-insp-1930",
+   "actions": [
+    "click [data-use]",
+    "wait 500"
+   ],
+   "view": "list"
+  },
+  {
+   "id": "05-list-added",
+   "file": "B10/05-list-added.png",
+   "branch": "B10",
+   "title": "List: every included part added to the cart",
+   "route": "list?id=sl-insp-1930",
+   "actions": [
+    "click [data-use]",
+    "wait 300",
+    "click [data-addall]",
+    "wait 1300"
+   ],
+   "view": "list"
+  },
+  {
+   "id": "06-list-consumables",
+   "file": "B10/06-list-consumables.png",
+   "branch": "B10",
+   "title": "Consumables list",
+   "route": "list?id=sl-consumables",
+   "actions": [],
+   "view": "list"
+  },
+  {
+   "id": "07-list-reseal",
+   "file": "B10/07-list-reseal.png",
+   "branch": "B10",
+   "title": "Reseal list: serial-priced parts",
+   "route": "list?id=sl-reseal-3219",
+   "actions": [],
+   "view": "list"
+  },
+  {
+   "id": "08-list-edit",
+   "file": "B10/08-list-edit.png",
+   "branch": "B10",
+   "title": "Edit a list",
+   "route": "list-edit?id=sl-insp-1930",
+   "actions": [],
+   "view": "list-edit"
+  },
+  {
+   "id": "09-list-edit-add",
+   "file": "B10/09-list-edit-add.png",
+   "branch": "B10",
+   "title": "Edit a list: add parts with parts search",
+   "route": "list-edit?id=sl-insp-1930&sheet=add",
+   "actions": [
+    "wait 800"
+   ],
+   "view": "list-edit"
+  },
+  {
+   "id": "10-list-new",
+   "file": "B10/10-list-new.png",
+   "branch": "B10",
+   "title": "New list",
+   "route": "list-edit",
+   "actions": [],
+   "view": "list-edit"
+  },
+  {
+   "id": "01-presenter-drawer",
+   "file": "Presenter/01-presenter-drawer.png",
+   "branch": "Presenter",
+   "title": "Presenter drawer (press M)",
+   "route": "home",
+   "actions": [
+    "key m",
+    "wait 700"
+   ],
+   "view": "home"
+  },
+  {
+   "id": "02-presenter-walkthrough",
+   "file": "Presenter/02-presenter-walkthrough.png",
+   "branch": "Presenter",
+   "title": "Walkthrough playing: caption and ring",
+   "route": "home",
+   "actions": [
+    "key m",
+    "wait 500",
+    "click [data-pz-play=\"B2\"]",
+    "wait 6200"
+   ],
+   "view": "suppliers"
+  }
+ ]
+}
