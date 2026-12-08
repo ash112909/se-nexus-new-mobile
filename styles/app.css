@@ -456,6 +456,31 @@
   .ops-approve:disabled { opacity: .45; }
 }
 
+/* Fleet news & updates sheet (owner's frame, 2026-12): a white sheet from 256 down, grab handle, centred title with a
+   plain X and a full-width rule under it; rows with a tinted kicker (icon + kind), a bold title and a 1-line summary;
+   View all pinned at the bottom in brand yellow. The News plate's unread dot is web's red. */
+@layer components {
+  .news-plate .dot-badge { background: #E94444; }
+  .sheet.news-sheet { top: 256px; display: flex; flex-direction: column; padding: 0; border-radius: 20px 20px 0 0; background: var(--land-card); }
+  .news-sheet .grab { flex: none; }
+  .news-hd { position: relative; flex: none; display: flex; align-items: center; justify-content: center; height: 58px; margin-top: 2px; border-bottom: 1px solid var(--line); }
+  .news-hd h2 { font-size: 18px; line-height: 24px; font-weight: 500; letter-spacing: -.3px; color: var(--ink); }
+  .news-x { position: absolute; right: 8px; top: 50%; display: grid; place-items: center; width: 44px; height: 44px; margin-top: -22px; border: 0; background: none; color: var(--ink); }
+  .news-x .i { width: 22px; height: 22px; }
+  .news-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 14px 20px 8px 28px; list-style: none; margin: 0; }
+  .news-row { display: flex; flex-direction: column; align-items: flex-start; gap: 0; width: 100%; padding: 12px 0 16px; border: 0; background: none; text-align: left; color: var(--ink); font: inherit; }
+  .news-k { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 4px; font-size: 14px; line-height: 18px; font-weight: 400; }
+  .news-k .i { width: 15px; height: 15px; }
+  .news-k.t-danger { background: var(--tint-danger); color: var(--danger); }
+  .news-k.t-warning { background: rgba(245, 166, 0, .14); color: #A97800; }
+  :root[data-theme="dark"] .news-k.t-warning { color: var(--brand); }
+  .news-k.t-neutral { background: var(--container); color: var(--muted); }
+  .news-row b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 14px; font-size: 16px; line-height: 21px; font-weight: 600; letter-spacing: -.2px; }
+  .news-t { display: block; width: 100%; margin-top: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 18px; color: var(--muted); }
+  .news-foot { flex: none; padding: 10px 16px calc(var(--bottom) + 8px); background: var(--land-card); }
+  .news-all { width: 100%; min-height: 52px; border-radius: 14px; font-size: 17px; line-height: 22px; font-weight: 500; }
+}
+
 /* 1021 (owner): "Powered by" and the SmartEquip wordmark read as 1 lockup. No gap; the artwork's top clear space sits
    under the label line (the clear space itself is unchanged, the label belongs to the lockup) */
 @layer components {

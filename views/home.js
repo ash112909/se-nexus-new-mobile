@@ -29,10 +29,21 @@ ARA.views.home = function (el, p) {
   function activeWOs() { return ARA.workOrders().filter(function (w) { return w.status !== 'Done' && !ARA.state.cancelled[w.id]; }); }
   function waitingAppr(o) { return D.approvals.find(function (ap) { return ap.wo === o.wo && !ARA.state.approved[ap.order] && !ARA.state.returned[ap.order]; }); }
   function woStatus(w) { return ARA.work ? ARA.work.status(w) : w.status; }
+  // orders waiting for approval come first, each with Approve (owner): they are the pending approval requests, so
+  // their work order's own card stands aside until the order is signed off
   function feed() {
+    var ap = pending().map(function (a) { return { type: 'appr', item: a, date: 0, wait: true }; });
+    var held = {}; ap.forEach(function (x) { held[x.item.wo] = true; });
     var po = ARA.orders().map(function (o) { return { type: 'po', item: o, date: new Date(o.placed), wait: !!waitingAppr(o) }; });
-    var wo = activeWOs().map(function (w) { return { type: 'wo', item: w, date: new Date(w.opened), wait: false }; });
-    return po.concat(wo).sort(function (a, b) { return a.wait !== b.wait ? (a.wait ? -1 : 1) : b.date - a.date; }).slice(0, 5);
+    var wo = activeWOs().filter(function (w) { return !held[w.id]; }).map(function (w) { return { type: 'wo', item: w, date: new Date(w.opened), wait: false }; });
+    return ap.concat(po.concat(wo).sort(function (a, b) { return a.wait !== b.wait ? (a.wait ? -1 : 1) : b.date - a.date; })).slice(0, 5);
+  }
+  function apprCard(a) {
+    var wo = ARA.wo(a.wo);
+    var pri = wo && wo.priority && wo.priority !== 'Low' ? wo.priority + ' · ' : '';
+    var sub = (wo ? wo.equip + ' · ' + wo.machine : a.machine) + ' · ' + pri + ARA.money(a.amount);
+    return opsCard('approval', 'id', a.order, 'Order #' + a.order, wo ? wo.issue : a.machine, sub, a.needBy || (wo && wo.due) || '',
+      ARA.ui.chip('Needs approval', 'warning'), '<button class="btn-y ops-approve" type="button" data-approve="' + esc(a.order) + '">Approve</button>');
   }
   function poCard(o) {
     var appr = D.approvals.find(function (a) { return a.wo === o.wo; }), waiting = !!waitingAppr(o);
@@ -41,7 +52,8 @@ ARA.views.home = function (el, p) {
     var pri = wo && wo.priority && wo.priority !== 'Low' ? wo.priority + ' · ' : '';
     var sub = wo ? wo.equip + ' · ' + wo.machine + ' · ' + pri + (isCharge ? ARA.money(o.total) : '—') : o.supplier;
     var due = wo ? wo.due : (appr && appr.needBy ? appr.needBy : o.placed);
-    var act = appr ? '<button class="btn-y ops-approve" type="button"' + (waiting ? ' data-approve="' + esc(appr.order) + '"' : ' disabled') + '>Approve</button>' : '';
+    // Approve only while the order waits (web also leaves a greyed Approve on signed-off orders; the phone drops it)
+    var act = waiting ? '<button class="btn-y ops-approve" type="button" data-approve="' + esc(appr.order) + '">Approve</button>' : '';
     return opsCard('order', 'po', o.po, o.po, wo ? wo.issue : o.supplier, sub, due, waiting ? ARA.ui.chip('Needs approval', 'warning') : ARA.ui.chip(o.status), act);
   }
   function woCard(w) {
@@ -57,7 +69,7 @@ ARA.views.home = function (el, p) {
   function cards() {
     var list = feed();
     if (!list.length) return '<article class="card appr done"><b>No recent activity</b></article>';
-    return list.map(function (x) { return x.type === 'po' ? poCard(x.item) : woCard(x.item); }).join('');
+    return list.map(function (x) { return x.type === 'appr' ? apprCard(x.item) : x.type === 'po' ? poCard(x.item) : woCard(x.item); }).join('');
   }
   function dots() {
     var n = Math.max(1, feed().length);
@@ -88,6 +100,8 @@ ARA.views.home = function (el, p) {
     '<section class="view home">' +
       '<header class="hdr">' +
         '<div class="hdr-row">' + ARA.mcLogo('#FFFFFF', 'var(--brand)') + '<span class="spacer"></span>' +
+          // News, as on web (the News button and its unread dot): opens Fleet news & updates in a sheet
+          '<button class="plate news-plate" type="button" aria-label="Fleet news and updates" aria-haspopup="dialog" data-open="news">' + icon('newspaper') + (D.news.length ? '<span class="dot-badge" aria-hidden="true"></span>' : '') + '</button>' +
           '<button class="plate" type="button" aria-label="Notifications, ' + ARA.unread() + ' unread" data-go="notifications">' + icon('bell') + (ARA.unread() ? '<span class="dot-badge"></span>' : '') + '</button>' +
           ARA.ui.cartBtn() +
           '<button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu" data-open="menu">' +
@@ -233,6 +247,26 @@ ARA.views.home = function (el, p) {
     var cur = layer.querySelector('[aria-checked="true"]');
     if (cur && !ARA.flags.capture) cur.focus({ preventScroll: true });
   }
+  // ---------- Fleet news & updates (web's News dropdown, owner's sheet frame): recalls, bulletins and notices, then the
+  // newest how-to; a kicker with its tone, the title and a 1-line summary; View all opens the Knowledge Base
+  var TRIANGLE = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M10.3 3.9 2.4 17.6A2 2 0 0 0 4.1 20.6h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9.5v4.2"/><path d="M12 17h.01"/></svg>';
+  function openNews() {
+    var K = { Recall: ['Recall', 'danger', TRIANGLE], Bulletin: ['Service Bulletin', 'warning', icon('bell')], Notice: ['Fleet Update', 'neutral', icon('newspaper')] };
+    var items = D.news.map(function (n) { return { id: n.id, k: K[n.kind] || K.Notice, title: n.title, text: n.summary }; })
+      .concat(D.kb.slice(0, 1).map(function (a) { return { id: a.id, k: ['Knowledge Base', 'neutral', icon('notebook')], title: a.title, text: a.summary }; }));
+    open = IOS.sheet(layer,
+      '<div class="news-hd"><h2 id="news-title">Fleet news &amp; updates</h2><button class="news-x" type="button" aria-label="Close" data-close><svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
+      '<ul class="news-list scrollable">' + items.map(function (x) {
+        return '<li><button class="news-row" type="button" data-news-go="' + esc(x.id) + '"><span class="news-k t-' + x.k[1] + '">' + x.k[2] + esc(x.k[0]) + '</span>' +
+          '<b>' + esc(x.title) + '</b><span class="news-t">' + esc(x.text) + '</span></button></li>';
+      }).join('') + '</ul>' +
+      '<div class="news-foot"><button class="btn-y news-all" type="button" data-news-all>View all</button></div>',
+      { label: 'news-title', onClose: function () { if (leaving) open = null; else onClosed(); } });
+    open.el.classList.add('news-sheet');
+  }
+  // a row or View all leaves Home: the sheet lets go of the page, then the route changes (no return to #/home)
+  var leaving = false;
+  function leaveNews(route, params) { leaving = true; open.close(); ARA.go(route, params); }
   // Appearance: System, Light, Dark as an iOS segmented control; shared/theme.js applies and saves the choice
   function appearance() {
     var T = window.ARATheme;
@@ -282,6 +316,9 @@ ARA.views.home = function (el, p) {
     if (!t) return;
     if (t.hasAttribute('data-close')) { open && open.close(); return; }
     if (t.hasAttribute('data-menu-close')) { closeMenu(); return; }
+    if (t.dataset.open === 'news') { lastFocus = t; leaving = false; openNews(); return; }
+    if (t.dataset.newsGo) { leaveNews('article', { id: t.dataset.newsGo }); return; }
+    if (t.hasAttribute('data-news-all')) { leaveNews('kb'); return; }
     if (t.dataset.open === 'menu') { if (menu) closeMenu(); else openMenu(); return; }
     if (t.dataset.open === 'profile') { lastFocus = menuBtn; closeMenu(true).then(openProfile); return; }
     if (t.dataset.loc) { chooseLocation(t); return; }
