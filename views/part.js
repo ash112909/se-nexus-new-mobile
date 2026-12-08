@@ -111,7 +111,9 @@ ARA.views.part = function (el, p) {
   function bar() {
     if (repl) return UI.bottomBar('<button class="btn primary" type="button" data-go="part" data-pn="' + repl.pn + '" data-from="' + esc(part.pn) + '"' + C.woAttr(p.wo) + '>View replacement' + icon('arrow-small-right') + '</button>');
     if (!ok) return UI.bottomBar('<button class="btn primary" type="button" data-pick-unit>' + icon('lock') + 'Choose your unit to order</button>');
-    return UI.bottomBar(UI.stepper(qty) + '<button class="btn primary" type="button" data-add>' + addLabel() + '</button>');
+    // 1208 (owner): 1 tap adds to the open work order; the arrow opens Add part (a different or new work order, a list), as web
+    return UI.bottomBar(UI.stepper(qty) + '<div class="pc-split"><button class="btn primary" type="button" data-add>' + addLabel() + '</button>' +
+      '<button class="btn primary pc-more" type="button" data-add-more aria-label="More ways to add: another work order, a new work order or a list">' + icon('angle-small-down') + '</button></div>');
   }
 
   function render() {
@@ -156,9 +158,18 @@ ARA.views.part = function (el, p) {
     var add = el.querySelector('[data-add]');
     ARA.addToWO(part.pn, qty, wo ? wo.id : null, {backorderAccepted:!!accepted}, function (id) {
       if (!document.contains(add)) return;
-      add.classList.add('done'); add.dataset.incart=id; add.innerHTML=icon('check')+'View work order #'+id;
+      add.classList.add('done'); add.dataset.incart=id; add.innerHTML=icon('check')+'View #'+id;
       clearTimeout(revert); revert=setTimeout(function(){if(!document.contains(add))return;add.classList.remove('done');delete add.dataset.incart;add.textContent=addLabel();},4000);
     });
+  }
+  function moreAdd() {
+    if (!ok || repl) return;
+    ARA.addSheet(part.pn, { qty: qty, wo: wo && wo.id, onAdd: function (id) {
+      var add = el.querySelector('[data-add]');
+      if (!add) return;
+      add.classList.add('done'); add.dataset.incart = id; add.innerHTML = icon('check') + 'View #' + id;
+      clearTimeout(revert); revert = setTimeout(function () { if (!document.contains(add)) return; add.classList.remove('done'); delete add.dataset.incart; add.textContent = addLabel(); }, 4000);
+    } });
   }
   el.addEventListener('click', function (e) {
     var t = e.target.closest('button');
@@ -167,7 +178,8 @@ ARA.views.part = function (el, p) {
       if (t.dataset.equip) { chooseUnit(t.dataset.equip); return; }
       if (t.hasAttribute('data-pick-unit')) { openUnits(); return; }
       if (t.dataset.step) { var add = el.querySelector('[data-add]'); qty = Math.max(1, Math.min(99, qty + +t.dataset.step)); UI.stepper.sync(el.querySelector('.stepper'), qty); if (!add.dataset.incart) add.textContent = addLabel(); return; }
-      if (t.hasAttribute('data-add')) { if (t.dataset.incart) ARA.go('work-order', { id: t.dataset.incart }); else add2cart(); return; }
+      if (t.hasAttribute('data-add-more')) { moreAdd(); return; }
+      if (t.hasAttribute('data-add')) { if (!t.dataset.incart && !((wo && wo.id) || ARA.currentWO())) { moreAdd(); return; } if (t.dataset.incart) ARA.go('work-order', { id: t.dataset.incart }); else add2cart(); return; }
     }
     C.click(e);
   });

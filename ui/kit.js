@@ -87,7 +87,7 @@
     o = o || {};
     var part = ARA.part(pn);
     if (!part) return;
-    var qty = 1, step = 'main', sh = IOS.sheet(sheetHost(), '<div class="as2"></div>', { label: 'as2-t' });
+    var qty = Math.max(1, +o.qty || 1), step = 'main', sh = IOS.sheet(sheetHost(), '<div class="as2"></div>', { label: 'as2-t' });
     sh.el.classList.add('as2-sheet');
     var box = sh.el.querySelector('.as2');
     var BACK = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>';
@@ -98,9 +98,11 @@
     function row(attrs, ic, title, sub, end) {
       return '<button class="as2-row" type="button" ' + attrs + '><span class="as2-ic">' + icon(ic) + '</span><span class="main"><b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + (end || '') + '</button>';
     }
+    // the work order the screen is for (a part card opened from one), else the current one
+    function woFor() { var w = o.wo && ARA.wo(o.wo); return w && ['Done', 'Cancelled'].indexOf(ARA.work.status(w)) < 0 ? w : ARA.currentWO(); }
     function openWOs() { return ARA.workOrders().filter(function (x) { var st = ARA.work.status(x); return st !== 'Done' && st !== 'Cancelled'; }); }
     function main() {
-      var cur = ARA.currentWO(), chev = icon('angle-small-right', 'chev');
+      var cur = woFor(), chev = icon('angle-small-right', 'chev');
       return hd('Add part', false) +
         '<div class="as2-part"><span class="main"><b>' + esc(part.name) + '</b><small>' + esc(part.pn) + ' · ' + ARA.money(part.price) + '</small></span>' + UI.stepper(qty, 'Quantity of ' + part.name) + '</div>' +
         '<h3 class="as2-lbl">Work order</h3><div class="as2-group">' +
@@ -114,7 +116,7 @@
         '</div>';
     }
     function woStep() {
-      var cur = ARA.currentWO();
+      var cur = woFor();
       return hd('Add to work order', true) + '<p class="as2-sub">' + qty + ' × ' + esc(part.name) + '</p>' +
         '<div class="as2-group as2-scroll scrollable">' + openWOs().map(function (w) {
           return row('data-as-wo="' + w.id + '"', 'clipboard-list', '#' + w.id + ' · ' + esc(w.issue), esc(w.machine) + (w.equip ? ' · ' + esc(w.equip) : ''), cur && cur.id === w.id ? '<span class="as2-cur">Current</span>' : '');
@@ -159,7 +161,7 @@
       if (t.dataset.asWo) {
         var id = t.dataset.asWo;
         ARA.state.currentWo = id; ARA.save();
-        sh.close().then(function () { ARA.addToWO(pn, qty, id, { backorderAccepted: part.stock === 'Backordered' }); if (o.onAdd) o.onAdd(id); });
+        sh.close().then(function () { ARA.addToWO(pn, qty, id, { backorderAccepted: part.stock === 'Backordered' }); if (o.onAdd) o.onAdd(id, qty); });
         return;
       }
       if (t.hasAttribute('data-as-newwo')) { var q = qty; sh.close().then(function () { ARA.go('wo-new', { addpn: pn, addqty: String(q) }, 'modal'); }); return; }
