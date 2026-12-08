@@ -1,9 +1,9 @@
 /* Category (B2, DES-44 assembly group, DES-46 diagram views). The parts of 1 assembly group grouped by
-   sub-assembly, each with price and stock. List is the default view for every model.
+   sub-assembly (price and stock show on the part card only). List is the default view for every model.
    - Models with schematic data (1930ES): "List | Diagram". The diagram is a generic schematic (labelled
      boxes, no photos) whose numbered areas show that sub-assembly's parts, each with a quick add.
    - Models without (SJIII 3219): no Diagram option at all; "List | Image" shows the supplier's static image
-     (hatched slot) and the numbered callout list (number, part, price, add).
+     (hatched slot) and the numbered callout list (number, part, add).
    #/category?m=1930ES&cat=hyd   &view=diagram|image   &sub=Lift%20cylinder   (+ &wo=) */
 ARA.views.category = function (el, p) {
   var D = ARA.data, esc = ARA.esc, icon = ARA.icon, UI = ARA.ui, C = ARA.catalog;

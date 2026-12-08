@@ -207,12 +207,11 @@
   UI.imgSlot = function (label, tall) {
     return '<div class="img-slot ph' + (tall ? ' tall' : '') + '" role="img" aria-label="' + esc(label) + '"></div>';
   };
-  // a part row inside a .list: thumb, name, part number, price and stock
+  // a part row inside a .list: thumb, name, part number (price and stock show on the part card only)
   UI.partRow = function (p, o) {
     o = o || {};
     return '<button class="row part-row" type="button" data-go="part" data-pn="' + p.pn + '"' + (o.wo ? ' data-wo="' + o.wo + '"' : '') + '>' + UI.thumb() +
-      '<span class="main"><b>' + (o.html || esc(p.name)) + '</b><small>' + esc(p.pn) + (o.sub ? ' · ' + esc(o.sub) : '') + '</small></span>' +
-      '<span class="end"><b>' + ARA.money(p.price) + '</b>' + UI.stock(p) + '</span></button>';
+      '<span class="main"><b>' + (o.html || esc(p.name)) + '</b><small>' + esc(p.pn) + (o.sub ? ' · ' + esc(o.sub) : '') + '</small></span></button>';
   };
   // a plain navigation row: title, optional subtitle, optional trailing text, chevron
   UI.row = function (o) {

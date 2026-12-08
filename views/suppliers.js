@@ -42,12 +42,11 @@
   C.per = function (part) { return part.uom === 'each' ? 'each' : 'per ' + part.uom; };
   // can this row be added straight to the cart
   C.addable = function (part, unit) { return !part.supersededBy && C.priceOk(part, unit); };
-  // a part row: opens the part; price respects serial pricing; o.add draws a 44pt add button beside it
+  // a part row: opens the part (name and part number); o.add draws a 44pt add button beside it
   C.partRow = function (x, o) {
     o = o || {};
-    var ok = C.priceOk(x, o.unit);
-    var end = !ok ? '<span class="end"><small class="pr-need">Serial needed</small></span>'
-      : '<span class="end"><b>' + ARA.money(x.price) + '</b>' + ARA.ui.stock(x) + '</span>';
+    // 1208 (owner): no price or availability on catalog rows: those show on the part card only
+    var end = '';
     var open = '<button class="pr-open" type="button" data-go="part" data-pn="' + x.pn + '"' + (o.wo ? ' data-wo="' + esc(o.wo) + '"' : '') + (o.from ? ' data-from="' + esc(o.from) + '"' : '') + '>' +
       (o.n != null ? '<span class="co-num" aria-hidden="true">' + o.n + '</span>' : ARA.ui.thumb()) +
       '<span class="main"><b>' + esc(x.name) + '</b><small>' + esc(x.pn) + (o.sub ? ' · ' + esc(o.sub) : '') + '</small></span>' + end + '</button>';
@@ -62,7 +61,7 @@
     var pt=ARA.part(pn), unit=C.unit(wo);
     if (!pt || !C.addable(pt,unit)) { ARA.go('part',{pn:pn,wo:wo}); return; }
     if (pt.stock === 'Backordered' && !accepted) { IOS.actionSheet({title:'Accept backorder?',message:pt.name + ' · ' + pt.eta,actions:[{label:'Accept backorder and add',handler:function(){C.quickAdd(pn,wo,true);}},{label:'Cancel',style:'cancel'}]}); return; }
-    ARA.addSheet(pn, { wo: wo || null });
+    ARA.addSheet(pn, { wo: wo || null, noPrice: true });
   };
   // route from a [data-go] element: every data-* attribute except go and anim becomes a parameter
   C.go = function (t) {
