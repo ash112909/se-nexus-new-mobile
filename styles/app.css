@@ -524,3 +524,57 @@
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent), linear-gradient(180deg, transparent 6%, #000 30%, #000 70%, transparent 94%); -webkit-mask-composite: source-in;
     mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent), linear-gradient(180deg, transparent 6%, #000 30%, #000 70%, transparent 94%); mask-composite: intersect; }
 }
+
+/* 1208 (owner's frame): the menu. "Menu" as a large title; Profile and Location view as small labels over outlined
+   cards (avatar or a brand-tint pin tile, name, sub line, chevron); groups split by full-width rules with a sentence-
+   case label; rows with a 24px line icon; the current screen on a brand-tint band; counts as brand dots. */
+@layer components {
+  .menu-panel { padding: 8px 0 calc(var(--bottom) + 16px); }
+  :root[data-theme="dark"] .menu-panel { background: #000; }
+  .m-title { flex: none; padding: 8px 20px 18px; font-size: 34px; line-height: 40px; font-weight: 700; letter-spacing: -.6px; color: var(--ink); }
+  .m-label { flex: none; padding: 0 20px 10px; font-size: 15px; line-height: 20px; font-weight: 400; color: var(--muted); }
+  .m-card { display: flex; align-items: center; gap: 14px; flex: none; margin: 0 20px 22px; padding: 12px 16px 12px 12px; border: 1.5px solid var(--land-tile-edge, #AEB0BB); border-radius: 16px; background: transparent; text-align: left; color: var(--ink); }
+  :root[data-theme="dark"] .m-card { border-color: #3A3B41; }
+  .m-card:active { background: var(--row-pressed); }
+  .m-av, .m-pin { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 12px; }
+  .m-av { background: var(--plate); color: var(--on-plate); font-size: 17px; font-weight: 700; }
+  .m-pin { background: #FFF6DE; color: #A97800; }
+  .m-pin .i { width: 24px; height: 24px; }
+  .m-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .m-txt b { font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -.3px; }
+  .m-txt small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; line-height: 20px; color: var(--ink); opacity: .85; }
+  .m-chev { width: 22px; height: 22px; flex: none; color: var(--ink); }
+  .m-group { height: auto; margin: 2px 20px 0; padding: 22px 0 8px; border-top: 1px solid var(--line); font-size: 15px; font-weight: 400; line-height: 20px; letter-spacing: 0; text-transform: none; }
+  .m-card + .m-group { margin-top: -4px; }
+  .m-row { gap: 18px; height: 64px; margin: 0 20px; padding: 0 0 0 22px; border-radius: 14px; font-size: 18px; letter-spacing: -.3px; }
+  .m-row .i { width: 26px; height: 26px; color: var(--ink); opacity: .9; }
+  .m-row[aria-current="page"] { height: 56px; margin-bottom: 8px; background: #FFF1CC; color: var(--ink); }
+  .m-row[aria-current="page"] .i { color: #A97800; opacity: 1; }
+  :root[data-theme="dark"] .m-row[aria-current="page"] { background: #3A2B09; color: #fff; }
+  :root[data-theme="dark"] .m-row[aria-current="page"] .i { color: var(--brand); }
+  .m-row .m-count { margin-right: 18px; min-width: 26px; height: 26px; padding: 0 8px; border-radius: 13px; font-size: 14px; font-weight: 600; line-height: 26px; }
+
+  /* the Locations sheet */
+  .sheet.lx-sheet { top: 310px; display: flex; flex-direction: column; padding: 0; border-radius: 20px 20px 0 0; background: var(--surface); }
+  .lx-sheet .grab { flex: none; }
+  .lx-hd { position: relative; flex: none; display: flex; justify-content: center; padding: 6px 56px 14px; border-bottom: 1px solid var(--line); text-align: center; }
+  .lx-hd h2 { font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -.4px; color: var(--ink); }
+  .lx-hd p { margin-top: 2px; font-size: 17px; line-height: 22px; color: var(--ink); }
+  .lx-x { position: absolute; right: 8px; top: 50%; display: grid; place-items: center; width: 44px; height: 44px; margin-top: -24px; border: 0; background: none; color: var(--ink); }
+  .lx-x .i { width: 22px; height: 22px; }
+  .lx-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 12px 16px; }
+  .lx-row { display: flex; align-items: center; gap: 18px; width: 100%; min-height: 80px; padding: 10px 16px 10px 22px; border: 0; border-radius: 12px; background: none; text-align: left; font: inherit; color: var(--ink); }
+  .lx-row > .i:first-child { width: 26px; height: 26px; flex: none; }
+  .lx-row.on { background: var(--sunken); }
+  :root[data-theme="dark"] .lx-row.on { background: var(--container); }
+  .lx-row:active { background: var(--row-pressed); }
+  .lx-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .lx-txt b { font-size: 18px; line-height: 24px; font-weight: 400; letter-spacing: -.3px; }
+  .lx-row.on .lx-txt b { font-weight: 600; }
+  .lx-txt small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; line-height: 20px; color: var(--muted); }
+  .lx-row.on .lx-txt small { color: var(--ink); }
+  .lx-row .tick { width: 24px; height: 24px; flex: none; visibility: hidden; }
+  .lx-row.on .tick { visibility: visible; }
+  .lx-foot { flex: none; padding: 12px 16px calc(var(--bottom) + 8px); }
+  .lx-apply { width: 100%; min-height: 54px; border-radius: 14px; font-size: 18px; line-height: 22px; font-weight: 600; }
+}

@@ -179,21 +179,48 @@ ARA.views.home = function (el, p) {
     }, ARA.reducedMotion ? 0 : 650);
   }
 
-  // ---------- menu: in place under the fixed header, burger morphs into an X
+  // ---------- menu: in place under the fixed header, burger morphs into an X (owner's frame, 2026-12): a Menu title,
+  // Profile and Location view as outlined cards with a chevron (each opens its sheet), then Operations, Parts and
+  // Knowledge groups; the current screen sits on a brand-tint band, Approvals carries its count
   var menu = null, menuBtn = el.querySelector('.menu-btn');
+  function MI(d) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; }
+  var MICONS = {
+    home: MI('<path d="M3.5 10.2 12 3.5l8.5 6.7V19a1.5 1.5 0 0 1-1.5 1.5h-4.2v-5.3a2.8 2.8 0 0 0-5.6 0v5.3H5A1.5 1.5 0 0 1 3.5 19Z"/>'),
+    orders: MI('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/>'),
+    approvals: MI('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="m9 14.5 2 2 4-4"/>'),
+    fleet: MI('<circle cx="7" cy="16.5" r="3.5"/><circle cx="7" cy="16.5" r="1"/><circle cx="18" cy="18" r="2"/><path d="M4 13V6h7l2 6"/><path d="M8 6v6"/><path d="M13 12h5.5a1.5 1.5 0 0 1 1.5 1.5V16"/><path d="M10.5 18H16"/><path d="M16 12V8"/>'),
+    search: MI('<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.9-4.9"/>'),
+    lists: MI('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r=".6" fill="currentColor"/><circle cx="4.5" cy="12" r=".6" fill="currentColor"/><circle cx="4.5" cy="18" r=".6" fill="currentColor"/>'),
+    manuals: MI('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="m9 14.5 2 2 4-4"/>'),
+    bell: MI('<path d="M6 9.5a6 6 0 0 1 12 0c0 6.5 2.5 8 2.5 8h-17S6 16 6 9.5Z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>'),
+    diag: MI('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/><path d="m12 12 3-3"/>'),
+  };
+  ARA.ui.MENU = [
+    ['#', 'Operations'], ['home', 'Home', 'home'], ['orders', 'Orders', 'orders'], ['approvals', 'Approvals', 'approvals'], ['fleet', 'Fleet', 'fleet'],
+    ['#', 'Parts'], ['search', 'Search parts', 'search'], ['lists', 'Lists', 'lists'],
+    ['#', 'Knowledge'], ['manuals', 'Manuals & docs', 'manuals'], ['bell', 'Notifications', 'notifications'], ['diag', 'Diagnostics', null],
+  ];
+  function locInfo(id) {
+    if (id === 'all') return { name: 'All locations', sub: D.locations.reduce(function (n, l) { return n + l.units; }, 0) + ' units • ' + D.locations.length + ' branches' };
+    var l = ARA.loc(id); return { name: l.name, sub: l.units + ' units • ' + l.address.replace(/,\s*[^,]+$/, '') };
+  }
+  var PIN = MI('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/>');
   function menuHtml() {
-    var rows = ARA.ui.MENU;
+    var L = locInfo(ARA.state.location), here = ARA.state.location === 'all' ? 'All locations' : L.name;
     return '<nav class="menu-panel" id="menu" aria-label="Menu">' +
-      '<button class="m-profile stag" type="button" data-open="profile"><span class="m-plate">' + icon('user') + '</span><span>Profile</span></button>' +
-      rows.map(function (r) {
+      '<h1 class="m-title stag">Menu</h1>' +
+      '<h3 class="m-label stag">Profile</h3>' +
+      '<button class="m-card stag" type="button" data-open="profile" aria-haspopup="dialog"><span class="m-av">' + esc(D.user.initials) + '</span>' +
+        '<span class="m-txt"><b>' + esc(D.user.short) + '</b><small>' + esc(here) + '</small></span>' + icon('angle-small-down', 'm-chev') + '</button>' +
+      '<h3 class="m-label stag">Location view</h3>' +
+      '<button class="m-card stag" type="button" data-open="locations" aria-haspopup="dialog"><span class="m-pin">' + PIN + '</span>' +
+        '<span class="m-txt"><b>' + esc(L.name) + '</b><small>' + esc(L.sub) + '</small></span>' + icon('angle-small-down', 'm-chev') + '</button>' +
+      ARA.ui.MENU.map(function (r) {
         if (r[0] === '#') return '<h3 class="m-group stag">' + r[1] + '</h3>';
-        if (!r[2]) return '<div class="m-row stag off" aria-disabled="true">' + icon(r[0]) + '<span>' + esc(r[1]) + '</span><span class="m-later">Soon</span></div>';
-        return '<button class="m-row stag" type="button"' + (r[2] === 'home' ? ' aria-current="page" data-menu-close' : ' data-menu-go="' + r[2] + '"') + '>' + icon(r[0]) + '<span>' + esc(r[1]) + '</span>' +
-          (r[2] === 'approvals' && pending().length ? '<span class="m-count">' + pending().length + '</span>' : '') +
-          (r[2] === 'notifications' && ARA.unread() ? '<span class="m-count">' + ARA.unread() + '</span>' : '') +
-          (r[2] === 'cart' && ARA.cartCount() ? '<span class="m-count">' + ARA.cartCount() + '</span>' : '') + '</button>';
+        var n = r[2] === 'approvals' ? pending().length : 0;
+        return '<button class="m-row stag" type="button"' + (r[2] === 'home' ? ' aria-current="page" data-menu-close' : r[2] ? ' data-menu-go="' + r[2] + '"' : ' data-nb="Diagnostics"') + '>' + MICONS[r[0]] + '<span>' + esc(r[1]) + '</span>' +
+          (n ? '<span class="m-count">' + n + '</span>' : '') + '</button>';
       }).join('') +
-      '<div class="m-powered stag"><span>Powered by</span>' + ARA.seLogo('auto') + '</div>' +
     '</nav>';
   }
   function openMenu() {
@@ -237,25 +264,33 @@ ARA.views.home = function (el, p) {
     if (lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
   }
   function openProfile() {
-    var rows = [{ id: 'all', name: 'All locations', sub: 'Cross-location view' }].concat(D.locations.map(function (l) {
-      return { id: l.id, name: l.name, sub: l.units + ' units · ' + l.address };
-    }));
     open = IOS.sheet(layer,
       '<div class="sheet-hd prof"><span class="avatar">' + esc(D.user.initials) + '</span><div><h2 id="prof-title">' + esc(D.user.name) + '</h2><p>' + esc(D.user.role + ' · ' + D.fleet.name) + '</p></div>' +
         '<button class="close" type="button" aria-label="Close" data-close>' + icon('cross-small') + '</button></div>' +
-      '<h3 class="grp-label">Locations</h3>' +
-      '<div class="group" role="radiogroup" aria-label="Location" data-select="manual">' + rows.map(function (r) {
-        var on = ARA.state.location === r.id;
-        return '<button class="loc" type="button" role="radio" aria-checked="' + on + '" data-loc="' + r.id + '">' +
-          (r.id === 'all' ? ARA.mark() : '<span class="pin">' + icon('marker') + '</span>') +
-          '<span class="txt"><b>' + esc(r.name) + '</b><small>' + esc(r.sub) + '</small></span>' + icon('check', 'tick') + '</button>';
-      }).join('') + '</div>' +
       appearance() +
       '<div class="group"><button class="row-danger" type="button" data-signout>Sign Out</button></div>',
       { label: 'prof-title', onClose: onClosed });
     window.ARATheme.bind(layer.querySelector('.appearance'));
-    var cur = layer.querySelector('[aria-checked="true"]');
-    if (cur && !ARA.flags.capture) cur.focus({ preventScroll: true });
+  }
+  // ---------- Locations (owner's frame): a centred title and "Select a location to view", rows with a pin, the
+  // current one on a grey band with a check; the choice takes effect on Apply
+  var pickLoc = null;
+  function openLocations() {
+    pickLoc = ARA.state.location;
+    var ids = ['all'].concat(D.locations.map(function (l) { return l.id; }));
+    open = IOS.sheet(layer,
+      '<div class="lx-hd"><div><h2 id="lx-title">Locations</h2><p>Select a location to view</p></div>' +
+        '<button class="lx-x" type="button" aria-label="Close" data-close><svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
+      '<div class="lx-list scrollable" role="radiogroup" aria-labelledby="lx-title">' + ids.map(function (id) {
+        var r = locInfo(id), on = id === pickLoc;
+        return '<button class="lx-row' + (on ? ' on' : '') + '" type="button" role="radio" aria-checked="' + on + '" data-loc="' + id + '">' + PIN +
+          '<span class="lx-txt"><b>' + esc(r.name) + '</b><small>' + esc(r.sub) + '</small></span>' + icon('check', 'tick') + '</button>';
+      }).join('') + '</div>' +
+      '<div class="lx-foot"><button class="btn-y lx-apply" type="button" data-loc-apply>Apply</button></div>',
+      { label: 'lx-title', onClose: onClosed });
+    open.el.classList.add('lx-sheet');
+    var cur = layer.querySelector('.lx-row.on');
+    if (cur) { cur.scrollIntoView({ block: 'nearest' }); if (!ARA.flags.capture) cur.focus({ preventScroll: true }); }
   }
   // ---------- Fleet news & updates (web's News dropdown, owner's sheet frame): recalls, bulletins and notices, then the
   // newest how-to; a kicker with its tone, the title and a 1-line summary; View all opens the Knowledge Base
@@ -289,20 +324,25 @@ ARA.views.home = function (el, p) {
       '<p class="grp-foot" id="prof-appearance-foot">System matches this iPhone’s Light or Dark setting.</p>';
   }
   function chooseLocation(btn) {
-    layer.querySelectorAll('.loc').forEach(function (b) { b.setAttribute('aria-checked', String(b === btn)); });
+    pickLoc = btn.dataset.loc;
+    layer.querySelectorAll('.lx-row').forEach(function (b) { var on = b === btn; b.setAttribute('aria-checked', String(on)); b.classList.toggle('on', on); });
     ARA.animate(btn.querySelector('.tick'), [{ transform: 'scale(0.4)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 420, easing: ARA.SPRING, fill: 'none' });
-    ARA.state.location = btn.dataset.loc;
-    ARA.save();
-    setTimeout(function () {
-      open && open.close();
-      renderTiles();
-      el.querySelector('#greet-sub').textContent = subline();
-      track.innerHTML = cards(); dotsEl.innerHTML = dots(); track.scrollLeft = 0;
-      // the counts that follow the location pulse
-      el.querySelectorAll('.tile[data-go="work-orders"] .metric, .tile[data-go="fleet"] .metric').forEach(function (m) {
-        ARA.animate(m, [{ transform: 'scale(1.35)', color: 'var(--accent-text)' }, { transform: 'scale(1)', color: 'var(--ink)' }], { duration: 600, easing: ARA.SPRING, fill: 'none' });
-      });
-    }, ARA.reducedMotion ? 0 : 220);
+  }
+  function applyLocation() {
+    var changed = pickLoc && pickLoc !== ARA.state.location;
+    if (changed) { ARA.state.location = pickLoc; ARA.save(); }
+    open && open.close();
+    if (!changed) return;
+    // the menu behind the sheet shows the new location on its cards
+    if (menu) { var tmp = document.createElement('div'); tmp.innerHTML = menuHtml(); menu.innerHTML = tmp.firstChild.innerHTML; }
+    renderTiles();
+    el.querySelector('#greet-sub').textContent = subline();
+    track.innerHTML = cards(); dotsEl.innerHTML = dots(); track.scrollLeft = 0;
+    ARA.toast('Viewing ' + locInfo(pickLoc).name, 'check');
+    // the counts that follow the location pulse
+    el.querySelectorAll('.tile[data-go="work-orders"] .metric, .tile[data-go="fleet"] .metric').forEach(function (m) {
+      ARA.animate(m, [{ transform: 'scale(1.35)', color: 'var(--accent-text)' }, { transform: 'scale(1)', color: 'var(--ink)' }], { duration: 600, easing: ARA.SPRING, fill: 'none' });
+    });
   }
   function signOut() {
     IOS.actionSheet({
@@ -331,8 +371,10 @@ ARA.views.home = function (el, p) {
     if (t.dataset.newsGo) { leaveNews('article', { id: t.dataset.newsGo }); return; }
     if (t.hasAttribute('data-news-all')) { leaveNews('kb'); return; }
     if (t.dataset.open === 'menu') { if (menu) closeMenu(); else openMenu(); return; }
-    if (t.dataset.open === 'profile') { lastFocus = menuBtn; closeMenu(true).then(openProfile); return; }
+    if (t.dataset.open === 'profile') { lastFocus = t; openProfile(); return; }
+    if (t.dataset.open === 'locations') { lastFocus = t; openLocations(); return; }
     if (t.dataset.loc) { chooseLocation(t); return; }
+    if (t.hasAttribute('data-loc-apply')) { applyLocation(); return; }
     if (t.dataset.approve) { approve(t); return; }
     if (t.dataset.review) { ARA.go('approval', { id: t.dataset.review }); return; }
     if (t.dataset.dot) { goTo(+t.dataset.dot); return; }
@@ -349,7 +391,8 @@ ARA.views.home = function (el, p) {
     return new Promise(function (r) { setTimeout(r, 1200); }).then(function () { ARA.toast('Up to date', 'check'); });
   });
 
-  if (p.sheet === 'profile' || p.sheet === 'locations') openProfile();
+  if (p.sheet === 'profile') openProfile();
+  if (p.sheet === 'locations') openLocations();
   if (p.sheet === 'menu') openMenu();
 
   return function () { document.removeEventListener('keydown', onKey); detachPtr(); };
