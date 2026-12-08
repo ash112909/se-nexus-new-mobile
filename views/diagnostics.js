@@ -11,7 +11,7 @@
                   work order, or Create new work order)
      hints        5 starter prompts that fill the input; Clear chat asks first
    Adapted for the phone: web's sessions and cart side panels and its dialogs are sheets; a recommended part that is
-   in the catalog opens its part card. No prices here: price and availability show on the part card only.
+   in the catalog opens its part card. Prices as on web (owner, 1208: this view only).
    State: #/diagnostics */
 (function () {
   // module state, kept across navigation as on web
@@ -34,7 +34,7 @@
 
 ARA.views.diagnostics = function (el, p) {
   var D = ARA.data, UI = ARA.ui, esc = ARA.esc, icon = ARA.icon, S = ARA.diag, DS = ARA.diagSessions;
-  // web's PART_INFO (descriptions; prices are left to the part card)
+  // web's PART_INFO
   var PART_INFO = {
     'SKJ-103100': { desc: 'Lift Cylinder Seal Kit (full)', price: 148.00 }, 'SKJ-103278': { desc: 'Pressure Relief Valve Assembly', price: 212.50 },
     'SKJ-103445': { desc: 'Cylinder Rod Wiper Seal', price: 42.00 }, 'SKJ-103512': { desc: 'Cylinder Piston Seal', price: 58.00 },
@@ -51,6 +51,8 @@ ARA.views.diagnostics = function (el, p) {
     ['Hydraulic leak', 'There is a hydraulic fluid leak near the cylinder'], ['Won\'t drive', 'Machine won\'t drive, wheels not turning'], ['Maintenance intervals', 'What is the maintenance schedule?']];
   var DONE = { Done: 1, Cancelled: 1, Delivered: 1 };
   function partInfo(pn) { return PART_INFO[pn] || { desc: pn, price: null }; }
+  function money(n) { return '$' + n.toFixed(2); }
+  function cartTotal() { return S.cart.reduce(function (s, i) { return s + (i.price || 0) * i.qty; }, 0); }
   function inCart(pn) { return S.cart.some(function (i) { return i.partNo === pn; }); }
   function openWOs() { return ARA.allWorkOrders().filter(function (w) { return !DONE[w.status] && !(ARA.state.cancelled || {})[w.id]; }); }
   function relTime(ts) {
@@ -95,7 +97,7 @@ ARA.views.diagnostics = function (el, p) {
     }).join('') + '</div></div>' : '';
     var parts = r.parts && r.parts.length ? '<div class="rc-sec"><div class="rc-lbl">Recommended parts</div><div class="rc-parts">' + r.parts.map(function (pn) {
       var pi = partInfo(pn), cat = ARA.part(pn);
-      return '<div class="rc-part"><' + (cat ? 'button type="button" data-go="part" data-pn="' + esc(pn) + '"' : 'span') + ' class="rc-pinfo"><b class="rc-pn">' + esc(pn) + '</b><span>' + esc(pi.desc) + '</span></' + (cat ? 'button' : 'span') + '>' +
+      return '<div class="rc-part"><' + (cat ? 'button type="button" data-go="part" data-pn="' + esc(pn) + '"' : 'span') + ' class="rc-pinfo"><b class="rc-pn">' + esc(pn) + '</b><span>' + esc(pi.desc) + '</span>' + (pi.price ? '<b class="rc-price">' + money(pi.price) + '</b>' : '') + '</' + (cat ? 'button' : 'span') + '>' +
         (inCart(pn) ? '<button type="button" class="rc-add added" disabled>' + icon('check') + 'In cart</button>' : '<button type="button" class="rc-add" data-add-cart="' + esc(pn) + '">' + icon('shopping-cart') + 'Add to cart</button>') + '</div>';
     }).join('') + '</div></div>' : '';
     return '<div class="rc"><div class="rc-hd"><div class="rc-meta"><span class="rc-tag">SmartEquip AI · ' + esc(r.machine || 'SJIII 3219') + '</span>' + sevChip(r.severity) + '</div><div class="rc-title">' + esc(r.title) + '</div></div>' +
@@ -207,8 +209,8 @@ ARA.views.diagnostics = function (el, p) {
       sh.el.querySelector('#dg-cs').innerHTML = hd('Parts Cart (' + S.cart.length + ')') + '<ul class="dg-sh-scroll dg-cart-rows">' + S.cart.map(function (it, i) {
         return '<li><span class="main"><b class="rc-pn">' + esc(it.partNo) + '</b><small>' + esc(it.desc) + '</small></span>' +
           '<div class="stepper sm"><button type="button" data-q="' + i + '" data-d="-1" aria-label="Decrease"' + (it.qty <= 1 ? ' disabled' : '') + '>' + icon('minus-small') + '</button><output>' + it.qty + '</output><button type="button" data-q="' + i + '" data-d="1" aria-label="Increase">' + icon('plus-small') + '</button></div>' +
-          '<button type="button" class="ci-rm" data-rm="' + i + '" aria-label="Remove ' + esc(it.partNo) + '">' + icon('cross-small') + '</button></li>';
-      }).join('') + '</ul><div class="wo-sh-btns"><button type="button" class="btn-o" data-save-list>' + icon('star') + 'Save to list</button><button type="button" class="btn primary" data-add-wo>' + icon('clipboard-list') + 'Add to work order</button></div>';
+          (it.price ? '<b class="dg-cprice">' + money(it.price * it.qty) + '</b>' : '') + '<button type="button" class="ci-rm" data-rm="' + i + '" aria-label="Remove ' + esc(it.partNo) + '">' + icon('cross-small') + '</button></li>';
+      }).join('') + '</ul><div class="wo-sh-btns"><button type="button" class="btn-o" data-save-list>' + icon('star') + 'Save to list</button><button type="button" class="btn primary" data-add-wo>' + icon('clipboard-list') + 'Add to work order · ' + money(cartTotal()) + '</button></div>';
       stop(sh);
     }
     draw();

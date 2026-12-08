@@ -113,3 +113,10 @@
   .wo-sh-btns .btn-o { display: flex; align-items: center; justify-content: center; }
   #dg-cs .wo-sh-btns > * { white-space: nowrap; font-size: 16px; padding: 0 10px; }
 }
+@layer components {
+  .rc-price { margin-top: 2px; font-size: 14px; font-weight: 600; color: var(--ink); }
+  .dg-cprice { flex: none; min-width: 64px; text-align: right; font-size: 14px; font-weight: 600; color: var(--ink); }
+  .dg-cart-rows .stepper.sm { flex: none; }
+  #dg-cs .wo-sh-btns { flex-direction: column; }
+  #dg-cs .wo-sh-btns > * { flex: none; }
+}
