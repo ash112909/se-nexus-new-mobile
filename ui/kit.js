@@ -79,6 +79,103 @@
   };
   // the lines waiting to be ordered for a work order
   ARA.woLines = function (id) { return (ARA.state.cart || []).filter(function (l) { return l.wo === id; }); };
+  // 1208 (owner; web's part card: Add to work order and Save to list). ARA.addSheet(pn): 1 sheet for where a part goes.
+  // Quantity, then Work order: Add to the current work order (1 tap), Add to a different work order (the open ones),
+  // Create new work order (New order, then the part is added to it); List: Add to a list (each list, "On list" when
+  // it is there), Create new list (a name, then Create and add).
+  ARA.addSheet = function (pn, o) {
+    o = o || {};
+    var part = ARA.part(pn);
+    if (!part) return;
+    var qty = 1, step = 'main', sh = IOS.sheet(sheetHost(), '<div class="as2"></div>', { label: 'as2-t' });
+    sh.el.classList.add('as2-sheet');
+    var box = sh.el.querySelector('.as2');
+    var BACK = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>';
+    function hd(title, back) {
+      return '<div class="as2-hd">' + (back ? '<button class="as2-btn" type="button" data-as-back aria-label="Back">' + BACK + '</button>' : '') +
+        '<h2 id="as2-t">' + esc(title) + '</h2><button class="as2-btn" type="button" data-as-x aria-label="Close">' + icon('cross-small') + '</button></div>';
+    }
+    function row(attrs, ic, title, sub, end) {
+      return '<button class="as2-row" type="button" ' + attrs + '><span class="as2-ic">' + icon(ic) + '</span><span class="main"><b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + (end || '') + '</button>';
+    }
+    function openWOs() { return ARA.workOrders().filter(function (x) { var st = ARA.work.status(x); return st !== 'Done' && st !== 'Cancelled'; }); }
+    function main() {
+      var cur = ARA.currentWO(), chev = icon('angle-small-right', 'chev');
+      return hd('Add part', false) +
+        '<div class="as2-part"><span class="main"><b>' + esc(part.name) + '</b><small>' + esc(part.pn) + ' · ' + ARA.money(part.price) + '</small></span>' + UI.stepper(qty, 'Quantity of ' + part.name) + '</div>' +
+        '<h3 class="as2-lbl">Work order</h3><div class="as2-group">' +
+          (cur ? row('data-as-wo="' + cur.id + '"', 'clipboard-list', 'Add to work order #' + cur.id, esc(cur.issue) + ' · ' + esc(cur.machine), '<span class="as2-cur">Current</span>') : '') +
+          row('data-as-step="wo"', 'swap', cur ? 'Add to a different work order' : 'Add to a work order', openWOs().length + ' open', chev) +
+          row('data-as-newwo', 'plus-small', 'Create new work order', 'Then add this part to it') +
+        '</div>' +
+        '<h3 class="as2-lbl">List</h3><div class="as2-group">' +
+          row('data-as-step="list"', 'list', 'Add to a list', ARA.lists().length + ' lists', chev) +
+          row('data-as-step="newlist"', 'plus-small', 'Create new list', 'Then add this part to it') +
+        '</div>';
+    }
+    function woStep() {
+      var cur = ARA.currentWO();
+      return hd('Add to work order', true) + '<p class="as2-sub">' + qty + ' × ' + esc(part.name) + '</p>' +
+        '<div class="as2-group as2-scroll scrollable">' + openWOs().map(function (w) {
+          return row('data-as-wo="' + w.id + '"', 'clipboard-list', '#' + w.id + ' · ' + esc(w.issue), esc(w.machine) + (w.equip ? ' · ' + esc(w.equip) : ''), cur && cur.id === w.id ? '<span class="as2-cur">Current</span>' : '');
+        }).join('') + '</div>';
+    }
+    function listStep() {
+      var ls = ARA.lists();
+      return hd('Add to a list', true) + '<p class="as2-sub">' + qty + ' × ' + esc(part.name) + '</p>' +
+        '<div class="as2-group as2-scroll scrollable">' + (ls.length ? ls.map(function (l) {
+          var on = l.items.some(function (i) { return i.pn === pn; });
+          return row('data-as-list="' + esc(l.id) + '"', 'list', esc(l.name), l.items.length + ' part' + (l.items.length === 1 ? '' : 's'), on ? '<span class="as2-on">' + icon('check') + 'On list</span>' : '');
+        }).join('') : '<p class="as2-none">No lists yet.</p>') + '</div>' +
+        '<button class="btn-o as2-foot" type="button" data-as-step="newlist">' + icon('plus-small') + 'Create new list</button>';
+    }
+    function newListStep() {
+      return hd('Create new list', true) + '<p class="as2-sub">' + qty + ' × ' + esc(part.name) + ' goes on it</p>' +
+        '<label class="form-lbl" for="as2-name">List name</label><div class="field"><input id="as2-name" type="text" placeholder="e.g. FL-094 hydraulic repair" autocomplete="off"></div>' +
+        '<p class="field-err" id="as2-err" hidden>Name the list.</p>' +
+        '<button class="btn-y as2-foot" type="button" data-as-create>Create and add</button>';
+    }
+    function show() {
+      box.innerHTML = step === 'wo' ? woStep() : step === 'list' ? listStep() : step === 'newlist' ? newListStep() : main();
+      sh.el.classList.toggle('tall', step === 'wo' || step === 'list');
+      box.querySelectorAll('.as2-scroll').forEach(function (x) { x.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); });
+      if (step === 'newlist' && !ARA.flags.capture) setTimeout(function () { var i = box.querySelector('#as2-name'); if (i) i.focus(); }, 60);
+    }
+    function toList(l) {
+      var it = l.items.find(function (i) { return i.pn === pn; });
+      if (it) it.qty += qty; else l.items.push({ pn: pn, qty: qty });
+      l.updatedBy = ARA.data.user.name; l.updatedAt = 'Today';
+      ARA.saveLists();
+      sh.close();
+      ARA.toast((it ? 'Updated on "' : 'Added to "') + l.name + '"', 'list');
+    }
+    box.addEventListener('click', function (e) {
+      var t = e.target.closest('button');
+      if (!t) return;
+      if (t.hasAttribute('data-as-x')) { sh.close(); return; }
+      if (t.hasAttribute('data-as-back')) { step = 'main'; show(); return; }
+      if (t.dataset.step) { qty = Math.max(1, Math.min(99, qty + +t.dataset.step)); UI.stepper.sync(box.querySelector('.stepper'), qty); return; }
+      if (t.dataset.asStep) { step = t.dataset.asStep; show(); return; }
+      if (t.dataset.asWo) {
+        var id = t.dataset.asWo;
+        ARA.state.currentWo = id; ARA.save();
+        sh.close().then(function () { ARA.addToWO(pn, qty, id, { backorderAccepted: part.stock === 'Backordered' }); if (o.onAdd) o.onAdd(id); });
+        return;
+      }
+      if (t.hasAttribute('data-as-newwo')) { var q = qty; sh.close().then(function () { ARA.go('wo-new', { addpn: pn, addqty: String(q) }, 'modal'); }); return; }
+      if (t.dataset.asList) { toList(ARA.list(t.dataset.asList)); return; }
+      if (t.hasAttribute('data-as-create')) {
+        var name = box.querySelector('#as2-name').value.trim();
+        if (!name) { box.querySelector('#as2-err').hidden = false; box.querySelector('.field').classList.add('invalid'); return; }
+        var D = ARA.data, l = { id: 'sl-' + Date.now().toString(36), name: name, description: '', tag: (D.listTags || ['Repair'])[0], machine: part.machine || null, items: [], updatedBy: D.user.name, updatedAt: 'Today' };
+        ARA.lists().unshift(l);
+        toList(l);
+      }
+    });
+    box.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'as2-name') { e.preventDefault(); box.querySelector('[data-as-create]').click(); } });
+    show();
+    return sh;
+  };
   document.addEventListener('click', function (e) {
     if (e.target.closest && e.target.closest('[data-wo-pick]')) setTimeout(function () { ARA.toast('Choose a work order to work in', 'clipboard-list'); }, 350);
   }, true);

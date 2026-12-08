@@ -245,3 +245,11 @@
   .sx-row.dim { color: var(--subtle); }
   .sx-sh-foot .btn-y:disabled { opacity: .45; }
 }
+@layer components {
+  /* 1208 part results: Add (work order or list) sits under the card's text, right-aligned */
+  .sx-cardw { position: relative; }
+  .sx-card.has-add { padding-bottom: 16px; }
+  .sx-add { position: absolute; right: 12px; bottom: 10px; display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 14px 0 10px; border: 0; border-radius: 999px; background: var(--brand, #F4A800); color: #1B1B1F; font: inherit; font-size: 15px; font-weight: 600; }
+  .sx-add .i { width: 18px; height: 18px; }
+  .sx-add:active { filter: brightness(.92); }
+}

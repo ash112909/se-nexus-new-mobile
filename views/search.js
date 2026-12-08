@@ -375,9 +375,11 @@
 
     // ---------- results of the category, as cards
     function card(o) {
-      return '<button class="sx-card" type="button"' + o.go + '><span class="sx-ico">' + icon(o.icon) + '</span>' +
+      var c = '<button class="sx-card' + (o.add ? ' has-add' : '') + '" type="button"' + o.go + '><span class="sx-ico">' + icon(o.icon) + '</span>' +
         '<span class="sx-main"><b>' + o.title + '</b>' + (o.ref ? '<span class="sx-ref">' + o.ref + '</span>' : '') + (o.line ? '<span class="sx-line">' + o.line + '</span>' : '') + '</span>' +
         (o.chip ? '<span class="sx-chip">' + o.chip + '</span>' : '') + '</button>';
+      // 1208 (owner): a part result adds to the current or another work order, or to a list (ARA.addSheet)
+      return o.add ? '<div class="sx-cardw">' + c + '<button class="sx-add" type="button" data-addpart="' + esc(o.add) + '" aria-label="Add ' + esc(o.addName) + ' to a work order or list">' + icon('plus-small') + 'Add</button></div>' : c;
     }
     function partsList(q) {
       var r = X.searchParts(q), sel = facetSel('parts');
@@ -390,7 +392,7 @@
         return card({ go: goAttrs(x), icon: 'box', title: X.hl(x.name, q),
           ref: X.hl(x.pn, q) + ' · ' + esc(sups.length > 1 ? sups.length + ' suppliers' : sups[0]),
           line: g.parts.length > 1 ? 'From ' + X.money(Math.min.apply(null, g.parts.map(function (y) { return y.price; }))) : X.priceVisible(x) ? X.money(x.price) + ' ' + per(x) : 'Price with serial context',
-          chip: UI.chip(x.stock) });
+          chip: UI.chip(x.stock), add: x.supersededBy ? null : x.pn, addName: x.name });
       });
     }
     function list(q) {
@@ -569,6 +571,7 @@
       if (t.hasAttribute('data-sup-edit')) { openCats(true); return; }
       if (t.dataset.pf) { F.pill[type] = t.dataset.pf; X.save(); showAll = false; render(); return; }
       if (t.dataset.ctxX) { X.ctxRemove(t.dataset.ctxX); render(); return; }
+      if (t.dataset.addpart) { IOS.hideKeyboard(true); if (input.value.trim()) X.addRecent(type, input.value); X.addSheet(t.dataset.addpart); return; }
       if (t.hasAttribute('data-more')) { viewMore(); return; }
       if (t.dataset.try) { input.value = t.dataset.try; submit(t.dataset.try); return; }
       if (t.dataset.line) { IOS.hideKeyboard(true); X.addRecent(type, input.value); X.go('supplier', { sup: t.dataset.sup, line: t.dataset.line, pn: t.dataset.pn }); return; }

@@ -22,6 +22,7 @@ ARA.views['wo-new'] = function (el, p) {
     '<section class="view screen wo-new">' +
       UI.nav({ close: 'Cancel', title: 'New Order', right: '' }) +
       '<form class="pane with-bar" id="wo-form" novalidate autocomplete="off">' +
+        (p.addpn && ARA.part(p.addpn) ? '<p class="or-wohead wn-adds">' + icon('box') + '<span>Adds <b>' + Math.max(1, +p.addqty || 1) + ' × ' + esc(ARA.part(p.addpn).name) + '</b> once created</span></p>' : '') +
         '<h2 class="form-lbl" id="lbl-type">Order Type <span class="req" aria-hidden="true">*</span></h2>' +
         '<button class="field pick" type="button" id="f-type" aria-haspopup="dialog" aria-labelledby="lbl-type f-type-v"><span class="pick-v" id="f-type-v"><b></b></span>' + icon('angle-small-down', 'chev') + '</button>' +
         '<label class="form-lbl" for="f-equip" id="lbl-equip"></label>' +
@@ -144,7 +145,12 @@ ARA.views['wo-new'] = function (el, p) {
       desc: '', log: [['Today', 'Opened by ' + D.user.name + (f.assignee ? ', assigned to ' + f.assignee : '')]] };
     ARA.state.newWOs.unshift(w);
     ARA.save();
-    ARA.toast('Order #' + id + ' created', 'check');
+    // opened from Add part's Create new work order: the part goes on the new work order, which becomes current
+    if (p.addpn && ARA.part(p.addpn)) {
+      ARA.state.currentWo = id; ARA.save();
+      ARA.addToCart(p.addpn, Math.max(1, +p.addqty || 1), id, {});
+      ARA.toast('Order #' + id + ' created with ' + p.addpn, 'check');
+    } else ARA.toast('Order #' + id + ' created', 'check');
     ARA.replace('work-order', 'fade', { id: id });
   }
 
