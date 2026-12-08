@@ -1,5 +1,4 @@
-/* Lists (DES-51, PRO-6 company catalog). 1208 (owner): the same as web's #/lists: "Company catalog: lists your
-   fleet keeps for kits and restocks." Lists in 3 groups: Pinned, My Lists (yours, not pinned) and Shared with me
+/* Lists (DES-51, PRO-6 company catalog). 1208 (owner): the same as web's #/lists list column. Lists in 3 groups: Pinned, My Lists (yours, not pinned) and Shared with me
    (public lists of other people). Each row: name, PUB when public, part count, and a pin star on your own lists.
    New list opens the editor (list-edit). A row opens the list (#/list).
    State: #/lists   ARA.lx holds the helpers shared by lists, list and list-edit. */
@@ -41,8 +40,7 @@ ARA.views.lists = function (el, p) {
     var pinned = all.filter(function (l) { return l.pinned; });
     var mine = all.filter(function (l) { return !l.pinned && (!l.ownerId || l.ownerId === me); });
     var shared = all.filter(function (l) { return !l.pinned && l.ownerId && l.ownerId !== me && l.public; });
-    return '<p class="ls-intro">Company catalog: lists your fleet keeps for kits and restocks.</p>' +
-      (pinned.length ? group('Pinned', 'star', pinned) : '') +
+    return (pinned.length ? group('Pinned', 'star', pinned) : '') +
       (mine.length ? group('My Lists', 'user', mine) : '<div class="overline ls-grp"><h2>' + icon('user') + 'My Lists</h2></div><div class="list"><p class="ls-none">No lists yet.</p></div>') +
       (shared.length ? group('Shared with me', 'share', shared) : '') +
       '<button class="btn-o ls-new" type="button" data-new>' + icon('plus-small') + 'New list</button>';
