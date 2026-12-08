@@ -257,3 +257,19 @@
   .bottom-bar:has(.pc-split) { gap: 10px; }
   .bottom-bar:has(.pc-split) .stepper button { width: 38px; }
 }
+@layer components {
+  /* 1208 part card, web's fields */
+  .pd-price { font-size: 18px; font-weight: 700; color: var(--ink); }
+  .pd-avail { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+  .pd-avail .avdot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .pd-avail.g { color: var(--success); }
+  .pd-avail.a { color: var(--warning, #B26A00); }
+  .pd-manref .i:first-child { width: 22px; height: 22px; flex: none; color: var(--muted); }
+  .pd-manref .main b { font-weight: 500; white-space: normal; }
+  .pd-manref .end-txt { flex: none; color: var(--muted); }
+}
+@layer components {
+  .view .id-head + .list.kv { margin-top: 16px; }
+  .pd-path { margin: 14px 0 4px; }
+  .pd-path .cat-path { margin: 0; }
+}

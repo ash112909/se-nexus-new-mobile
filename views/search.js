@@ -391,8 +391,7 @@
         var x = g.lead, sups = g.parts.map(function (y) { return X.supplierOf(y.pn).name; });
         return card({ go: goAttrs(x), icon: 'box', title: X.hl(x.name, q),
           ref: X.hl(x.pn, q) + ' · ' + esc(sups.length > 1 ? sups.length + ' suppliers' : sups[0]),
-          // 1208 (owner): no price or availability in results; they are on the part card
-          line: esc([x.machine && X.machine(x.machine) ? 'Fits ' + X.machine(x.machine).model : null, x.sub].filter(Boolean).join(' · ')),
+          // 1208 (owner): the same details as web's quick search (name; number · supplier); price and availability are on the part card
           add: x.supersededBy ? null : x.pn, addName: x.name });
       });
     }

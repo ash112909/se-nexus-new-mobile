@@ -1,20 +1,9 @@
-/* Part card (B2, DES-47). Generic part graphic, name, number and catalog path; OEM or non-OEM status;
-   unit price with currency and unit of measure ("$96.40 USD per kit"); availability and ship time; branch
-   shelf; cross-references (count and a link to each); the fleet units it fits; manual page; work order.
-   Conditions that change what the card may say:
-     serial pricing (JLG-4120-204, JLG-4120-311, SKJ-104210): without a unit of that model in context, a
-       notice "Requires serial context for pricing" replaces price and availability, with the way out:
-       choose 1 of your units (sets the search context), then price shows. Add to cart is blocked until then.
-     unit in context (work order or chosen unit): "For FL-094 · SJ3219-00847" on the card.
-     superseded (JLG-4120-327): the notice is a link to the replacement, "View replacement" replaces Add.
-     replacement (JLG-4120-329): "Replaces JLG-4120-327", a link back to the retired number.
-     backordered (JLG-4120-204): "Backordered, ships in 5 days" and an optional alternate (JLG-4120-204R).
-     enhanced item (JLG-7000-032): the path is the supplier's line ("JLG consumables"), no "fits your units".
-     branch locale (use case 5 state 2): with a branch outside the US chosen (Monterrey Branch), the price shows
-       in that branch's currency (MXN) with a note that orders settle in USD.
-     published comments (use case 5 state 5): notes technicians published on the part, newest first.
-   Quantity and "Add to cart · $total" in the bottom bar; after adding, a toast, the cart badge updates and
-   the button turns into "View cart" for a moment.
+/* Part card (B2, DES-47), mobile. The same details as web's part card (SE.partDetail, owner 1208): name, then
+   number · supplier · machine; Vendor, Category, Price, Availability, Weight and Dimensions when known; the
+   catalog path; Manual References; Supplier & fleet notes; Related catalog parts. A work order or chosen unit
+   in context shows as "For FL-094 · SJ3219-00847 / Work order #100118" above it.
+   Bottom bar: quantity, "Add to #<work order> · $total" (1 tap) and the arrow for Add part (a different or new
+   work order, a list or a new list). A superseded part (JLG-4120-327) offers "View replacement" instead.
    #/part?pn=JLG-4120-118   &wo=100118 (line is attached to the work order)   &from=<back label> */
 ARA.views.part = function (el, p) {
   var D = ARA.data, esc = ARA.esc, icon = ARA.icon, UI = ARA.ui, C = ARA.catalog;
@@ -25,13 +14,9 @@ ARA.views.part = function (el, p) {
   var line = !m ? (D.enhancedCategories[part.supplier] || []).find(function (l) { return l[0] === part.enhanced; }) : null;
   var wo = p.wo && ARA.wo(p.wo) ? ARA.wo(p.wo) : null;
   var repl = part.supersededBy ? ARA.part(part.supersededBy) : null;
-  var alt = part.alternate ? ARA.part(part.alternate) : null;
-  var replaces = D.parts.find(function (x) { return x.supersededBy === part.pn; });
   var manual = part.manualRef ? D.manuals.find(function (x) { return x.id === part.manualRef.id; }) : null;
-  var total = ARA.assets().length;
   var qty = 1, revert = null, sheet = null, unit, ok;
 
-  function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
   function pathSegs() { return m ? [s.name, m.model, cat ? cat.name : 'Parts', part.sub] : [s.name + ' ' + (line ? line[1].toLowerCase() : 'lines')]; }
   function forStrip() {
     var mine = unit && (!m || unit.model === part.machine);
@@ -40,74 +25,43 @@ ARA.views.part = function (el, p) {
       (mine ? 'For <b>' + esc(unit.equip) + '</b> · ' + esc(unit.serial) : '') + (wo ? (mine ? '<br>' : '') + 'Work order <b>#' + wo.id + '</b> · ' + esc(wo.machine) : '') + '</span>' +
       (mine && !wo && part.serialPricing ? '<button class="for-change" type="button" data-pick-unit>Change</button>' : '') + '</div>';
   }
-  function priceBlock() {
-    if (!ok) return '<div class="serial-need" role="note">' + icon('lock') + '<div><b>Requires serial context for pricing</b>' +
-      '<p>Price and availability for this ' + esc(part.type.toLowerCase()) + ' depend on the unit it goes on. Choose 1 of your ' + m.units.length + ' ' + esc(m.model) + ' units.</p>' +
-      '<button class="btn-o slim" type="button" data-pick-unit>Choose your unit</button></div></div>';
-    var fx = ARA.branchCurrency();
-    if (fx) return '<p class="price' + (repl ? ' old' : '') + '"><b>' + fx.fmt(part.price) + '</b><span>' + esc(fx.code) + ' ' + esc(C.per(part)) + '</span></p>' +
-      '<p class="fx-note">' + icon('info') + '<span>' + esc(fx.branch) + ' sees prices in ' + esc(fx.name) + ' (' + ARA.money(part.price) + ' USD). Orders settle in USD.</span></p>';
-    return '<p class="price' + (repl ? ' old' : '') + '"><b>' + ARA.money(part.price) + '</b><span>' + esc(part.currency) + ' ' + esc(C.per(part)) + '</span></p>';
-  }
-  function stockCard() {
-    if (repl || !ok) return '';
+  // 1208 (owner): the same details as web's part card (SE.partDetail): Vendor, Category, Price, Availability,
+  // Weight and Dimensions when known, the catalog path, Manual References, Supplier & fleet notes, and the
+  // standalone page's Related catalog parts
+  function webFields() {
     var good = part.stock === 'In stock', back = part.stock === 'Backordered';
-    return '<div class="list stock-card">' +
-      '<div class="row st-row ' + (good ? 'ok' : 'warn') + '">' + icon(good ? 'check' : 'clock') + (back ? '<span class="main"><b>Backordered, ' + esc(part.eta.toLowerCase()) + '</b><small>At ' + esc(s.name) + '</small></span>' : '<span class="main"><b>' + esc(part.stock) + ' at ' + esc(s.name) + '</b></span><span class="end-txt">' + esc(part.eta) + '</span>') + '</div>' +
-      (part.shelf ? '<div class="row st-row">' + icon('marker') + '<span class="main"><b class="w5">' + esc(part.shelf) + '</b></span></div>' : '') +
-    '</div>';
-  }
-  function supersede() {
-    if (!repl) return '';
-    return '<button class="banner warning sup-link" type="button" data-go="part" data-pn="' + repl.pn + '" data-from="' + esc(part.pn) + '"' + C.woAttr(p.wo) + '>' + icon('exclamation') +
-      '<p><b>Superseded by ' + esc(repl.pn) + '.</b> The old number can no longer be ordered.</p>' + icon('angle-small-right', 'chev') + '</button>';
-  }
-  function replacesLink() {
-    if (!replaces) return '';
-    return '<button class="banner info sup-link" type="button" data-go="part" data-pn="' + replaces.pn + '" data-from="' + esc(part.pn) + '">' + icon('swap') +
-      '<p><b>Replaces ' + esc(replaces.pn) + '.</b> Order this number for the retired part.</p>' + icon('angle-small-right', 'chev') + '</button>';
-  }
-  function alternate() {
-    if (!alt) return '';
-    return UI.overline('Optional alternate') +
-      '<div class="alt-card"><div class="alt-top">' + UI.thumb() + '<span class="main"><b>' + esc(alt.name) + '</b><small>' + esc(alt.pn) + ' · ' + (alt.reman ? 'Non-OEM, remanufactured' : 'OEM') + '</small>' +
-        '<small class="ok">' + esc(alt.stock) + ', ' + esc(alt.eta.toLowerCase()) + '</small></span><b class="alt-price">' + ARA.money(alt.price) + '</b></div>' +
-        '<p class="alt-note">' + (ok ? 'Ships 3 days sooner and costs ' + ARA.money(part.price - alt.price) + ' less. You can still order the original.' : 'Ships 3 days sooner and is priced without a serial. You can still order the original.') + '</p>' +
-        '<button class="btn-o slim alt-btn" type="button" data-go="part" data-pn="' + alt.pn + '" data-from="' + esc(part.pn) + '"' + C.woAttr(p.wo) + '>Use alternate</button></div>';
-  }
-  function xrefs() {
-    var list = (part.xrefs || []).map(ARA.part).filter(Boolean);
-    if (!list.length) return '';
-    return UI.overline('Cross-references · ' + list.length) +
-      '<div class="list">' + list.map(function (x) {
-        var xs = ARA.supplierOf(x.pn);
-        return '<button class="row" type="button" data-go="part" data-pn="' + x.pn + '" data-from="' + esc(part.pn) + '"' + C.woAttr(p.wo) + '>' + UI.thumb() +
-          '<span class="main"><b>' + esc(x.pn) + '</b><small>' + esc(x.name) + ' · ' + esc(xs.name) + '</small></span>' + icon('angle-small-right', 'chev') + '</button>';
-      }).join('') + '</div>';
-  }
-  function details() {
     var pairs = [
-      ['Unit of measure', esc(cap(part.uom))],
-      ['Currency', ARA.branchCurrency() ? esc(ARA.branchCurrency().code) + ' (' + esc(ARA.branchCurrency().branch) + ')' : esc(part.currency)],
-      ['Status', part.oem === false || part.reman ? 'Non-OEM, remanufactured' : 'OEM'],
-      ['Cross-references', String((part.xrefs || []).length)],
+      ['Vendor', esc(s.name)],
+      ['Category', esc(cat ? cat.name : (line ? line[1] : s.name + ' line'))],
+      ['Price', '<b class="pd-price">' + ARA.money(part.price) + '</b>'],
+      ['Availability', '<span class="pd-avail ' + (good ? 'g' : 'a') + '"><span class="avdot"></span>' + esc(back ? 'Backordered' : part.stock) + '</span>'],
     ];
-    if (m) pairs.push(['Fits your units', m.units.length + ' of ' + total + ' · ' + esc(m.name)]);
-    else pairs.push(['Catalog', esc(s.name) + ' ' + esc(line ? line[1].toLowerCase() : 'lines') + ', not tied to a model']);
-    if (manual) pairs.push(['Manual', '<button type="button" class="kv-link" data-go="manual" data-id="' + manual.id + '" data-page="' + part.manualRef.page + '">' +
-      esc(part.manual ? part.manual.replace(/^Service manual, /, '').replace(/^s/, 'S').replace(', page ', ', p. ') : 'Page ' + part.manualRef.page) + icon('angle-small-right') + '</button>']);
-    if (wo) pairs.push(['Work order', '<button type="button" class="kv-link" data-go="work-order" data-id="' + wo.id + '">#' + wo.id + icon('angle-small-right') + '</button>']);
-    return UI.overline('Details') + UI.kv(pairs);
+    if (part.weight) pairs.push(['Weight', esc(part.weight)]);
+    if (part.dims) pairs.push(['Dimensions', esc(part.dims)]);
+    return UI.kv(pairs);
+  }
+  function manualRefs() {
+    if (!manual) return '';
+    return UI.overline('Manual References') + '<div class="list"><button class="row pd-manref" type="button" data-go="manual" data-id="' + manual.id + '" data-page="' + part.manualRef.page + '">' +
+      icon('book-alt') + '<span class="main"><b>' + esc(part.manual || manual.title) + '</b></span><span class="end-txt">p.' + part.manualRef.page + '</span>' + icon('angle-small-right', 'chev') + '</button></div>';
+  }
+  function related() {
+    var list = D.parts.filter(function (x) {
+      if (x.pn === part.pn || x.supersededBy || x.pn === part.supersededBy || x.pn === part.alternate) return false;
+      return part.machine ? x.machine === part.machine && x.cat === part.cat : x.supplier === part.supplier && x.enhanced === part.enhanced;
+    }).slice(0, 8);
+    if (list.length < 2) return '';
+    return UI.overline('Related catalog parts') + '<div class="list" data-wo-ctx="' + esc(p.wo || '') + '">' + list.map(function (x) { return C.partRow(x, { add: true, unit: unit, wo: p.wo, from: part.pn }); }).join('') + '</div>';
   }
   function comments() {
     var c = part.comments || [];
     if (!c.length) return '';
-    return UI.overline('Published comments · ' + c.length) + '<div class="pc-comments">' + c.map(function (x) {
-      return '<article class="pc-cmt"><header><b>' + esc(x.by) + '</b><span>' + esc(x.role) + ' · ' + esc(x.date) + '</span><span class="pub">Published</span></header><p>' + esc(x.text) + '</p></article>';
+    return UI.overline('Supplier & fleet notes') + '<div class="pc-comments">' + c.map(function (x) {
+      return '<article class="pc-cmt"><header><b>' + esc(x.by) + '</b><span>' + esc(x.role) + ' · ' + esc(x.date) + '</span></header><p>' + esc(x.text) + '</p></article>';
     }).join('') + '</div>';
   }
   // 1208 (owner): no cart; parts go to the work order this card was opened for, else the current one
-  function addLabel() { var tw = (wo && wo.id) || (ARA.currentWO() || {}).id; return (tw ? 'Add to #' + tw : 'Add to work order') + ' · ' + ARA.money(part.price * qty); }
+  function addLabel() { var tw = (wo && wo.id) || (ARA.currentWO() || {}).id; return (tw ? 'Add to #' + tw : 'Add') + ' · ' + ARA.money(part.price * qty); }
   function bar() {
     if (repl) return UI.bottomBar('<button class="btn primary" type="button" data-go="part" data-pn="' + repl.pn + '" data-from="' + esc(part.pn) + '"' + C.woAttr(p.wo) + '>View replacement' + icon('arrow-small-right') + '</button>');
     if (!ok) return UI.bottomBar('<button class="btn primary" type="button" data-pick-unit>' + icon('lock') + 'Choose your unit to order</button>');
@@ -117,17 +71,14 @@ ARA.views.part = function (el, p) {
   }
 
   function render() {
-    unit = C.unit(p.wo); ok = C.priceOk(part, unit);
+    unit = C.unit(p.wo); ok = true; // web's card prices every part
     el.innerHTML =
       '<section class="view screen">' + UI.nav({ back: 'Catalog', title: '' }) +
         '<div class="pane with-bar">' +
           forStrip() +
           '<div class="id-head"><div class="part-graphic ph thumb" role="img" aria-label="' + esc(part.name) + ' image"></div>' +
-          '<div class="fa-id"><h2 class="h-title part-name">' + esc(part.name) + '</h2><p class="h-sub">' + esc(part.pn) + '</p></div></div>' +
-          C.path(pathSegs()) +
-          '<div class="chips part-chips">' + (part.reman ? UI.chip('Non-OEM', 'warning') : UI.chip('OEM', 'neutral')) +
-            (m ? UI.chip('Fits ' + m.name, 'info') : UI.chip(s.name + ' ' + (line ? line[1] : 'line'), 'info')) + (repl ? UI.chip('Superseded', 'warning') : '') + '</div>' +
-          priceBlock() + supersede() + replacesLink() + stockCard() + alternate() + xrefs() + details() + comments() +
+          '<div class="fa-id"><h2 class="h-title part-name">' + esc(part.name) + '</h2><p class="h-sub">' + esc(part.pn) + ' · ' + esc(s.name) + ' · ' + esc(m ? m.name : (line ? line[1] : 'line')) + '</p></div></div>' +
+          webFields() + '<div class="pd-path">' + C.path(pathSegs()) + '</div>' + manualRefs() + comments() + related() +
         '</div>' +
         bar() +
         '<div class="layer" id="layer"></div>' +
