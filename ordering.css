@@ -1,0 +1,180 @@
+/* Ordering branch (B3): cart, checkout, placed, order history, order detail.
+   Builds on styles/kit.css (lists, kv rows, opt groups, totals, timeline). Prefix or- for branch parts. */
+@layer components {
+  /* ---------- cart lines */
+  .or-group { padding: 0; }
+  .or-line { position: relative; padding: 4px 0 12px; }
+  .or-line + .or-line::before { content: ""; position: absolute; left: 14px; right: 0; top: 0; height: 1px; background: var(--line); }
+  .or-line-main { display: flex; align-items: flex-start; gap: 12px; width: 100%; min-height: 56px; padding: 10px 14px 8px; text-align: left; }
+  .or-line-main:active { background: var(--row-pressed); }
+  .or-line-main .main { flex: 1; min-width: 0; }
+  .or-line-main .main b { display: block; font-size: 16px; line-height: 21px; font-weight: 600; letter-spacing: -.3px; }
+  .or-line-main .main small { display: block; margin-top: 2px; font-size: 13px; line-height: 18px; color: var(--muted); }
+  .or-wo { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; height: 24px; padding: 0 8px; border-radius: 12px; background: var(--container); font-size: 12px; font-weight: 700; color: var(--ink); }
+  .or-wo .i { width: 14px; height: 14px; color: var(--muted); }
+  .or-line-foot { display: flex; align-items: center; gap: 12px; padding: 0 8px 0 70px; }
+  .or-line-foot .stepper button:disabled { opacity: .3; }
+  .or-line-foot .stepper button { position: relative; }
+  .or-line-foot .stepper button::after { content: ""; position: absolute; inset: -2px 0; }
+  .or-line-total { margin-left: auto; font-size: 16px; font-weight: 600; letter-spacing: -.3px; font-variant-numeric: tabular-nums; }
+  .or-trash { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 10px; color: var(--danger); }
+  .or-trash:active { background: var(--tint-danger); }
+  .or-trash .i { width: 20px; height: 20px; }
+  .or-subtotal { position: relative; display: flex; justify-content: space-between; align-items: center; min-height: 48px; padding: 10px 14px; background: var(--container-low); font-size: 15px; color: var(--muted); }
+  .or-subtotal::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--line); }
+  .or-subtotal b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .or-ol-note { font-size: 13px; font-weight: 500; color: var(--muted); }
+  .or-note { margin: 10px 2px 0; font-size: 13px; line-height: 18px; color: var(--muted); }
+  .or-perm { display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: var(--tint-success); color: var(--success); font-size: 14px; line-height: 19px; }
+  .or-perm .i { flex: none; width: 20px; height: 20px; }
+  .or-perm b { font-weight: 700; }
+
+  .or-bar-sum { display: flex; flex-direction: column; flex: none; min-width: 112px; }
+  .or-bar-sum small { font-size: 12px; line-height: 16px; color: var(--muted); }
+  .or-bar-sum b { font-size: 20px; line-height: 26px; font-weight: 700; letter-spacing: -.4px; font-variant-numeric: tabular-nums; }
+  .bottom-bar .or-cta { flex: 1; margin: 0; }
+  .or-cta .activity { width: 20px; height: 20px; }
+  .bottom-bar .btn-o, .bottom-bar .btn-k { flex: 1; }
+
+  .or-empty { padding-top: 72px; }
+  .or-empty p { max-width: 300px; }
+  .or-empty-btns { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 280px; margin-top: 14px; }
+  .or-empty-btns .btn-o, .or-empty-btns .btn-k { flex: none; height: 48px; }
+
+  .or-undo { position: absolute; left: 12px; right: 12px; bottom: calc(var(--bottom) + 16px); z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 4px 6px 4px 16px; border-radius: 14px; background: var(--inverse); color: var(--ink-inverse); font-size: 15px; box-shadow: 0 8px 24px rgba(0, 0, 0, .2); }
+  .or-undo.over-bar { bottom: calc(var(--bottom) + 92px); }
+  .or-undo[hidden] { display: none; }
+  .or-undo span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .or-undo button { flex: none; min-width: 64px; height: 44px; padding: 0 12px; border-radius: 10px; color: var(--brand); font-weight: 700; }
+
+  /* ---------- checkout */
+  .or-hint { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; font-size: 14px; color: var(--muted); }
+  .or-hint .i { width: 18px; height: 18px; }
+  .opt-group.invalid { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger); }
+  .or-checkout .field-err { margin-left: 2px; }
+  .or-auto { font-variant-numeric: tabular-nums; }
+  .or-checkout .field.area { margin-top: 0; }
+  .or-sum { padding: 0; }
+  .or-sum + .or-sum { margin-top: 12px; }
+  .or-sum-head { display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 10px 14px; font-size: 15px; }
+  .or-sum-head b { font-weight: 700; }
+  .or-sum-head span { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .or-sum-row { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; padding: 8px 14px; }
+  .or-sum-row::before { content: ""; position: absolute; left: 14px; right: 0; top: 0; height: 1px; background: var(--line); }
+  .or-sum-row b { display: block; font-size: 15px; font-weight: 600; letter-spacing: -.2px; }
+  .or-sum-row small { display: block; font-size: 13px; color: var(--muted); }
+  .or-sum-row .v { flex: none; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .or-grand { margin-top: 12px; }
+
+  /* ---------- placed */
+  .or-success { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 12px 8px 22px; }
+  .or-ok { display: grid; place-items: center; width: 64px; height: 64px; margin-bottom: 14px; border-radius: 50%; background: var(--success); color: var(--on-solid); }
+  .or-ok .i { width: 32px; height: 32px; }
+  .or-success .h-sub { max-width: 300px; }
+  .or-po + .or-po { margin-top: 12px; }
+  .or-po-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 14px 8px; }
+  .or-po-head b { display: block; font-size: 18px; line-height: 23px; font-weight: 700; letter-spacing: -.3px; }
+  .or-po-head small { display: block; font-size: 14px; color: var(--muted); }
+  .or-po .kv-row { min-height: 40px; padding: 8px 14px; }
+  .or-po .kv-row + .kv-row::before, .or-po-head + .kv-row::before { content: ""; position: absolute; left: 14px; right: 0; top: 0; height: 1px; background: var(--line); }
+  .or-strong { font-weight: 700; }
+  .or-po-foot { display: flex; padding: 8px 14px 14px; }
+  .or-po-foot .btn-o { height: 44px; }
+
+  /* ---------- order history cards */
+  .or-ocard + .or-ocard { margin-top: 12px; }
+  .or-ocard-main { display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 14px; text-align: left; }
+  .or-ocard-main:active, .or-ocard-wo:active { background: var(--row-pressed); }
+  .or-ocard-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .or-ocard-top b { font-size: 17px; font-weight: 700; letter-spacing: -.3px; }
+  .or-ocard-sub { font-size: 14px; line-height: 19px; color: var(--muted); }
+  .or-ocard-meta { display: flex; justify-content: space-between; align-items: baseline; margin-top: 4px; font-size: 14px; color: var(--muted); }
+  .or-ocard-meta b { font-size: 17px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .or-ocard-wo { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0 14px; color: var(--link); font-size: 14px; font-weight: 500; text-align: left; }
+  .or-ocard-wo::before { content: ""; position: absolute; left: 14px; right: 0; top: 0; height: 1px; background: var(--line); }
+  .or-ocard-wo .i { width: 18px; height: 18px; }
+  .or-ocard-wo span { flex: 1; }
+  .or-ocard-wo .chev { color: var(--subtle); }
+
+  /* ---------- order detail */
+  .or-ohead { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+  .or-gap { margin-top: 12px; }
+  .or-mono { font-variant-numeric: tabular-nums; letter-spacing: .3px; }
+  .or-item { min-height: 64px; }
+  .or-notebox { padding: 12px 14px; font-size: 15px; line-height: 21px; }
+}
+@layer components {
+  /* 4 filter pills fit the 402 wide screen without a clipped last pill */
+  .or-orders .nav .pills { gap: 6px; padding: 0 16px 16px; }
+  .or-orders .nav .pill-f { gap: 5px; padding: 0 11px; font-size: 14px; }
+}
+
+/* 1016 (review F01): the work-order chip on a cart line and the line's footer wrap with larger text */
+@layer components {
+  .or-wo { height: auto; min-height: 24px; padding: 3px 8px; line-height: 18px; white-space: normal; }
+  .or-line-foot { flex-wrap: wrap; row-gap: 8px; }
+}
+
+/* 1017: the date field is a button that opens the iOS calendar sheet (ui/datepicker.js) */
+@layer components {
+  .date-field { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 52px; padding: 0 14px; text-align: left; color: var(--placeholder); font-size: 17px; letter-spacing: -.3px; }
+  .date-field.set { color: var(--ink); }
+  .date-field .i { flex: none; width: 20px; height: 20px; color: var(--ios-tint); }
+  .date-field:disabled { opacity: .45; }
+
+  .dp { padding-bottom: 8px; }
+  .dp-head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin: 4px 0 6px; }
+  .dp-month { font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -.4px; }
+  .dp-nav { display: flex; gap: 4px; }
+  .dp-step { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 22px; color: var(--ios-tint); }
+  .dp-step .i { width: 24px; height: 24px; }
+  .dp-step:disabled { color: var(--subtle); opacity: .5; }
+  .dp-dow, .dp-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); justify-items: center; }
+  .dp-dow span { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--subtle); padding-bottom: 6px; }
+  .dp-row + .dp-row { margin-top: 4px; }
+  .dp-day { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; font-size: 20px; line-height: 24px; letter-spacing: -.4px; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .dp-day.today { color: var(--ios-tint); font-weight: 600; }
+  .dp-day.on { background: var(--ios-tint); color: #FFF; font-weight: 600; }
+  .dp-day:disabled { color: var(--subtle); opacity: .45; }
+  .dp-day:not(:disabled):not(.on):active { background: var(--row-pressed); }
+  .dp-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .dp-val { font-size: 15px; line-height: 20px; color: var(--muted); }
+  .dp-done { flex: none; min-width: 120px; margin: 0; }
+}
+
+
+/* checkout rhythm (owner, 2026-10-18): the date label stands off the Needed-by group, the route line sits on the
+   card's 14px inset, and the PO reference (a sentence, not a value) reads under its label instead of wrapping beside it */
+@layer components {
+  .or-checkout #or-picked-row .form-lbl { margin-top: 16px; }
+  .or-checkout .or-sum > .or-note { margin: -4px 0 0; padding: 0 14px 10px; }
+  .or-checkout .kv-row:has(.or-auto) { flex-direction: column; align-items: flex-start; row-gap: 4px; }
+  .or-checkout .kv-row:has(.or-auto) .v { text-align: left; }
+}
+
+/* 1017 (V4): compare sources for a cart line */
+@layer components {
+  /* 1019: 12px between Compare sources and the stepper below it (they touched: 1px) */
+  .or-src { display: inline-flex; align-items: center; gap: 6px; margin: 8px 0 12px 70px; }
+  .or-src .i { width: 18px; height: 18px; flex: none; }
+  .src-list { max-height: 460px; overflow-y: auto; border-radius: 14px; background: var(--surface); }
+  .src-row { position: relative; display: flex; align-items: flex-start; gap: 12px; width: 100%; min-height: 72px; padding: 12px 14px; text-align: left; }
+  .src-row + .src-row::before { content: ""; position: absolute; left: 50px; right: 0; top: 0; height: 1px; background: var(--line); }
+  .src-row .ck { display: grid; place-items: center; width: 24px; height: 24px; flex: none; margin-top: 2px; border: 1.5px solid var(--line-control); border-radius: 50%; color: transparent; }
+  .src-row .ck .i { width: 16px; height: 16px; }
+  .src-row[aria-checked="true"] .ck { border-color: var(--focus); background: var(--focus); color: var(--on-solid); }
+  .src-row .main { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+  .src-row .main b { font-size: 16px; line-height: 21px; font-weight: 600; }
+  .src-row .main small { font-size: 13px; line-height: 18px; color: var(--muted); }
+  .src-row .main .src-when { color: var(--ink); }
+  .src-row .main .chip { margin-top: 6px; }
+  .src-row .end { display: flex; flex-direction: column; align-items: flex-end; flex: none; text-align: right; }
+  .src-row .end b { font-size: 16px; line-height: 21px; }
+  .src-row .end small { font-size: 13px; line-height: 18px; color: var(--muted); }
+  .src-row:active { background: var(--row-pressed); }
+  .src-note { margin: 12px 4px 0; font-size: 13px; line-height: 18px; color: var(--muted); }
+}
+@layer components {
+  /* the list scrolls inside the sheet, so its rows draw the focus ring inside their own box (as .list rows do) */
+  .src-list :focus-visible { outline-offset: -3px; border-radius: 12px; }
+}

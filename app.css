@@ -1,0 +1,454 @@
+/* Mobile build, 402 x 874 pt artboard (iPhone 16 / 17 Pro), no device frame.
+   Home, menu and header follow the latest Figma frames ("12 · Home · web search",
+   "13b · Drawer · header visible", DesignHandoff-0925-Dev, 2026-09-29): status bar 54 on the light
+   background, black header below it (130, bottom radius 24), 20 side margins.
+   In a phone browser the artboard becomes the full screen and the drawn status bar and home
+   indicator give way to the real ones (safe-area insets).
+   iOS feel: UIKit curves (--ease) and a sampled spring (--spring), press highlights that fade out
+   like table cells, controls that dim or shrink under the finger, no text selection or callouts. */
+/* 1016 (review F08): 4 type roles for operational screens. Evidence that changes a decision (requester, branch,
+   machine, reason) is secondary evidence, not tertiary metadata. Sizes in px with their line heights. */
+@layer base {
+  :root { --t-main: 17px; --t-main-lh: 22px; --t-evidence: 15px; --t-evidence-lh: 20px; --t-label: 13px; --t-label-lh: 18px; --t-meta: 13px; --t-meta-lh: 18px; }
+}
+@layer components {
+  body.mobile { font-family: -apple-system, 'SF Pro Text', system-ui, Inter, sans-serif; }
+
+  #device {
+    --top: 54px; --bottom: 34px; --kb: 336px;
+    --ease: cubic-bezier(0.32, 0.72, 0, 1);
+    --spring: linear(0, 0.0367, 0.127, 0.2463, 0.3765, 0.505, 0.6235, 0.7272, 0.8142, 0.8842, 0.9382, 0.9779, 1.0056, 1.0234, 1.0335, 1.0379, 1.0381, 1.0357, 1.0316, 1.0268, 1.0218, 1.017, 1.0126, 1.0089, 1.0059, 1.0035, 1.0016, 1.0003, 0.9994, 0.9989, 0.9986, 0.9985, 0.9986, 0.9987, 0.9989, 0.9991, 1);
+    width: 402px; height: 874px; background: var(--sunken); border-radius: 32px;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
+  }
+  #device input { -webkit-user-select: text; user-select: text; }
+  body.device #stage { width: 100vw; height: 100vh; height: 100dvh; }
+  body.device #device { --top: env(safe-area-inset-top, 0px); --bottom: env(safe-area-inset-bottom, 0px); width: 100%; height: 100%; border-radius: 0; }
+  body.capture #device { border-radius: 0; }
+
+  .statusbar { position: absolute; z-index: 40; left: 0; top: 0; width: 402px; height: 54px; pointer-events: none; color: #242424; transition: color .3s; }
+  #device[data-status="light"] .statusbar { color: #FFF; }
+  .home-indicator { position: absolute; z-index: 70; left: 50%; bottom: 8px; width: 140px; height: 5px; margin-left: -70px; border-radius: 3px; background: #242424; opacity: .9; pointer-events: none; transition: background .3s; }
+  #device[data-indicator="light"] .home-indicator { background: #FFF; }
+  /* a bottom sheet (drawer) carries its own grab bar at the top: the home indicator steps back while one is up,
+     so the 2 bars never show at once */
+  #device:has(.layer .sheet) .home-indicator { opacity: 0; }
+  body.device .statusbar, body.device .home-indicator { display: none; }
+
+  #app { position: absolute; inset: 0; background: var(--sunken); }
+  #app * { scrollbar-width: none; }
+  #app *::-webkit-scrollbar { display: none; }
+  .view { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .layer, .as-host, .page { overflow: clip; }
+
+  /* ---------- message capsule: drops in at the top like a Dynamic Island alert, then leaves */
+  #device #toast {
+    left: 50%; top: 8px; bottom: auto; z-index: 60; width: 362px; height: 56px; min-height: 0; max-width: calc(100% - 24px);
+    margin-left: -181px; padding: 0 16px 0 11px; gap: 10px; border-radius: 28px;
+    background: #000; color: #FFF; box-shadow: 0 10px 30px rgba(0, 0, 0, .25); overflow: hidden;
+    font-size: 15px; font-weight: 600; letter-spacing: -.2px; white-space: nowrap;
+    opacity: 0; transform: translateY(-12px) scale(.4, .66); transform-origin: 50% 0;
+    transition: opacity .2s, transform .5s var(--spring);
+  }
+  #device #toast .t-ico { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--brand); flex: none; }
+  #device #toast .t-ico .i { color: #000; width: 18px; height: 18px; }
+  #device #toast .t-msg { overflow: hidden; text-overflow: ellipsis; }
+  #device #toast.show { opacity: 1; transform: none; }
+  body.device #device #toast { top: max(8px, calc(env(safe-area-inset-top) + 4px)); width: calc(100% - 24px); margin-left: 0; left: 12px; }
+
+  /* ---------- press feedback */
+  .btn, .plate, .menu-btn, .sf-main, .sf-voice, .tile, .btn-o, .btn-k, .dot, .link, .reveal, .close, .m-profile {
+    transition: transform .45s var(--spring), opacity .2s, background-color .3s;
+  }
+  .btn:active, .tile:active, .btn-o:active, .btn-k:active { transform: scale(.97); transition: transform .12s ease-out, opacity .1s; }
+  .plate:active, .menu-btn:active, .link:active, .reveal:active, .close:active, .sf-main:active, .sf-voice:active { opacity: .55; transition: opacity 0s; }
+  .loc, .m-row, .m-profile, .as-btn, .row-danger { transition: background-color .35s ease-out; }
+  .loc:active, .m-row:not([aria-current]):active, .m-profile:active, .as-btn:active, .row-danger:active { background-color: var(--row-pressed); transition: none; }
+
+  /* ---------- splash and boot */
+  /* the fleet's identity: Mid-County Rental (light wordmark, yellow chevron) on black */
+  .splash { background: #000 radial-gradient(rgba(255, 255, 255, .06) 1px, transparent 1.2px) 1px 1px / 12px 12px; color: #D9D9D9; }
+  .splash-logo { position: absolute; left: 50%; top: calc(50% - 48px); width: 280px; margin-left: -140px; }
+  .splash-logo .logo { display: block; width: 100%; height: auto; }
+  /* boot: the spinner turns while the message beside it changes; the text box is sized to the
+     longest message so the spinner never shifts */
+  .boot { position: absolute; left: 0; right: 0; bottom: calc(var(--bottom) + 106px); display: flex; flex-direction: column; align-items: center; }
+  .boot-row { display: flex; align-items: center; gap: 12px; }
+  .boot .spinner { width: 22px; height: 22px; color: #D9D9D9; transition: opacity .25s, width .35s var(--ease), margin .35s var(--ease); }
+  .boot-msg { display: grid; transition: width .35s var(--ease); }
+  .boot-msg > * { grid-area: 1 / 1; font-size: 17px; font-weight: 600; line-height: 22px; letter-spacing: -.3px; white-space: nowrap; text-align: center; }
+  .boot-msg .sizer { visibility: hidden; }
+  /* Ready: the spinner folds away and the line centres on its own */
+  .boot-row.ready .spinner { width: 0; opacity: 0; margin-right: -12px; }
+  .skip { position: absolute; inset: 0; z-index: 1; }
+  .skip:focus-visible { outline-offset: -8px; border-radius: 40px; }
+
+  /* ---------- sign in */
+  .login { padding: calc(var(--top) + 38px) 20px calc(var(--bottom) + 20px); background: var(--sunken); overflow-y: auto; }
+  #device.kb-open .login { padding-bottom: calc(var(--kb) + 24px); }
+  .top-blur { position: absolute; left: 0; right: 0; top: 0; z-index: 5; height: var(--top); background: rgba(250, 250, 250, .78); -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8); border-bottom: 1px solid rgba(0, 0, 0, .06); opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .top-blur.on { opacity: 1; }
+  .lockup { display: flex; align-items: center; gap: 15px; }
+  .lockup .mark { width: 52px; height: 52px; }
+  .lockup .mc-logo { display: block; width: 216px; height: auto; }
+  .lockup b { display: block; font-size: 22px; line-height: 26px; letter-spacing: -.3px; }
+  .lockup span { display: block; font-size: 13px; line-height: 16px; font-weight: 600; letter-spacing: 2px; color: var(--muted); }
+  .login h1 { margin-top: 41px; font-size: 30px; line-height: 36px; letter-spacing: -.6px; }
+  .lede { margin-top: 6px; font-size: 15px; line-height: 20px; color: var(--muted); letter-spacing: -.2px; }
+  .alert { display: flex; align-items: center; gap: 10px; height: 48px; margin-top: 15px; padding: 0 14px; border-radius: 12px; background: var(--tint-danger); color: var(--danger); font-size: 14px; font-weight: 600; }
+  .alert[aria-hidden="true"] { visibility: hidden; }
+  .login form { display: flex; flex-direction: column; }
+  .login label.lbl { margin-top: 8px; font-size: 13px; font-weight: 500; line-height: 16px; color: var(--muted); }
+  .login label.lbl.pw { margin-top: 16px; }
+  .field { display: flex; align-items: center; gap: 12px; height: 52px; margin-top: 6px; padding: 0 6px 0 16px; border: 1px solid var(--line-control); border-radius: 12px; background: var(--surface); transition: border-color .2s, box-shadow .2s; }
+  .field > .i { color: var(--muted); transition: color .2s; }
+  .field input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; font-size: 16px; letter-spacing: -.2px; caret-color: #007AFF; }
+  .field input[type="password"] { font-size: 22px; letter-spacing: 1.5px; }
+  .field:focus-within { border-color: var(--focus); box-shadow: 0 0 0 3px rgba(0, 79, 138, .14); }
+  .field:focus-within > .i { color: var(--focus); }
+  .field.invalid { border: 2px solid var(--danger); box-shadow: 0 0 0 3px rgba(178, 0, 21, .1); }
+  .reveal { display: grid; place-items: center; width: 44px; height: 44px; color: var(--muted); border-radius: 10px; }
+  .login .row { display: flex; align-items: center; justify-content: space-between; margin-top: 24px; min-height: 22px; font-size: 15px; }
+  .check { position: relative; display: flex; align-items: center; gap: 10px; min-height: 44px; margin: -11px 0; }
+  .check input { position: absolute; opacity: 0; width: 22px; height: 22px; margin: 0; }
+  .check .box { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; border: 1.5px solid var(--line-control); background: var(--surface); transition: background .2s, border-color .2s, transform .4s var(--spring); }
+  .check:active .box { transform: scale(.88); }
+  .check .box .i { width: 14px; height: 14px; color: var(--brand-on); opacity: 0; transform: scale(.5); transition: opacity .15s, transform .4s var(--spring); }
+  .check input:checked + .box { background: var(--brand); border-color: var(--brand); }
+  .check input:checked + .box .i { opacity: 1; transform: none; }
+  .check input:focus-visible + .box { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .link { position: relative; color: var(--link); font-weight: 500; min-height: 44px; margin: -11px 0; }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 8px 14px; border-radius: 12px; font-size: 17px; font-weight: 600; line-height: 22px; letter-spacing: -.3px; text-align: center; }
+  .btn.primary { margin-top: 24px; background: var(--action); color: var(--on-action); }
+  .btn.primary:active { background: var(--action-pressed); }
+  .btn .activity { color: var(--brand-on); }
+  .btn[aria-busy="true"] { pointer-events: none; }
+  .login.busy .field { opacity: .55; }
+  .powered { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: auto; padding-top: 24px; font-size: 12px; line-height: 16px; color: var(--subtle); }
+  .powered .se-logo { --se-w: 130px; }
+  .powered .mc-logo { width: 128px; }
+
+  /* ---------- iOS keyboard (drawn on a computer; a phone shows its own) */
+  .kb {
+    position: absolute; z-index: 55; left: 0; right: 0; bottom: 0; height: var(--kb);
+    background: rgba(209, 211, 217, .96); -webkit-backdrop-filter: blur(30px) saturate(1.6); backdrop-filter: blur(30px) saturate(1.6);
+    transform: translateY(100%); transition: transform .45s var(--ease); touch-action: none;
+    font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif; color: #000;
+  }
+  .kb.show { transform: none; }
+  .kb-bar { display: flex; align-items: center; height: 44px; padding: 0 8px; font-size: 16px; }
+  .kb-bar .sugg { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 36px; border-radius: 8px; }
+  .kb-bar .sugg:active { background: rgba(0, 0, 0, .1); }
+  .kb-bar .sugg .i { width: 18px; height: 18px; }
+  .kb-bar i { width: 1px; height: 22px; background: rgba(0, 0, 0, .18); }
+  .kb-rows { padding: 6px 3px 0; display: flex; flex-direction: column; gap: 12px; }
+  .kr { display: flex; justify-content: center; gap: 6px; }
+  .r3 { justify-content: space-between; }
+  .r3 .mid { display: flex; gap: 6px; }
+  .key { display: grid; place-items: center; width: 34.2px; height: 42px; border-radius: 5px; background: #FFF; box-shadow: 0 1px 0 #898A8D; font-size: 22.5px; font-weight: 400; line-height: 1; }
+  .key.small { font-size: 16px; }
+  .key.fn { background: #ABB0BA; }
+  .key.fn.on { background: #FFF; }
+  .key.mod { width: 44px; }
+  .key.wide { width: 92px; }
+  .key.wide5 { width: 48px; }
+  .key.space { flex: 1; }
+  .key.go { width: 92px; background: #0A84FF; color: #FFF; }
+  .key.down { background: #ABB0BA; }
+  .key.fn.down, .key.go.down { background: #FFF; color: #000; }
+  .kb .glyph { width: 24px; height: 24px; }
+  .kb-foot { display: flex; justify-content: space-between; padding: 14px 26px 0; color: #4A4A4F; }
+  .kb-foot .i { width: 24px; height: 24px; }
+  .key-pop { position: absolute; z-index: 2; width: 52px; height: 62px; margin: -60px 0 0 -26px; border-radius: 10px 10px 8px 8px; background: #FFF; box-shadow: 0 2px 8px rgba(0, 0, 0, .28); font-size: 36px; display: grid; place-items: center; pointer-events: none; }
+
+  /* ---------- home header (Figma "Container" 130: pad 6 / 20 / 18, gap 14) */
+  .home { background: var(--sunken); padding-top: var(--top); }
+  /* the header bleeds 1px past both sides under the screen's clip, so no background shows at the edges at any scale */
+  .hdr { position: relative; z-index: 2; flex: none; margin: 0 -1px; padding: 6px 21px 18px; background: var(--header); border-radius: 0 0 12px 12px; }
+  .hdr-row { display: flex; align-items: center; gap: 10px; height: 40px; }
+  .hdr-row .logo { width: 96px; }
+  .hdr-row .mc-logo { width: 132px; height: auto; }
+  .hdr-row .spacer { flex: 1; }
+  .plate { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--plate); color: var(--on-plate); }
+  .dot-badge { position: absolute; left: 30px; top: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--brand); }
+  .dot-badge[hidden] { display: none; }
+  .menu-btn { position: relative; display: grid; place-items: center; width: 36px; height: 36px; color: var(--brand); }
+  .menu-btn::after { content: ""; position: absolute; inset: -4px; }
+  .burger { width: 24px; height: 24px; overflow: visible; }
+  .burger line { stroke: currentColor; stroke-width: 2; stroke-linecap: round; transform-box: view-box; transform-origin: 12px 12px; transition: transform .55s var(--spring), opacity .2s; }
+  .menu-btn[aria-expanded="true"] .b1 { transform: rotate(45deg) translateY(7px) scaleX(.62); }
+  .menu-btn[aria-expanded="true"] .b2 { transform: scaleX(.1); opacity: 0; }
+  .menu-btn[aria-expanded="true"] .b3 { transform: rotate(-45deg) translateY(-7px) scaleX(.62); }
+  body.capture .burger line { transition: none; }
+  .search-field { display: flex; align-items: center; height: 52px; margin-top: 14px; padding: 0 6px 0 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+  .sf-main { flex: 1; display: flex; align-items: center; gap: 10px; height: 100%; color: var(--placeholder); font-size: 15px; letter-spacing: -.2px; text-align: left; }
+  .sf-main .i { width: 18px; height: 18px; color: var(--muted); }
+  .sf-voice { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--surface); color: var(--muted); }
+  .sf-voice .i { width: 18px; height: 18px; }
+
+  /* ---------- home body (Figma "Container": pad 20 / 18, gap 14) */
+  .scroll-wrap { position: relative; flex: 1; min-height: 0; }
+  .ptr { position: absolute; left: 50%; top: 18px; margin-left: -11px; color: var(--muted); opacity: 0; transition: opacity .15s; }
+  .ptr .activity { width: 22px; height: 22px; animation: none; }
+  .ptr.spin .activity { animation: ara-spin .8s steps(8, end) infinite; }
+  .scroll { position: absolute; inset: 0; overflow-y: auto; padding: 18px 20px calc(var(--bottom) + 16px); -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; background: var(--sunken); }
+  .greet { margin: 14px 0 0; font-size: 17px; font-weight: 700; line-height: 22px; letter-spacing: -.4px; }
+  .card { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+  .cards { display: flex; gap: 20px; margin: 0 -20px; padding: 0 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 20px; overscroll-behavior-x: contain; }
+  .cards.dragging { scroll-snap-type: none; cursor: grabbing; }
+  .appr { flex: 0 0 100%; min-height: 212px; padding: 14px; scroll-snap-align: start; display: flex; flex-direction: column; }
+  .appr-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; min-height: 24px; }
+  .pill { min-height: 24px; padding: 4px 10px; border-radius: 12px; background: var(--attn); color: var(--on-attn); font-size: 12px; font-weight: 700; line-height: 16px; letter-spacing: .6px; text-transform: uppercase; }
+  .when { display: flex; align-items: center; gap: 5px; font-size: 12px; line-height: 16px; color: var(--muted); }
+  .when .i { width: 13px; height: 13px; }
+  .appr-title { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; margin-top: 10px; font-size: 17px; line-height: 22px; letter-spacing: -.3px; }
+  .appr-title b { font-weight: 600; }
+  .appr-why { margin-top: 8px; }
+  .appr-why .chip { height: auto; min-height: 24px; padding: 3px 10px; font-size: 13px; line-height: 18px; font-weight: 600; letter-spacing: -.1px; text-transform: none; white-space: normal; }
+  .appr-meta { display: flex; flex-direction: column; margin-top: 8px; font-size: var(--t-evidence); line-height: var(--t-evidence-lh); letter-spacing: -.2px; color: var(--muted); }
+  .appr-meta span:first-child { color: var(--ink); }
+  .appr-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 14px; }
+  .btn-o, .btn-k { flex: 1 1 120px; display: grid; place-items: center; min-height: 44px; padding: 10px 12px; border-radius: 12px; font-size: 15px; font-weight: 600; line-height: 20px; letter-spacing: -.2px; text-align: center; }
+  .btn-o { border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); }
+  .btn-k { background: var(--cta-default, #18181B); color: var(--cta-ink); }
+  .btn-k:active { background: #0A0A0C; }
+  .btn-k .activity { width: 18px; height: 18px; color: var(--cta-ink); }
+  .appr.done { align-items: center; justify-content: center; text-align: center; gap: 6px; }
+  .done-ico { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--tint-success); color: var(--success); margin-bottom: 4px; }
+  .appr.done b { font-size: 17px; }
+  .appr.done p { font-size: 13px; color: var(--muted); }
+  /* page indicator: equal segments across the card width, the current one in brand yellow. The hit area is 44 tall
+     (review F16): it reaches 19 above and below the 6px bar, inside the 20px gaps around it */
+  .home .dots { display: flex; gap: 8px; height: 6px; margin-top: 20px; }
+  .home .dot { position: relative; flex: 1 1 0; height: 6px; border-radius: 3px; background: #B3B3B8; transition: background-color .3s; }
+  .home .dot::after { content: ""; position: absolute; inset: -19px 0; }
+  .home .dot.on { background: var(--brand); }
+
+  /* 1016 (review F03): the location under the greeting, opening the locations (1017 landing: see the end of file) */
+  .scope-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 2px 0 14px -2px; padding: 4px 2px; font-size: 15px; line-height: 20px; font-weight: 600; letter-spacing: -.2px; color: var(--ink); }
+  .scope-chip .i { width: 18px; height: 18px; color: var(--muted); flex: none; }
+  .scope-chip .chev { width: 16px; height: 16px; }
+
+  /* ---------- menu in place under the header (Figma "Navigation": white, rows 44, icon at 64, label at 106) */
+  .menu-panel { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; overflow-y: auto; padding: 10px 0 calc(var(--bottom) + 8px); background: var(--surface); overscroll-behavior-y: contain; }
+  .m-profile { display: flex; align-items: center; gap: 22px; flex: none; height: 64px; padding: 0 0 0 56px; font-size: 16px; letter-spacing: -.3px; text-align: left; }
+  .m-plate { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--brand); color: #000; }
+  .m-plate .i { width: 22px; height: 22px; }
+  .m-row { display: flex; align-items: center; gap: 22px; flex: none; height: 44px; padding: 0 0 0 64px; font-size: 16px; letter-spacing: -.3px; text-align: left; }
+  .m-row .i { color: var(--ink); }
+  .m-row[aria-current="page"] { background: var(--nav-active-bg); color: #000; }
+  .m-row[aria-current="page"] .i { color: #000; }
+  .m-group { flex: none; height: 40px; padding: 16px 0 0 68px; font-size: 12px; font-weight: 700; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); }
+  .m-powered { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: none; padding: 23px 0 8px; font-size: 12px; line-height: 16px; color: var(--muted); }
+  .m-powered .se-logo { --se-w: 130px; }
+  .m-powered .mc-logo { width: 112px; opacity: .7; }
+
+  /* ---------- layers: sheet and action sheet (motion comes from ui/ios.js) */
+  .layer { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+  .layer > *, .as-host > * { pointer-events: auto; }
+  .scrim { position: absolute; inset: 0; background: var(--scrim); }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 16px calc(var(--bottom) + 24px); border-radius: 24px 24px 0 0; background: var(--container); box-shadow: 0 -8px 30px rgba(0, 0, 0, .12); touch-action: none; will-change: transform; }
+  .sheet .grab { width: 36px; height: 5px; margin: 8px auto 0; border-radius: 3px; background: var(--line-strong); }
+  .sheet-hd { position: relative; height: 83px; padding: 23px 4px 0; }
+  .sheet-hd h2 { font-size: 20px; line-height: 24px; letter-spacing: -.4px; }
+  .sheet-hd p { margin-top: 4px; font-size: 13px; line-height: 18px; color: var(--muted); }
+  .sheet-hd .close { position: absolute; right: 4px; top: 13px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--container-high); color: var(--muted); }
+  .sheet-hd .close::after { content: ""; position: absolute; inset: -6px; }
+  .sheet-hd.prof { display: flex; align-items: center; gap: 12px; height: 80px; padding: 8px 44px 0 4px; }
+  .sheet-hd.prof h2 { font-size: 18px; line-height: 22px; }
+  .sheet-hd.prof .close { top: 22px; }
+  .avatar { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--plate); color: var(--on-plate); font-size: 15px; font-weight: 700; flex: none; }
+  .grp-label { margin: 8px 16px 8px; font-size: 12px; font-weight: 700; line-height: 16px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); }
+  .group { overflow: hidden; border-radius: 12px; background: var(--surface); }
+  .group + .group { margin-top: 20px; }
+  .loc { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; height: 62px; padding: 0 16px; text-align: left; }
+  .loc + .loc::before { content: ""; position: absolute; left: 62px; right: 0; top: 0; height: 1px; background: var(--line); }
+  .loc .mark, .loc .pin { width: 32px; height: 32px; flex: none; }
+  .loc .pin { display: grid; place-items: center; border-radius: 8px; background: var(--container); color: var(--muted); }
+  .loc .pin .i { width: 18px; height: 18px; }
+  .loc .txt { flex: 1; min-width: 0; }
+  .loc b { display: block; font-size: 16px; line-height: 20px; letter-spacing: -.3px; }
+  .loc small { display: block; font-size: 13px; line-height: 18px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .loc .tick { width: 20px; height: 20px; color: var(--accent-text); visibility: hidden; }
+  .loc[aria-checked="true"] .tick { visibility: visible; }
+  .row-danger { display: block; width: 100%; height: 52px; padding: 0 16px; font-size: 16px; color: var(--danger); text-align: left; letter-spacing: -.3px; }
+
+  .as-host { position: absolute; inset: 0; z-index: 65; }
+  .as { position: absolute; left: 8px; right: 8px; bottom: calc(var(--bottom) + 8px); display: flex; flex-direction: column; gap: 8px; }
+  .as-group { overflow: hidden; border-radius: 14px; background: rgba(250, 250, 250, .86); -webkit-backdrop-filter: blur(30px) saturate(1.8); backdrop-filter: blur(30px) saturate(1.8); }
+  .as-head { padding: 14px 16px 12px; text-align: center; border-bottom: 1px solid rgba(60, 60, 67, .18); }
+  .as-head b { display: block; font-size: 13px; font-weight: 600; color: #6D6D72; }
+  .as-head p { margin-top: 4px; font-size: 13px; line-height: 18px; color: #6D6D72; }
+  /* 1016 (review F13): Apple's increased-contrast system blue and red, so action text clears 4.5:1 on the material */
+  .as-btn { display: block; width: 100%; min-height: 57px; padding: 8px 16px; font-size: 20px; line-height: 25px; color: #0040DD; text-align: center; letter-spacing: -.4px; }
+  .as-btn + .as-btn { border-top: 1px solid rgba(60, 60, 67, .18); }
+  .as-btn.destructive { color: #D70015; }
+  .as-btn.cancel { font-weight: 600; background: #FFF; }
+}
+
+/* 1007: menu counts and the deferred Diagnostics row */
+@layer components {
+  .m-row .m-count { margin-left: auto; margin-right: 24px; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 11px; background: var(--brand); color: var(--brand-on); font-size: 12px; font-weight: 700; line-height: 22px; text-align: center; }
+  .m-row.off { color: var(--subtle); }
+  .m-row.off .i { color: var(--subtle); }
+  .m-row .m-later { margin-left: auto; margin-right: 24px; font-size: 12px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--subtle); }
+  .hdr .nav-cart .badge { right: -6px; top: -6px; }
+}
+
+
+/* 1008 (DES-41): Home additions */
+@layer components {
+}
+
+/* 1008: the status bar area is the header's black with white icons on signed-in screens, and the black
+   header group meets the content with a flat edge (no rounded bottom corners) */
+@layer components {
+  #device[data-top="black"] .view { background-image: linear-gradient(var(--header) 0 var(--top), transparent var(--top)); }
+  #device[data-top="black"] .home, #device[data-top="black"] .screen { background-color: var(--sunken); }
+  .hdr, .nav { border-radius: 0 0 12px 12px; }
+}
+
+/* approvals folded away (nothing to approve): the tiles sit right under the greeting */
+@layer components {
+  .appr-sec[hidden] + .tiles { margin-top: 0; }
+}
+
+/* 1016: Appearance in the profile sheet (System, Light, Dark) */
+@layer components {
+  .appearance { margin: 0; }
+  .grp-foot { margin: 8px 16px 0; font-size: 13px; line-height: 18px; color: var(--muted); }
+  .appearance + .grp-foot + .group { margin-top: 20px; }
+}
+
+/* 1016: focus rings that stay whole. Rows sit in rounded groups that clip their content (overflow hidden), so the
+   default ring (3px outside the element) was cut off; inside those groups it is drawn inset, against the edge.
+   Chip and shortcut rows scroll sideways, which clips them top and bottom, and a focusable scroll pane is clipped
+   by its screen: those get the inset ring too. */
+@layer components {
+  :is(.list, .group, .opt-group, .as-group, .menu-panel, .or-ocard, .ios-alert) :focus-visible { outline-offset: -3px; border-radius: 12px; }
+  :is(.pills, .mn-types, .sup-actions) :focus-visible, .pane:focus-visible { outline-offset: -3px; }
+  .mv-scroll:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+}
+
+/* 1016 (review F02): a modal takes focus on its own container when nothing inside should; the container shows no
+   ring (the first Tab lands on a control, which does) */
+@layer components {
+  :is([role="dialog"], [role="alertdialog"])[tabindex="-1"]:focus { outline: none; }
+}
+
+/* 1016 (review F05): recall notes on the unit, the work order and the approval */
+@layer components {
+  .nw { white-space: nowrap; }
+  .pane > .banner + .ap-head, .pane > .banner + .wo-head { margin-top: 16px; }
+}
+
+/* 1016 (review F01): text grows, boxes follow. A search placeholder keeps 1 line (ellipsis, as iOS does); labels and
+   values in rows, chips and line footers wrap instead of running past their box */
+@layer components {
+  .sf-main { min-width: 0; }
+  .sf-main span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* 1017 (owner, image 2): the landing as the owner's reference screen, measured from it (a 391pt frame at 2x):
+   status band over the page color, black header with 16px bottom corners, logo row 40 then the 48 search field
+   (#2E2F35, #3A3B41 edge, "+", mic plate #18181B 40), greeting 36/42 bold inset 32 with the first name in yellow,
+   approval card 16 radius with a gray edge and tight 8 / 15 padding, Review then Approve (identity yellow) 44 tall,
+   3 bars 78 x 5 gap 8, then 4 tiles 118 tall, gap 12, white outline icon, 16 semibold title, 14 regular subtitle.
+   The content panel stops above the home indicator. Colors: --land-* in shared/theme.css (dark = the reference).
+   Plan B (the approved Figma frame) is kept in 1017/plan-b. */
+@layer components {
+  .home { background: var(--land-band); }
+  #device[data-top="black"] .home { background-image: none; background-color: var(--land-band); }
+  .home .hdr { padding: 23px 21px 21px; border-radius: 0 0 16px 16px; }
+  .home .hdr-row { gap: 4px; }
+  .home .hdr-row .mc-logo { width: 145px; }
+  .home .hdr-row .menu-btn { margin-left: 10px; }
+  .home .search-field { height: 49px; margin-top: 18px; padding: 0 4px 0 14px; border: 1px solid #3A3B41; border-radius: 12px; background: #2E2F35; }
+  .home .sf-main { color: #AEB0BB; font-size: 16px; line-height: 20px; gap: 12px; }
+  .home .sf-main .i { width: 20px; height: 20px; color: #AEB0BB; }
+  .home .sf-voice { width: 40px; height: 40px; border-radius: 10px; background: #18181B; color: #FFF; }
+  .home .sf-voice::after { inset: -2px; }
+  .home .scroll-wrap { margin-bottom: var(--bottom); background: var(--land-panel); }
+  .home .scroll { padding: 0 24px 16px; background: var(--land-panel); }
+  .greet { margin: 14px 0 0 8px; max-width: none; font-size: 36px; line-height: 42px; font-weight: 700; letter-spacing: -.8px; color: var(--ink); }
+  .greet-name { color: var(--land-name); }
+  .appr-sec { margin-top: 22px; }
+  .appr { min-height: 0; padding: 14px 15px 14px; border: 1px solid var(--land-edge); border-radius: 16px; background: var(--land-card); }
+  .appr.done { border-color: var(--land-tile-edge); }
+  .home .appr .pill { display: inline-flex; align-items: center; min-height: 23px; padding: 2px 12px; border-radius: 12px; background: var(--attn); color: #FFF; font-size: 12px; line-height: 16px; letter-spacing: 1px; }
+  .home .appr .when { font-size: 13px; color: var(--subtle); }
+  .appr-title { margin-top: 12px; font-size: 16px; line-height: 20px; letter-spacing: -.2px; }
+  .appr-title b { font-weight: 600; }
+  .appr-meta { margin-top: 14px; font-size: 15px; line-height: 18px; color: var(--subtle); }
+  .appr-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; padding-top: 0; }
+  .appr-actions > :only-child { grid-column: 1 / -1; }
+  .appr-actions .btn-o, .appr-actions .btn-y { min-height: 44px; border-radius: 12px; font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -.3px; }
+  .appr-actions .btn-o { border: 1px solid var(--land-edge); background: transparent; color: var(--ink); }
+  .btn-y { display: grid; place-items: center; min-height: 44px; padding: 10px 12px; border-radius: 12px; background: var(--brand); color: #000; text-align: center; }
+  .btn-y:active { background: var(--brand-pressed); }
+  /* the page indicator is a real 44px row (review VR01): each segment is a 44px-tall button with its 5px bar drawn
+     inside, so no target reaches into the card above or the tiles below */
+  .home .dots { justify-content: center; align-items: stretch; gap: 8px; height: 44px; margin-top: 4px; }
+  .home .dot, .home .dot.on { position: relative; flex: 0 1 78px; height: 44px; border-radius: 0; background: transparent; }
+  .home .dot::after { content: none; }
+  .home .dot::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 5px; margin-top: -2.5px; border-radius: 3px; background: var(--land-bar); transition: background-color .3s; }
+  .home .dot.on::before { background: var(--brand); }
+  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 4px; }
+  /* no approvals left: the tiles take the card's place, 22px under the greeting (owner, 2026-10-18) */
+  .home .appr-sec[hidden] + .tiles { margin-top: 22px; }
+  .tile { display: flex; flex-direction: column; align-items: flex-start; height: auto; min-height: 118px; padding: 16px 15px 16px; border: 1px solid var(--land-tile-edge); border-radius: 16px; background: var(--land-card); text-align: left; }
+  .tile > .i { width: 20px; height: 20px; margin: 2px 0; color: var(--ink); }
+  .tile-t { max-width: 100%; margin-top: 9px; }
+  .tile-t b { display: block; font-size: 16px; line-height: 20px; font-weight: 600; letter-spacing: -.3px; color: var(--ink); hyphens: auto; overflow-wrap: break-word; }
+  .tile .metric { display: inline-block; transform-origin: 0 60%; font-variant-numeric: tabular-nums; }
+  .tile-s { margin-top: auto; padding-top: 14px; font-size: 14px; line-height: 18px; font-weight: 400; color: var(--subtle); }
+}
+
+
+/* compact utility sheet header (layout review VR07): a 60px row for sheets that hold one tool (calendar, picker),
+   instead of the 83px header sized for titled sheets with a subtitle */
+@layer components {
+  .sheet-hd.util { display: flex; align-items: center; height: 60px; padding: 4px 44px 0 4px; }
+  .sheet-hd.util .close { top: 50%; margin-top: -14px; }
+}
+
+/* 1021 branding reference (1021_2/branding_ref/landing_light.svg and landing_dark.svg). Dark already matched the
+   1017 landing; light changes: the black header runs up under the status bar (white icons), the search field is
+   light (#F8F8F8, #C6C5C5 edge, black "+", #E6E5E6 mic plate), the page is #F8F7F4 with white cards, the card that
+   needs you has a 1.5px yellow outline, Review is white with a #323339 edge, tiles are white with a 1.5px #AEB0BB
+   outline and #80828A icons, and the first name is yellow. Values: --land-* in shared/theme.css. */
+@layer components {
+  .home, #device[data-top="black"] .home { background-color: var(--land-band); background-image: linear-gradient(var(--land-top) 0 var(--top), transparent var(--top)); }
+  .home .search-field { border-color: var(--land-field-edge); background: var(--land-field); }
+  .home .sf-main { color: var(--land-field-ink); }
+  .home .sf-main .i { color: var(--land-field-icon); }
+  .home .sf-voice { background: var(--land-mic); color: var(--land-mic-ink); }
+  .home .appr { border-width: var(--edge-w); border-color: var(--land-edge); border-radius: 14px; background: var(--land-card); }
+  .home .appr.done { border-color: var(--land-tile-edge); }
+  .home .appr-actions .btn-o { border-color: var(--land-review-edge); background: var(--land-review); }
+  .home .tile { border-width: var(--edge-w); border-color: var(--land-tile-edge); border-radius: 14px; background: var(--land-card); }
+  .home .tile > .i { color: var(--land-tile-icon); }
+  .home .btn-y { background: var(--brand); color: var(--brand-on); }
+  /* elevation from the reference drop shadows (light: tiles 0 0 4 at 25%; dark: card and tiles 0 2 8 at 55%) */
+  .home .appr { box-shadow: var(--land-card-shadow); }
+  .home .cards { padding-block: 10px; margin-block: -10px; }   /* room for the shadow inside the scrolling track; layout unchanged */
+  .home .tile { box-shadow: var(--land-tile-shadow); transition: transform .12s ease-out, box-shadow .12s ease-out; }
+  .home .tile:active { box-shadow: none; }
+}
+
+/* 1021 (owner): "Powered by" and the SmartEquip wordmark read as 1 lockup. No gap; the artwork's top clear space sits
+   under the label line (the clear space itself is unchanged, the label belongs to the lockup) */
+@layer components {
+  .powered, .m-powered { gap: 0; }
+  .powered .se-logo, .m-powered .se-logo { margin-top: calc(var(--se-w) * -.0565 + 2px); }
+}
+
+/* 1021 (owner): the splash uses the web sign-in panel's dot field (web-full/css/sign-in.css .auth-dots): brand yellow
+   dots on a 28px grid (45%, 1.3px: the web's 34% / 1.2px read too faint at phone size), faded out toward the top and bottom (status bar, spinner) and the sides */
+@layer components {
+  .splash { background: #000; isolation: isolate; }   /* the field paints over the black, under every child */
+  .splash::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background-image: radial-gradient(circle, rgba(244, 168, 0, .45) 1.3px, transparent 1.6px); background-size: 28px 28px; background-position: 14px 14px;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent), linear-gradient(180deg, transparent 6%, #000 30%, #000 70%, transparent 94%); -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent), linear-gradient(180deg, transparent 6%, #000 30%, #000 70%, transparent 94%); mask-composite: intersect; }
+}

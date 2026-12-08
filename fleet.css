@@ -1,0 +1,50 @@
+/* fleet views (DES-28): fleet list with scoped search, asset detail. Also the scoped search field and
+   recent-search rows shared by the Fleet, Manuals and Order History searches (DES-26). */
+@layer components {
+  /* ---------- scoped search field (fleet, manuals, orders) */
+  .fl-lbl, .sx-lbl { margin: 0 0 0 2px; }
+  .fl-find, .sx-find { margin-top: 6px; padding-right: 4px; }
+  .fl-find input, .sx-find input { -webkit-appearance: none; appearance: none; }
+  .fl-x { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 10px; color: var(--muted); }
+  .fl-x[hidden] { display: none; }
+  .fl-x .i { width: 20px; height: 20px; }
+  .fl-recent { margin-bottom: 4px; }
+  .fl-recent-row { min-height: 48px; padding: 0 14px; }
+  .fl-recent-row > .i:first-child { width: 20px; height: 20px; color: var(--muted); flex: none; }
+  .fl-recent-row .main b { font-weight: 500; }
+
+  /* ---------- location line: the chosen location, tap to change it */
+  .fl-loc { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin: 6px 0 2px; padding: 0 2px; font-size: 14px; line-height: 18px; color: var(--muted); text-align: left; }
+  .fl-loc > .i { width: 16px; height: 16px; flex: none; }
+  .fl-loc b { color: var(--ink); font-weight: 600; }
+  .fl-loc > span:nth-child(2) { flex: 1; min-width: 0; }
+  .fl-loc-chg { flex: none; color: var(--link); font-weight: 600; }
+  .fl-loc:active { opacity: .55; }
+
+  /* ---------- unit rows */
+  .fl-row { align-items: flex-start; min-height: 76px; padding: 12px 14px; }
+  .fl-row .thumb { margin-top: 2px; }
+  .fl-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .fl-top .chip { flex: none; }
+  .fl-mm { display: block; margin-top: 2px; font-size: 15px; line-height: 20px; color: var(--ink); }
+  .fl-row .main small + small { margin-top: 0; }
+  .fl-row .chev { align-self: center; }
+
+  /* ---------- asset detail */
+  .fa-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 16px 0 0; }
+  .fa-head .chip { margin-top: 4px; }
+  .btn.primary.fa-find { width: 100%; margin-top: 16px; }
+  .fa-find .i { width: 20px; height: 20px; }
+  .fa-links { margin-top: 12px; }
+  .fa-links .sym { width: 32px; margin-left: -4px; color: var(--accent-text); }
+  .fa-mono { font-variant-numeric: tabular-nums; letter-spacing: .2px; }
+  .fa-n { min-width: 22px; height: 22px; padding: 0 7px; border-radius: 11px; background: var(--container); font-size: 12px; font-weight: 700; line-height: 22px; text-align: center; }
+  .fa-wo, .fa-po { min-height: 64px; padding: 10px 14px; }
+  .fa-wo .end, .fa-po .end { flex-direction: row; }
+  .fa-none { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 12px 14px; font-size: 14px; line-height: 19px; color: var(--muted); }
+  .fa-none .i { width: 18px; height: 18px; flex: none; }
+
+  /* ---------- order history search (DES-32) */
+  .or-find { margin-bottom: 14px; }
+  .or-hit { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; padding: 8px 10px; border-radius: 10px; background: var(--sunken); font-size: 13px; line-height: 18px; color: var(--ink); }
+}
