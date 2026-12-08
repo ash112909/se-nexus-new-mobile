@@ -199,7 +199,7 @@ ARA.views.home = function (el, p) {
   ARA.ui.MENU = [
     ['#', 'Operations'], ['home', 'Home', 'home'], ['orders', 'Orders', 'work-orders'], ['approvals', 'Approvals', 'approvals'], ['fleet', 'Fleet', 'fleet'],
     ['#', 'Parts'], ['search', 'Search parts', 'search'], ['lists', 'Lists', 'lists'],
-    ['#', 'Knowledge'], ['manuals', 'Manuals & docs', 'manuals'], ['kb', 'Knowledge base', 'kb'], ['diag', 'Diagnostics', null],
+    ['#', 'Knowledge'], ['manuals', 'Manuals & docs', 'manuals'], ['kb', 'Knowledge base', 'kb'], ['diag', 'Diagnostics', 'diagnostics'],
   ];
   function locInfo(id) {
     if (id === 'all') return { name: 'All locations', sub: D.locations.reduce(function (n, l) { return n + l.units; }, 0) + ' units • ' + D.locations.length + ' branches' };

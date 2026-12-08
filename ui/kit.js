@@ -184,7 +184,7 @@
   // nav bar: o.back (label of the screen it returns to), o.title, o.right (html), o.close (modal: Cancel on the left)
   // o.back: the logical parent's name, o.backTo: its route (else derived from the name). The label shown is the
   // screen Back really returns to (ARA.backTarget, 1017): the previous screen, or the parent when opened directly
-  var BACK_ROUTES = { Home: 'home', Catalog: 'suppliers', 'Work Orders': 'work-orders', Approvals: 'approvals', Notifications: 'notifications', Fleet: 'fleet', Lists: 'lists', Orders: 'orders', Manuals: 'manuals', 'Knowledge Base': 'kb' };
+  var BACK_ROUTES = { Home: 'home', Catalog: 'suppliers', 'Work Orders': 'work-orders', Approvals: 'approvals', Notifications: 'notifications', Fleet: 'fleet', Lists: 'lists', Orders: 'orders', Manuals: 'manuals', 'Knowledge Base': 'kb', 'Diagnostic Assistant': 'diagnostics' };
   UI.nav = function (o) {
     ARA.setTitle(o.title);
     var bt = o.back ? ARA.backTarget(o.back, o.backTo || BACK_ROUTES[o.back] || 'home') : null;
@@ -290,7 +290,7 @@
     ['shopping-cart-check', 'Approvals', 'approvals'], ['time-past', 'Orders', 'work-orders'], ['truck-side', 'Fleet', 'fleet'],
     ['barcode-read', 'Scan Asset Tag', 'scan'],
     ['#', 'Parts'], ['search', 'Search Parts', 'search'], ['grid-alt', 'Parts Catalog', 'suppliers'], ['star', 'Recommended Parts', 'recommended'], ['list', 'Shopping Lists', 'lists'],
-    ['#', 'Knowledge'], ['book-alt', 'Manuals & Docs', 'manuals'], ['notebook', 'Knowledge Base', 'kb'], ['pulse', 'Diagnostics', null],
+    ['#', 'Knowledge'], ['book-alt', 'Manuals & Docs', 'manuals'], ['notebook', 'Knowledge Base', 'kb'], ['pulse', 'Diagnostics', 'diagnostics'],
   ];
 })();
 

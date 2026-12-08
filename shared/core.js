@@ -289,7 +289,7 @@
   // Opened directly (no previous screen), the label is the screen's logical parent and the button goes there.
   var titles = {};
   var ROUTE_TITLES = { home: 'Home', search: 'Search', suppliers: 'Catalog', supplier: 'Supplier', machine: 'Model', category: 'Parts', part: 'Part', cart: 'Cart', checkout: 'Checkout', 'wo-order': 'Place order', placed: 'Orders',
-    orders: 'Orders', order: 'Order', 'work-orders': 'Work Orders', 'work-order': 'Work Order', 'wo-new': 'New Work Order', approvals: 'Approvals', approval: 'Approval', notifications: 'Notifications',
+    orders: 'Orders', order: 'Order', 'work-orders': 'Work Orders', 'work-order': 'Work Order', 'wo-new': 'New Work Order', approvals: 'Approvals', approval: 'Approval', notifications: 'Notifications', diagnostics: 'Diagnostic Assistant',
     manuals: 'Manuals', manual: 'Document', kb: 'Knowledge Base', article: 'Article', notice: 'Notice', fleet: 'Fleet', asset: 'Unit', lists: 'Lists', list: 'List', 'list-edit': 'List', recommended: 'Recommended', scan: 'Scan', push: 'Notifications' };
   function routeTitle(h) { var n = (h || '').replace(/^#\/?/, '').split('?')[0]; return ROUTE_TITLES[n] || 'Back'; }
   ARA.setTitle = function (t) { if (t) titles[location.hash || '#/' + ARA.initial] = t; };
