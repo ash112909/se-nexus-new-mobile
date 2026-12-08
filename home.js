@@ -1,0 +1,293 @@
+/* Home (M06), its menu (M08) and the profile sheet (M07). Layout and content follow the latest
+   Figma frames "12 · Home · web search" and "13b · Drawer · header visible" (DesignHandoff-0925-Dev,
+   exported 2026-09-29).
+   - The black header with search stays put; the menu opens in place under it while the burger
+     morphs into an X.
+   - Approval cards page sideways with snap; Approve signs the order off, Review opens the approval.
+   - 1007: every tile, header button and menu row goes to its branch (ui/kit.js UI.MENU).
+   - 1008 (DES-41): search by type under the field (Parts, Fleet, Manuals, Orders), Fleet and Shopping
+     Lists tiles; the Fleet count follows the location like Work Orders.
+   - Profile (in the menu) holds the locations, which filter the work orders, and Sign out.
+   - 1016 (second-opinion review F03, F06, F10, F16, F18): the chosen location sits under the greeting and opens the
+     locations; approvals are labelled "All branches" (they are not filtered by location) and every card names its
+     branch and why it needs sign-off. 1019 (owner): every request is the same simple case, Review and Approve (the
+     warranty-only Review card is gone). Cards and rows grow with their text. (The 1016 summary and destination list were replaced in 1017.)
+   - 1017 (owner, image 2): the landing matches the owner's reference screen: black header with rounded bottom
+     corners over the status band, "+ Search SmartEquip" with a mic plate, a 2-line greeting with the first name in
+     yellow, the approval card (Review, then Approve in identity yellow), a bar page indicator and 4 tiles (Work
+     Orders, Browse Parts, Support Content, Scan), then Support & Knowledge and Recommended Parts (owner, 2nd request).
+     The approved-frame version is kept as plan B in 1017/plan-b.
+   State: #/home?sheet=profile|menu */
+ARA.views.home = function (el, p) {
+  var D = ARA.data, esc = ARA.esc, icon = ARA.icon;
+  function pending() { return ARA.pendingApprovals(); }
+  function branch(a) { var l = ARA.loc(a.shipTo); return l ? l.name : ''; }
+  function card(a) {
+    return '<article class="card appr" data-order="' + a.order + '" aria-label="Order #' + a.order + ', ' + esc(branch(a)) + ', needs approval">' +
+      '<div class="appr-top"><span class="pill">Needs approval</span><span class="when">' + esc(a.when) + icon('clock') + '</span></div>' +
+      '<div class="appr-title"><b>Order #' + a.order + '</b><b>' + ARA.money(a.amount) + '</b></div>' +
+      '<p class="appr-meta">' + esc(a.machine) + ', ' + a.lines + ' lines<br>Submitted by ' + esc(a.by) + '</p>' +
+      // 1019 (owner): every card is the same simple case, Review and Approve
+      '<div class="appr-actions"><button class="btn-o" type="button" data-review="' + a.order + '">Review</button><button class="btn-y" type="button" data-approve="' + a.order + '">Approve</button>' +
+      '</div></article>';
+  }
+  function cards() {
+    var list = pending();
+    if (!list.length) return '<article class="card appr done"><span class="done-ico">' + icon('check') + '</span><b>All caught up</b><p>No orders are waiting for your approval.</p></article>';
+    return list.map(card).join('');
+  }
+  function dots() {
+    var n = Math.max(1, pending().length);
+    var h = '';
+    for (var k = 0; k < n; k++) h += '<button type="button" class="dot' + (k ? '' : ' on') + '" data-dot="' + k + '" aria-label="Order ' + (k + 1) + ' of ' + n + '"></button>';
+    return h;
+  }
+  // the approved tile grid (UI Elements "To" 435:1120): the approved titles; the subtitles say what each opens. The
+  // Work Orders count follows the location (1008), and its accessible name says which
+  function woLabel() { return ARA.workOrders().length + ' work orders, ' + (ARA.state.location === 'all' ? 'all locations' : 'at ' + ARA.locationLabel().name); }
+  function tiles() {
+    return [
+      ['work-orders', 'clipboard-list', '<b class="metric">' + ARA.workOrders().length + '</b>', 'Work Orders'],
+      ['suppliers', 'search', '<b>Browse Parts</b>', 'By machine or serial'],
+      ['manuals', 'document', '<b>Support Content</b>', 'Bulletins & guides'],
+      ['scan', 'scan-frame', '<b>Scan</b>', 'Serial plate'],
+      // 1017 (owner): the 2 tiles of the approved frame come back under the reference's 4, in the same style
+      ['kb', 'notebook', '<b>Support &amp; Knowledge</b>', 'Recalls and how-to'],
+      ['recommended', 'star', '<b>Recommended Parts</b>', 'Due for your fleet'],
+    ].map(function (t) {
+      return '<button class="card tile" type="button" data-go="' + t[0] + '"' + (t[0] === 'work-orders' ? ' aria-label="' + esc(woLabel()) + '"' : '') + '>' + icon(t[1]) +
+        '<span class="tile-t">' + t[2] + '</span><small class="tile-s">' + esc(t[3]) + '</small></button>';
+    }).join('');
+  }
+
+  el.innerHTML =
+    '<section class="view home">' +
+      '<header class="hdr">' +
+        '<div class="hdr-row">' + ARA.mcLogo('#FFFFFF', 'var(--brand)') + '<span class="spacer"></span>' +
+          '<button class="plate" type="button" aria-label="Notifications, ' + ARA.unread() + ' unread" data-go="notifications">' + icon('bell') + (ARA.unread() ? '<span class="dot-badge"></span>' : '') + '</button>' +
+          ARA.ui.cartBtn() +
+          '<button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu" data-open="menu">' +
+            '<svg class="burger" viewBox="0 0 24 24" aria-hidden="true"><line class="b1" x1="2" y1="5" x2="22" y2="5"/><line class="b2" x1="2" y1="12" x2="22" y2="12"/><line class="b3" x1="2" y1="19" x2="22" y2="19"/></svg></button>' +
+        '</div>' +
+        '<div class="search-field"><button class="sf-main" type="button" data-go="search" aria-label="Search SmartEquip">' + icon('plus-small') + '<span>Search SmartEquip</span></button>' +
+          '<button class="sf-voice" type="button" aria-label="Voice search" data-voice-go>' + icon('microphone') + '</button></div>' +
+      '</header>' +
+      '<div class="scroll-wrap"><div class="ptr" aria-hidden="true">' + ARA.activity() + '</div>' +
+        '<div class="scroll" id="home-body">' +
+          '<h1 class="greet">' + ARA.greeting() + ',<br><span class="greet-name">' + esc(D.user.first) + '</span></h1>' +
+          // approvals: hidden when nothing waits; after the last approval "All caught up" shows, then the section folds away
+          '<div class="appr-sec" id="appr-sec"' + (pending().length ? '' : ' hidden') + '>' +
+            '<h2 class="sr-only" id="appr-h">Waiting for your approval, all branches</h2>' +
+            '<div class="cards" id="cards" role="region" aria-roledescription="carousel" aria-labelledby="appr-h">' + cards() + '</div>' +
+            '<div class="dots" id="dots">' + dots() + '</div></div>' +
+          '<div class="tiles" id="tiles">' + tiles() + '</div>' +
+        '</div></div>' +
+    '</section>' +
+    '<div class="layer" id="layer"></div>';
+  ARA.chrome({ status: 'light', indicator: 'dark' }); // 1021: white status icons over the black band (light) or #141416 (dark)
+
+  var layer = el.querySelector('#layer'), scroll = el.querySelector('#home-body'), wrap = el.querySelector('.scroll-wrap');
+  var track = el.querySelector('#cards'), dotsEl = el.querySelector('#dots');
+  var open = null, lastFocus = null;
+
+  // ---------- approval carousel: snap paging, dots follow, mouse drag on a computer
+  function page() { return Math.round(track.scrollLeft / (track.firstElementChild.offsetWidth + 20)); }
+  function syncDots() { var k = page(); dotsEl.querySelectorAll('.dot').forEach(function (d, i) { d.classList.toggle('on', i === k); }); }
+  function goTo(k) { track.scrollTo({ left: k * (track.firstElementChild.offsetWidth + 20), behavior: ARA.reducedMotion ? 'auto' : 'smooth' }); }
+  track.addEventListener('scroll', syncDots, { passive: true });
+  (function mouseDrag() {
+    var x0 = null, s0 = 0, moved = false;
+    track.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse' || e.button) return; x0 = e.clientX; s0 = track.scrollLeft; moved = false; track.classList.add('dragging'); });
+    window.addEventListener('pointermove', function (e) { if (x0 == null) return; var k = track.getBoundingClientRect().width / track.offsetWidth || 1; var dx = (e.clientX - x0) / k; if (Math.abs(dx) > 4) moved = true; track.scrollLeft = s0 - dx; });
+    window.addEventListener('pointerup', function () {
+      if (x0 == null) return;
+      var start = Math.round(s0 / (track.firstElementChild.offsetWidth + 20)), delta = track.scrollLeft - s0;
+      x0 = null; track.classList.remove('dragging');
+      var n = track.children.length;
+      goTo(Math.max(0, Math.min(n - 1, start + (delta > 40 ? 1 : delta < -40 ? -1 : 0))));
+    });
+    track.addEventListener('click', function (e) { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+  })();
+  // the "All caught up" card has done its job: the section collapses and the tiles move up
+  var foldTimer = null;
+  function foldApprovals() {
+    var sec = el.querySelector('#appr-sec');
+    if (!sec || sec.hidden) return;
+    var h = sec.offsetHeight;
+    sec.style.overflow = 'hidden';
+    // ends where the hidden state rests: the section's 22px margin shrinks to 18 + the tiles' 4 = their 22px gap
+    var mt = parseFloat(getComputedStyle(sec).marginTop) || 0, tt = parseFloat(getComputedStyle(el.querySelector('#tiles')).marginTop) || 0;
+    ARA.animate(sec, [{ height: h + 'px', marginTop: mt + 'px', opacity: 1 }, { height: '0px', marginTop: Math.max(0, mt - tt) + 'px', opacity: 0 }], { duration: 420, easing: ARA.EASE }).then(function () {
+      sec.hidden = true; sec.style.overflow = '';
+      sec.getAnimations().forEach(function (a) { a.cancel(); });
+    });
+  }
+  function approve(btn) {
+    var order = btn.dataset.approve, c = btn.closest('.appr');
+    if (btn.getAttribute('aria-busy') === 'true' || !ARA.pendingApprovals().some(function(a){return String(a.order)===String(order);})) return;
+    btn.innerHTML = ARA.activity();
+    btn.setAttribute('aria-busy', 'true');
+    setTimeout(function () {
+      var ap = ARA.approval(order);
+      if (!ARA.pendingApprovals().some(function(a){return String(a.order)===String(order);})) return;
+      var w=ARA.wo(ap.wo), unit=w && ARA.asset(w.equip);
+      try { ARA.tx.fulfill(ap.items.map(function(i){return {id:'approval-'+ap.order+'-'+i.pn,pn:i.pn,qty:i.qty,wo:ap.wo,unit:unit && unit.equip,serial:unit && unit.serial,shipTo:ap.shipTo,backorderAccepted:!!ap.backorderAccepted};}),{shipTo:ap.shipTo,needBy:ap.needBy,wo:ap.wo,from:'approval',idempotencyKey:'approval:'+ap.order}); }
+      catch(err) { btn.removeAttribute('aria-busy'); btn.textContent='Approve'; ARA.toast('Request remains pending. Open it to review: '+err.message,'exclamation'); return; }
+      ARA.state.approved[order] = true; ARA.save();
+      ARA.toast('Order #' + order + ' approved', 'check');
+      ARA.animate(c, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-8px) scale(.96)' }], { duration: 260 }).then(function () {
+        track.innerHTML = cards();
+        dotsEl.innerHTML = dots();
+        track.scrollLeft = 0;
+        ARA.animate(track.firstElementChild, [{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: 480, easing: ARA.SPRING, fill: 'none' });
+        if (!pending().length) foldTimer = setTimeout(foldApprovals, ARA.reducedMotion ? 1200 : 2800);
+      });
+    }, ARA.reducedMotion ? 0 : 650);
+  }
+
+  // ---------- menu: in place under the fixed header, burger morphs into an X
+  var menu = null, menuBtn = el.querySelector('.menu-btn');
+  function menuHtml() {
+    var rows = ARA.ui.MENU;
+    return '<nav class="menu-panel" id="menu" aria-label="Menu">' +
+      '<button class="m-profile stag" type="button" data-open="profile"><span class="m-plate">' + icon('user') + '</span><span>Profile</span></button>' +
+      rows.map(function (r) {
+        if (r[0] === '#') return '<h3 class="m-group stag">' + r[1] + '</h3>';
+        if (!r[2]) return '<div class="m-row stag off" aria-disabled="true">' + icon(r[0]) + '<span>' + esc(r[1]) + '</span><span class="m-later">Soon</span></div>';
+        return '<button class="m-row stag" type="button"' + (r[2] === 'home' ? ' aria-current="page" data-menu-close' : ' data-menu-go="' + r[2] + '"') + '>' + icon(r[0]) + '<span>' + esc(r[1]) + '</span>' +
+          (r[2] === 'approvals' && pending().length ? '<span class="m-count">' + pending().length + '</span>' : '') +
+          (r[2] === 'notifications' && ARA.unread() ? '<span class="m-count">' + ARA.unread() + '</span>' : '') +
+          (r[2] === 'cart' && ARA.cartCount() ? '<span class="m-count">' + ARA.cartCount() + '</span>' : '') + '</button>';
+      }).join('') +
+      '<div class="m-powered stag"><span>Powered by</span>' + ARA.seLogo('auto') + '</div>' +
+    '</nav>';
+  }
+  function openMenu() {
+    if (menu) return;
+    wrap.insertAdjacentHTML('beforeend', menuHtml());
+    menu = wrap.querySelector('.menu-panel');
+    menuBtn.setAttribute('aria-expanded', 'true');
+    menuBtn.setAttribute('aria-label', 'Close menu');
+    scroll.inert = true;
+    scroll.getAnimations().forEach(function (a) { a.cancel(); });
+    ARA.animate(scroll, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(0.94) translateY(12px)' }], { duration: 300, fill: 'forwards' });
+    ARA.animate(menu, [{ opacity: 0 }, { opacity: 1 }], { duration: 180, fill: 'none' });
+    menu.querySelectorAll('.stag').forEach(function (n, i) {
+      ARA.animate(n, [{ opacity: 0, transform: 'translateY(-12px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: 60 + i * 22, easing: ARA.SPRING, fill: 'backwards' });
+    });
+    if (!ARA.flags.capture) { var f = menu.querySelector('[aria-current]'); if (f) f.focus({ preventScroll: true }); }
+  }
+  function closeMenu(quick) {
+    if (!menu) return Promise.resolve();
+    var m = menu, items = [].slice.call(m.querySelectorAll('.stag'));
+    menu = null;
+    menuBtn.setAttribute('aria-expanded', 'false');
+    menuBtn.setAttribute('aria-label', 'Open menu');
+    m.inert = true;
+    items.forEach(function (n, i) {
+      n.getAnimations().forEach(function (a) { a.cancel(); });
+      ARA.animate(n, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-8px)' }], { duration: 160, delay: quick ? 0 : (items.length - i) * 8, fill: 'forwards' });
+    });
+    var gone = ARA.animate(m, [{ opacity: 1 }, { opacity: 0 }], { duration: 220, delay: quick ? 60 : 120, fill: 'forwards' }).then(function () { m.remove(); });
+    scroll.inert = false;
+    scroll.getAnimations().forEach(function (a) { a.cancel(); });
+    ARA.animate(scroll, [{ opacity: 0, transform: 'scale(0.94) translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: 110, easing: ARA.SPRING, fill: 'backwards' });
+    if (!ARA.flags.capture) menuBtn.focus({ preventScroll: true });
+    return gone;
+  }
+
+  // ---------- profile sheet: who is signed in, locations, sign out
+  function onClosed() {
+    open = null;
+    history.replaceState(null, '', '#/home');
+    if (lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
+  }
+  function openProfile() {
+    var rows = [{ id: 'all', name: 'All locations', sub: 'Cross-location view' }].concat(D.locations.map(function (l) {
+      return { id: l.id, name: l.name, sub: l.units + ' units · ' + l.address };
+    }));
+    open = IOS.sheet(layer,
+      '<div class="sheet-hd prof"><span class="avatar">' + esc(D.user.initials) + '</span><div><h2 id="prof-title">' + esc(D.user.name) + '</h2><p>' + esc(D.user.role + ' · ' + D.fleet.name) + '</p></div>' +
+        '<button class="close" type="button" aria-label="Close" data-close>' + icon('cross-small') + '</button></div>' +
+      '<h3 class="grp-label">Locations</h3>' +
+      '<div class="group" role="radiogroup" aria-label="Location" data-select="manual">' + rows.map(function (r) {
+        var on = ARA.state.location === r.id;
+        return '<button class="loc" type="button" role="radio" aria-checked="' + on + '" data-loc="' + r.id + '">' +
+          (r.id === 'all' ? ARA.mark() : '<span class="pin">' + icon('marker') + '</span>') +
+          '<span class="txt"><b>' + esc(r.name) + '</b><small>' + esc(r.sub) + '</small></span>' + icon('check', 'tick') + '</button>';
+      }).join('') + '</div>' +
+      appearance() +
+      '<div class="group"><button class="row-danger" type="button" data-signout>Sign Out</button></div>',
+      { label: 'prof-title', onClose: onClosed });
+    window.ARATheme.bind(layer.querySelector('.appearance'));
+    var cur = layer.querySelector('[aria-checked="true"]');
+    if (cur && !ARA.flags.capture) cur.focus({ preventScroll: true });
+  }
+  // Appearance: System, Light, Dark as an iOS segmented control; shared/theme.js applies and saves the choice
+  function appearance() {
+    var T = window.ARATheme;
+    return '<h3 class="grp-label" id="prof-appearance">Appearance</h3>' +
+      '<div class="segi appearance" role="radiogroup" aria-labelledby="prof-appearance" aria-describedby="prof-appearance-foot"><span class="segi-thumb" aria-hidden="true"></span>' +
+      T.prefs.map(function (p) {
+        var on = T.pref() === p;
+        return '<button class="segi-btn" type="button" role="radio" aria-checked="' + on + '" tabindex="' + (on ? 0 : -1) + '" data-theme-pref="' + p + '"><span class="lbl">' + T.labels[p] + '</span></button>';
+      }).join('') + '</div>' +
+      '<p class="grp-foot" id="prof-appearance-foot">System matches this iPhone’s Light or Dark setting.</p>';
+  }
+  function chooseLocation(btn) {
+    layer.querySelectorAll('.loc').forEach(function (b) { b.setAttribute('aria-checked', String(b === btn)); });
+    ARA.animate(btn.querySelector('.tick'), [{ transform: 'scale(0.4)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 420, easing: ARA.SPRING, fill: 'none' });
+    ARA.state.location = btn.dataset.loc;
+    ARA.save();
+    setTimeout(function () {
+      open && open.close();
+      var metric = el.querySelector('.tile .metric');
+      metric.textContent = ARA.workOrders().length;
+      metric.closest('.tile').setAttribute('aria-label', woLabel());
+      ARA.animate(metric, [{ transform: 'scale(1.35)', color: 'var(--accent-text)' }, { transform: 'scale(1)', color: 'var(--ink)' }], { duration: 600, easing: ARA.SPRING, fill: 'none' });
+    }, ARA.reducedMotion ? 0 : 220);
+  }
+  function signOut() {
+    IOS.actionSheet({
+      title: 'Sign out of Mid-County?',
+      message: 'You will need your password to sign in again on this iPhone.',
+      actions: [
+        { label: 'Sign Out', style: 'destructive', handler: function () { ARA.signOut(); ARA.replace('login', 'fade'); } },
+        { label: 'Cancel', style: 'cancel' },
+      ],
+    });
+  }
+
+  function onClick(e) {
+    var t = e.target.closest('button');
+    if (t && t.dataset.menuGo) { var dest = t.dataset.menuGo; closeMenu(true); ARA.go(dest); return; }
+    if (t && t.hasAttribute('data-voice-go')) { ARA.go('search', { voice: ARA.state.micAsked ? (ARA.state.micAllowed ? '1' : 'denied') : 'ask' }); return; }
+    if (t && t.dataset.out) { ARA.toast(t.dataset.out + ' is coming soon', 'time-past'); return; }
+    if (t && t.dataset.go) { ARA.kitClick(e); return; }
+    if (!t) return;
+    if (t.hasAttribute('data-close')) { open && open.close(); return; }
+    if (t.hasAttribute('data-menu-close')) { closeMenu(); return; }
+    if (t.dataset.open === 'menu') { if (menu) closeMenu(); else openMenu(); return; }
+    if (t.dataset.open === 'profile') { lastFocus = menuBtn; closeMenu(true).then(openProfile); return; }
+    if (t.dataset.loc) { chooseLocation(t); return; }
+    if (t.dataset.approve) { approve(t); return; }
+    if (t.dataset.review) { ARA.go('approval', { id: t.dataset.review }); return; }
+    if (t.dataset.dot) { goTo(+t.dataset.dot); return; }
+    if (t.hasAttribute('data-signout')) { signOut(); return; }
+    if (t.dataset.nb) ARA.notBuilt(t.dataset.nb);
+  }
+  function onKey(e) {
+    if (e.key !== 'Escape' || document.querySelector('.as-host')) return;
+    if (open) open.close(); else if (menu) closeMenu();
+  }
+  el.addEventListener('click', onClick);
+  document.addEventListener('keydown', onKey);
+  var detachPtr = IOS.pullToRefresh(scroll, el.querySelector('.ptr'), function () {
+    return new Promise(function (r) { setTimeout(r, 1200); }).then(function () { ARA.toast('Up to date', 'check'); });
+  });
+
+  if (p.sheet === 'profile' || p.sheet === 'locations') openProfile();
+  if (p.sheet === 'menu') openMenu();
+
+  return function () { clearTimeout(foldTimer); document.removeEventListener('keydown', onKey); detachPtr(); };
+};
