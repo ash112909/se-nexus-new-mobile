@@ -1,23 +1,30 @@
-/* Manuals and documents (B7; DES-31 Manuals Search, DES-26 scoped entry). Machine pills under the header
-   plate, a search field scoped to manuals, language (All, English, Spanish) and document type filters,
-   recent manual searches, then the documents.
+/* Manuals and documents (B7; DES-31 Manuals Search, DES-26 scoped entry). A search field scoped to manuals and
+   web's 4 filters (1208, owner: the same as web's #/manuals): Supplier (All suppliers, then each supplier with
+   manuals), Machine (All machines, then each model), Type (All types, then Service, Operator, Bulletin and Parts
+   with counts of what the other filters and the search leave; empty types cannot be chosen) and Language (All
+   languages, English, Spanish). Changing supplier, machine or language drops a type that no longer has documents.
+   Recent manual searches, then the documents.
    Search matches titles, the machine, section headings and section text (sections[].text). Each result
    shows its document type badge (Text, Scanned, Mixed) and language. Text documents list up to 2 matching
    sections with a highlighted snippet and "Section 4.3 · page 4"; choosing one opens the viewer at that
    page. Scanned and mixed documents match at document level only and open at page 1.
    Query and filters are kept for the session (ARA.state.search.manuals).
-   State: #/manuals?m=1930ES&type=Service&lang=es&q=seal */
+   State: #/manuals?sup=JLG&m=1930ES&type=Service&lang=es&q=seal */
 ARA.views.manuals = function (el, p) {
   var D = ARA.data, esc = ARA.esc, icon = ARA.icon, UI = ARA.ui;
-  var MACHINES = [['all', 'All']].concat(Object.keys(D.machines).map(function (k) { return [k, D.machines[k].name]; }));
+  var MACHINES = [['all', 'All machines']].concat(Object.keys(D.machines).map(function (k) { return [k, D.machines[k].name]; }));
   var TYPES = ['Service', 'Operator', 'Bulletin', 'Parts'];
   var TONE = { Service: 'info', Operator: 'neutral', Bulletin: 'warning', Parts: 'success' };
-  var LANGS = [['any', 'All'], ['en', 'English'], ['es', 'Spanish']];
+  var LANGS = [['any', 'All languages'], ['en', 'English'], ['es', 'Spanish']];
   var LANG = { en: 'English', es: 'Spanish' };
   var FORMAT = { text: 'Text', scan: 'Scanned', mixed: 'Mixed' };
+  var supMap = {};
+  D.manuals.forEach(function (d) { var mc = D.machines[d.machine]; if (mc && !supMap[mc.supplier]) supMap[mc.supplier] = mc.make || mc.supplier; });
+  var SUPS = [['any', 'All suppliers']].concat(Object.keys(supMap).sort().map(function (k) { return [k, supMap[k]]; }));
   var S = ARA.state.search || (ARA.state.search = {});
-  var mem = S.manuals || (S.manuals = { q: '', m: 'all', type: null, lang: 'any', recent: [] });
-  var fromUrl = p.m != null || p.type != null || p.lang != null || p.q != null;
+  var mem = S.manuals || (S.manuals = { q: '', m: 'all', type: null, lang: 'any', sup: 'any', recent: [] });
+  var fromUrl = p.m != null || p.type != null || p.lang != null || p.q != null || p.sup != null;
+  var sup = supMap[p.sup] ? p.sup : fromUrl ? 'any' : (mem.sup || 'any');
   var m = D.machines[p.m] ? p.m : fromUrl ? 'all' : (mem.m || 'all');
   var type = TYPES.indexOf(p.type) >= 0 ? p.type : fromUrl ? null : mem.type;
   var lang = LANG[p.lang] ? p.lang : fromUrl ? 'any' : (mem.lang || 'any');
@@ -49,19 +56,34 @@ ARA.views.manuals = function (el, p) {
     var found = searchable(d) ? secs.filter(function (s) { return has(s.title + ' ' + s.text, t); }) : [];
     return { doc: d, sections: found.slice(0, 2), page: found.length ? found[0].page : 1 };
   }
-  function base() { return D.manuals.filter(function (d) { return (m === 'all' || d.machine === m) && (lang === 'any' || d.language === lang); }); }
-  function pick() { return base().filter(function (d) { return !type || d.type === type; }).map(hit).filter(Boolean); }
-  function typeChips() {
-    var b = base().map(hit).filter(Boolean).map(function (h) { return h.doc; });
-    return '<div class="mn-types" role="group" aria-label="Document type">' + TYPES.map(function (t) {
-      var n = b.filter(function (d) { return d.type === t; }).length;
-      return '<button type="button" class="mn-type" aria-pressed="' + (type === t) + '" data-type="' + t + '"' + (n || type === t ? '' : ' disabled') + '>' + t + ' <span>' + n + '</span></button>';
-    }).join('') + '</div>';
+  // as web: machine, language and supplier, then the search; type on top
+  function inSupplier(d) { return sup === 'any' || (D.machines[d.machine] && D.machines[d.machine].supplier === sup); }
+  function base() { return D.manuals.filter(function (d) { return (m === 'all' || d.machine === m) && (lang === 'any' || d.language === lang) && inSupplier(d); }).map(hit).filter(Boolean); }
+  function pick() { return base().filter(function (h) { return !type || h.doc.type === type; }); }
+  function typeCount(t) { return base().filter(function (h) { return h.doc.type === t; }).length; }
+  function dropType() { if (type && !base().some(function (h) { return h.doc.type === type; })) type = null; }
+  function chip(key, label, on, name) {
+    return '<button class="ord-date' + (on ? ' on' : '') + '" type="button" data-flt="' + key + '" aria-haspopup="dialog" aria-label="' + esc(name + ': ' + label) + '">' + esc(label) + icon('angle-small-down') + '</button>';
   }
-  function langSeg() {
-    return UI.pills('Language', LANGS.map(function (l) {
-      return [l[0], l[1], D.manuals.filter(function (d) { return (m === 'all' || d.machine === m) && (l[0] === 'any' || d.language === l[0]); }).map(hit).filter(Boolean).length];
-    }), lang);
+  function filters() {
+    var lbl = function (list, v) { return list.find(function (x) { return x[0] === v; })[1]; };
+    return '<div class="mn-flts" role="group" aria-label="Filters">' +
+      chip('sup', lbl(SUPS, sup), sup !== 'any', 'Supplier') + chip('m', lbl(MACHINES, m), m !== 'all', 'Machine') +
+      chip('type', type ? type + ' (' + typeCount(type) + ')' : 'All types', !!type, 'Document type') + chip('lang', lbl(LANGS, lang), lang !== 'any', 'Language') + '</div>';
+  }
+  function choose(key) {
+    var opts, cur, title;
+    if (key === 'sup') { opts = SUPS; cur = sup; title = 'Supplier'; }
+    else if (key === 'm') { opts = MACHINES; cur = m; title = 'Machine'; }
+    else if (key === 'lang') { opts = LANGS; cur = lang; title = 'Language'; }
+    else { title = 'Document type'; cur = type || ''; opts = [['', 'All types']].concat(TYPES.filter(function (t) { return typeCount(t) || type === t; }).map(function (t) { return [t, t + ' (' + typeCount(t) + ')']; })); }
+    IOS.actionSheet({ title: title, actions: opts.map(function (o) {
+      return { label: o[1] + (o[0] === cur ? ' ✓' : ''), handler: function () {
+        if (key === 'type') type = o[0] || null;
+        else { if (key === 'sup') sup = o[0]; else if (key === 'm') m = o[0]; else lang = o[0]; dropType(); }
+        render();
+      } };
+    }).concat([{ label: 'Cancel', style: 'cancel' }]) });
   }
   function secLabel(s) { var n = /^(\d+(?:\.\d+)*)\s/.exec(s.title); return (n ? 'Section ' + n[1] : s.title) + ' · page ' + s.page; }
   function snippet(text) {
@@ -110,29 +132,26 @@ ARA.views.manuals = function (el, p) {
   el.innerHTML = '<section class="view screen mn">' +
     UI.nav({ back: 'Home', title: 'Manuals & Docs', large: true, below: '<div class="nav-search">' + '<label class="form-lbl sx-lbl" for="mn-q">Search manuals</label>' +
       '<div class="field sx-find mn-find">' + icon('search') + '<input type="text" id="mn-q" value="' + esc(q) + '" placeholder="Search manuals by title or section" autocomplete="off" enterkeyhint="search">' +
-        '<button type="button" class="fl-x" data-qx aria-label="Clear search"' + (q ? '' : ' hidden') + '>' + icon('cross-small') + '</button></div>' + '</div>' + '<div id="mn-pills">' + UI.pills('Machine', MACHINES, m) + '</div>' }) +
+        '<button type="button" class="fl-x" data-qx aria-label="Clear search"' + (q ? '' : ' hidden') + '>' + icon('cross-small') + '</button></div>' + '</div>' + '<div id="mn-flts">' + filters() + '</div>' }) +
     '<div class="pane">' +
       
-      '<div class="mn-lang" id="mn-lang">' + langSeg() + '</div>' +
-      '<div id="mn-types">' + typeChips() + '</div>' +
       '<div id="mn-list">' + list() + '</div>' +
       '<p class="mn-note">' + icon('info') + 'Bulletins also reach you in Notifications.</p>' +
     '</div></section><div class="layer" id="layer"></div>';
   ARA.chrome({ status: 'dark', indicator: 'dark' });
 
-  function save() { mem.q = q; mem.m = m; mem.type = type; mem.lang = lang; ARA.save(); }
+  function save() { mem.q = q; mem.m = m; mem.type = type; mem.lang = lang; mem.sup = sup; ARA.save(); }
   function sync() {
     var h = [];
+    if (sup !== 'any') h.push('sup=' + sup);
     if (m !== 'all') h.push('m=' + m);
     if (type) h.push('type=' + type);
     if (lang !== 'any') h.push('lang=' + lang);
     if (q.trim()) h.push('q=' + encodeURIComponent(q.trim()));
     history.replaceState(null, '', '#/manuals' + (h.length ? '?' + h.join('&') : ''));
   }
-  function render(all) {
-    if (all) el.querySelector('#mn-pills').innerHTML = UI.pills('Machine', MACHINES, m);
-    el.querySelector('#mn-lang').innerHTML = langSeg();
-    el.querySelector('#mn-types').innerHTML = typeChips();
+  function render() {
+    el.querySelector('#mn-flts').innerHTML = filters();
     el.querySelector('#mn-list').innerHTML = list();
     el.querySelector('[data-qx]').hidden = !q;
     save(); sync();
@@ -150,12 +169,10 @@ ARA.views.manuals = function (el, p) {
     if (ARA.kitClick(e)) return;
     var t = e.target.closest('button');
     if (!t || t.closest('[inert]')) return;
-    if (t.dataset.pill && t.closest('#mn-lang')) { lang = t.dataset.pill; render(false); return; }
-    if (t.dataset.pill) { m = t.dataset.pill; if (type && !base().some(function (d) { return d.type === type; })) type = null; render(true); return; }
-    if (t.dataset.type) { type = type === t.dataset.type ? null : t.dataset.type; render(false); return; }
+    if (t.dataset.flt) { choose(t.dataset.flt); return; }
     if (t.hasAttribute('data-qx')) { q = ''; input.value = ''; render(false); return; }
     if (t.dataset.recent) { q = t.dataset.recent; input.value = q; render(false); remember(); return; }
-    if (t.hasAttribute('data-clear')) { m = 'all'; type = null; lang = 'any'; q = ''; input.value = ''; render(true); return; }
+    if (t.hasAttribute('data-clear')) { m = 'all'; type = null; lang = 'any'; sup = 'any'; q = ''; input.value = ''; render(); return; }
     if (t.dataset.doc) {
       remember();
       var d = D.manuals.find(function (x) { return x.id === t.dataset.doc; });

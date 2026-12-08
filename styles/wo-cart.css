@@ -233,3 +233,9 @@
   .kb-tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 10px; }
   .ar-wo { color: var(--link, var(--info)); font: inherit; }
 }
+/* 1208 (owner): Manuals & Docs filters as on web: Supplier, Machine, Type, Language */
+@layer components {
+  .mn-flts { display: flex; gap: 8px; overflow-x: auto; margin: 0; padding: 0 20px 16px; scrollbar-width: none; }
+  .mn-flts::-webkit-scrollbar { display: none; }
+  .mn-flts .ord-date { flex: none; white-space: nowrap; }
+}
