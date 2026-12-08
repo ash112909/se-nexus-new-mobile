@@ -200,7 +200,7 @@
     if (!tk.length) return [];
     return X.orders().filter(function (o) {
       var items = (o.items || []).map(function (i) { var p = X.part(i.pn); return i.pn + ' ' + (p ? p.name : ''); }).join(' ');
-      return X.hitTokens([o.po, o.wo || '', o.supplier, o.status, items].join(' '), tk);
+      return X.hitTokens([o.po, o.po.replace(/-/g, ''), o.wo || '', o.supplier, o.status, items].join(' '), tk);
     });
   };
   // News & Bulletins (recalls, service bulletins, supplier notices) and Knowledge Base articles: 1 row shape
@@ -302,237 +302,259 @@
     return f.join('');
   }
 
+  // ================================================================ the search screen (owner's frames, 2026-12)
+  // Black header: Back plate, then the field (microphone, a rule, the search key). Under it "Search for": the
+  // category select (Orders, Parts, Fleet, Manuals, Knowledge Base) as a dropdown pill that opens a sheet, then the
+  // category's own filter pills (Orders by status, Fleet by status, Knowledge Base by kind; Parts shows its context
+  // chips). Parts and Manuals go 1 step further in the sheet: Select Suppliers / Select Machines, multi-select with
+  // a search field, Apply (n) and Clear filter. Results: "Showing n results", View more in <category> (opens the
+  // section with the query and filter; Parts shows every result in place), then 1 card per result: tinted icon
+  // tile, title, reference, date or detail line, status pill. Nothing typed: "Start your search".
+  //   #/search  #/search?q=PO78&type=orders  #/search?type=parts&ctx=1  #/search?voice=1
+  var CATS = [['orders', 'Orders'], ['parts', 'Parts', 'suppliers'], ['fleet', 'Fleet'], ['manuals', 'Manuals', 'machines'], ['kb', 'Knowledge Base']];
+  var PILLS = {
+    orders: [['All', 'All'], ['Open', 'Open'], ['Shipped', 'Shipped'], ['Delivered', 'Delivered'], ['Backordered', 'Backordered'], ['Cancelled', 'Cancelled']],
+    fleet: [['All', 'All'], ['In service', 'In service'], ['Service due', 'Service due'], ['Down', 'Down']],
+    kb: [['all', 'All'], ['Recall', 'Recalls'], ['Bulletin', 'Bulletins'], ['Notice', 'Notices'], ['Article', 'Articles']],
+  };
+  // the same groups as Order History's filter (views/orders.js)
+  var ORDER_F = { Open: ['Recorded', 'Submitted', 'Requested', 'Backordered', 'Shipped'] };
+  var SHOWN = 5;
+  function catLabel(t) { var c = CATS.find(function (x) { return x[0] === t; }); return c ? c[1] : 'Parts'; }
+  function SVG(d) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; }
+  var X_ICON = SVG('<path d="M6 6l12 12M18 6 6 18"/>'), BACK_ICON = SVG('<path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/>');
+
   X.views.search = function (el, p) {
     var UI = X.ui;
     var S = X.state.search || (X.state.search = {});
-    var type = X.isSearchType(p.type) ? p.type : (p.type === 'machines' ? 'fleet' : 'parts');
+    var t0 = p.type === 'news' ? 'kb' : p.type === 'machines' ? 'fleet' : p.type;
+    var isCat = function (t) { return CATS.some(function (c) { return c[0] === t; }); };
+    var type = isCat(t0) ? t0 : isCat(S.type) ? S.type : 'parts';
+    var F = S.facets || (S.facets = { suppliers: [], machines: [], pill: {} });
     S.type = type; X.save();
     var submitted = p.q != null && p.q.trim() !== '' ? p.q.trim() : (p.ctx ? '' : null);
-    var parsedNow = null;
-    // a described query arriving by link or by Enter: its words become chips, the rest stays the query
+    // a described query arriving by link or by Enter: its words become context chips, the rest stays the query
     if (submitted && type === 'parts') {
       var pq = X.parseQuery(submitted);
       if (Object.keys(pq.ents).length) {
         X.applyWords(pq);
-        parsedNow = pq;
         submitted = pq.text;
-        var np = submitted ? { q: submitted } : { ctx: '1' };
-        history.replaceState(null, '', '#/search?' + new URLSearchParams(np).toString());
+        history.replaceState(null, '', '#/search?' + new URLSearchParams(submitted ? { q: submitted } : { ctx: '1' }).toString());
       }
     }
     if (submitted != null) X.searchMem(type).q = submitted;
+    var bt = X.backTarget('Home', 'home');
 
     el.innerHTML =
-      '<section class="view screen search-view">' +
-        '<header class="nav s-nav"><div class="nav-row">' +
-          (submitted != null ? (function () { var bt = X.backTarget('Home', 'home'); return '<button class="nav-back s-back" type="button" data-back="' + (bt.route || '') + '" aria-label="Back to ' + esc(bt.label) + '">' + icon('angle-small-left') + '</button>'; })() : '') +
-          '<form class="s-form" role="search" autocomplete="off">' +
-            '<label class="s-field">' + icon('search') + '<span class="sr-only" id="s-lbl">Search ' + esc(X.searchLabel(type).toLowerCase()) + '</span>' +
+      '<section class="view screen search-view sx">' +
+        '<header class="sx-hdr">' +
+          '<button class="sx-back" type="button" data-back="' + (bt.route || '') + '" aria-label="Back to ' + esc(bt.label) + '">' + BACK_ICON + '</button>' +
+          '<form class="s-form sx-form" role="search" autocomplete="off">' +
+            '<label class="sx-field"><span class="sr-only" id="s-lbl"></span>' +
               '<input id="s-q" type="text" name="q" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false" aria-labelledby="s-lbl" value="' + esc(submitted || '') + '"' + (submitted != null ? '' : ' data-autofocus') + '>' +
-              '<button class="s-clear" type="button" aria-label="Clear search"' + (submitted ? '' : ' hidden') + '>' + icon('cross-small') + '</button>' +
-              '<button class="s-mic" type="button" aria-label="Voice search"' + (submitted ? ' hidden' : '') + '>' + icon('microphone') + '</button></label>' +
+            '</label>' +
+            '<button class="sx-mic s-mic" type="button" aria-label="Voice search">' + icon('microphone') + '</button><span class="sx-div" aria-hidden="true"></span>' +
+            '<button class="sx-go" type="submit" aria-label="Search">' + icon('search') + '</button>' +
           '</form>' +
-          (submitted != null ? '' : '<button class="nav-txt s-cancel" type="button" data-back>Cancel</button>') +
-        '</div></header>' +
-        '<div class="pane" id="s-body"></div>' +
+        '</header>' +
+        '<div class="pane sx-body" id="s-body"></div>' +
         '<div class="layer" id="s-layer"></div>' +
       '</section>';
-    X.chrome({ status: 'dark', indicator: 'dark' });
+    X.chrome({ status: 'light', indicator: 'dark' });
 
-    var body = el.querySelector('#s-body'), input = el.querySelector('#s-q'), clear = el.querySelector('.s-clear'), mic = el.querySelector('.s-mic');
+    var body = el.querySelector('#s-body'), input = el.querySelector('#s-q'), mic = el.querySelector('.s-mic');
     var layer = el.querySelector('#s-layer');
-    var mode = submitted != null ? 'results' : 'idle', timer = null, liveQ = '';
+    var timer = null, liveQ = '', showAll = false;
 
-    function seg(withCounts) {
-      return '<div class="s-seg" id="s-seg">' + UI.pills('Search in', TYPES.map(function (t) {
-        var n = withCounts && submitted ? X.find(submitted, t[0]).length : null;
-        if (withCounts && t[0] === 'parts' && submitted != null) n = X.searchParts(submitted).groups.length;
-        return [t[0], t[1], n];
-      }), type) + '</div>';
-    }
-    function fbar() { return type === 'parts' ? '<div class="s-fbar">' + UI.filterBar() + '</div>' : ''; }
-    function browse() {
-      var b = { parts: ['suppliers', 'building', 'Browse suppliers', 'JLG and Skyjack catalogs', D.suppliers.length],
-        fleet: ['fleet', 'truck-side', 'Open Fleet', 'Every unit, by location and status', X.assetsHere().length],
-        manuals: ['manuals', 'book-alt', 'Open the library', 'Manuals and bulletins by machine', D.manuals.length],
-        orders: ['orders', 'time-past', 'Open order history', 'Every order, with status filters', X.orders().length],
-        news: ['kb', 'megaphone', 'Open the knowledge base', 'Recalls, bulletins and notices', D.news.length],
-        kb: ['kb', 'notebook', 'Open the knowledge base', 'How-to articles and bulletins', D.kb.length] }[type];
-      return '<div class="list"><button class="row" type="button" data-go="' + b[0] + '"><span class="lead-ico">' + icon(b[1]) + '</span>' +
-        '<span class="main"><b>' + b[2] + '</b><small>' + b[3] + '</small></span><span class="end-txt">' + b[4] + '</span>' + icon('angle-small-right', 'chev') + '</button></div>';
-    }
+    function pill() { var d = PILLS[type]; return d ? (F.pill[type] || d[0][0]) : null; }
+    function facetSel() { return type === 'parts' ? F.suppliers : type === 'manuals' ? F.machines : []; }
 
-    // ---------- rows
-    function partCard(g, q, compact) {
-      var p = g.lead;
-      if (g.parts.length === 1) {
-        return '<button class="res-card pc' + (compact ? ' compact' : '') + '" type="button"' + goAttrs(p) + '>' + UI.thumb() +
-          '<span class="main"><b>' + X.hl(p.name, q) + '</b><small>' + X.hl(p.pn, q) + ' · ' + esc(X.supplierOf(p.pn).name) + '</small><small>' + esc(fits(p)) + '</small>' +
-          '<span class="pc-tags">' + facts(p) + '</span>' +
-          '<span class="res-foot"><span class="pc-price">' + priceHtml(p) + '</span>' + UI.chip(p.stock) + '</span></span></button>';
-      }
-      var low = Math.min.apply(null, g.parts.map(function (x) { return x.price; }));
-      return '<div class="res-card pc grp' + (compact ? ' compact' : '') + '"><div class="pc-head">' + UI.thumb() +
-          '<span class="main"><b>' + X.hl(p.name, q) + '</b><small>Same part from ' + g.parts.length + ' suppliers</small>' +
-          '<span class="pc-tags"><span class="tag sup">' + g.parts.length + ' suppliers</span>' + facts(p) + '</span>' +
-          '<span class="res-foot"><span class="pc-price"><span class="from">From</span><b class="pr">' + X.money(low) + '</b><span class="uom">' + per(p) + '</span></span></span></span></div>' +
-        '<div class="pc-opts" role="list" aria-label="Supplier options">' + g.parts.map(function (x) {
-          return '<button class="pc-opt" type="button" role="listitem"' + goAttrs(x) + '><span class="main"><b>' + esc(X.supplierOf(x.pn).name) + '</b><small>' + X.hl(x.pn, q) + ' · ' + esc(fits(x, true)) + '</small></span>' +
-            '<span class="end"><span class="pc-price">' + priceHtml(x) + '</span>' + UI.stock(x) + '</span>' + icon('angle-small-right', 'chev') + '</button>';
-        }).join('') + '</div></div>';
+    // ---------- results of the category, as cards
+    function card(o) {
+      return '<button class="sx-card" type="button"' + o.go + '><span class="sx-ico">' + icon(o.icon) + '</span>' +
+        '<span class="sx-main"><b>' + o.title + '</b>' + (o.ref ? '<span class="sx-ref">' + o.ref + '</span>' : '') + (o.line ? '<span class="sx-line">' + o.line + '</span>' : '') + '</span>' +
+        (o.chip ? '<span class="sx-chip">' + o.chip + '</span>' : '') + '</button>';
     }
-    function otherRow(t, x, q) {
-      if (t === 'fleet') return '<button class="sug" type="button" data-go="asset" data-id="' + x.equip + '">' + UI.thumb() +
-        '<span class="main"><b>' + X.hl(x.equip, q) + ' · ' + X.hl(x.machine, q) + '</b><small>' + X.hl(x.serial, q) + ' · ' + esc(String(x.year)) + ' · ' + X.hl(x.location, q) + '</small></span>' + UI.chip(x.status) + '</button>';
-      if (t === 'news' || t === 'kb') return '<button class="sug kbs" type="button" data-go="article" data-id="' + x.id + '">' + UI.thumb(t === 'kb' ? 'notebook' : 'megaphone') +
-        '<span class="main"><b>' + X.hl(x.title, q) + '</b><small><span class="tag">' + esc(x.kind) + '</span> ' + X.hl(x.meta, q) + '</small><small class="snip">' + X.hl(x.summary, q) + '</small></span></button>';
-      if (t === 'manuals') {
-        var m = x.m, fmt = { scan: 'Scanned', mixed: 'Mixed' }[m.format] || 'Text';
-        return '<button class="sug man" type="button" data-go="manual" data-id="' + m.id + '" data-page="' + x.page + '">' + UI.thumb('book-alt') +
-          '<span class="main"><b>' + X.hl(m.title, q) + '</b><small><span class="tag">' + fmt + '</span><span class="tag">' + esc(m.type) + '</span>' + (m.language === 'es' ? '<span class="tag">Spanish</span>' : '') + (x.sec ? ' ' + X.hl(x.sec.title, q) + ' · page ' + x.page : ' Opens at page 1') + '</small>' +
-          (x.sec && m.format === 'text' ? '<small class="snip">' + X.hl(x.sec.text, q) + '</small>' : '') + '</span></button>';
-      }
-      return '<button class="sug" type="button" data-go="order" data-po="' + x.po + '">' + UI.thumb('receipt') +
-        '<span class="main"><b>' + X.hl(x.po, q) + '</b><small>' + X.hl(x.supplier, q) + (x.wo ? ' · WO ' + X.hl(x.wo, q) : '') + ' · ' + esc(x.placed) + '</small></span>' + UI.chip(x.status, x.tone) + '</button>';
-    }
-    function listFor(q) {
-      if (type === 'parts') return X.searchParts(q);
-      var r = X.find(q, type); return { list: r };
-    }
-
-    // ---------- interpretation line: what was understood
-    function interp(q, ents, pending) {
-      var chips = X.ctxChips().filter(function (c) { return !c.derived; });
-      var parts = [];
-      if (q) parts.push('<b>"' + esc(q) + '"</b>');
-      if (pending) X.entPhrases(ents).forEach(function (e) { parts.push('<span class="ip-ent">' + esc(e[1]) + '</span>'); });
-      else chips.forEach(function (c) {
-        var a = c.key === 'equip' ? X.asset(X.ctx().equip) : null;
-        parts.push('<span class="ip-ent">' + esc(c.key === 'equip' ? 'on ' + c.value + (a ? ' (' + a.machine + ')' : '') : c.key === 'wo' ? 'for work order ' + c.value : c.key === 'model' ? 'for the ' + c.value : c.label.toLowerCase() + ' ' + c.value) + '</span>');
+    function partsList(q) {
+      var r = X.searchParts(q), sel = F.suppliers;
+      var groups = r.groups.map(function (g) {
+        if (!sel.length) return g;
+        var ps = g.parts.filter(function (x) { return sel.indexOf(X.supplierOf(x.pn).id) >= 0; });
+        return ps.length ? { parts: ps, lead: ps[0] } : null;
+      }).filter(Boolean);
+      return groups.map(function (g) {
+        var x = g.lead, sups = g.parts.map(function (y) { return X.supplierOf(y.pn).name; });
+        return card({ go: goAttrs(x), icon: 'box', title: X.hl(x.name, q),
+          ref: X.hl(x.pn, q) + ' · ' + esc(sups.length > 1 ? sups.length + ' suppliers' : sups[0]),
+          line: g.parts.length > 1 ? 'From ' + X.money(Math.min.apply(null, g.parts.map(function (y) { return y.price; }))) : X.priceVisible(x) ? X.money(x.price) + ' ' + per(x) : 'Price with serial context',
+          chip: UI.chip(x.stock) });
       });
-      if (!parts.length) return '';
-      return '<p class="s-interp" aria-live="polite">' + icon(pending ? 'comment' : 'search') + '<span><span class="ip-k">' + (pending ? 'Enter will search for' : 'Searching for') + '</span> ' + parts.join(' <span class="ip-sep">·</span> ') + '</span></p>';
     }
-    // ---------- empty state (T5): no match, suggestions, catalog, the filter that hides results
-    function noResults(q, r) {
-      var lbl = X.searchLabel(type).toLowerCase();
-      var notice = '';
-      if (type === 'parts' && r.base > 0) {
-        var prim = X.ctxPrimary();
-        notice = '<div class="s-hide" role="status">' + icon('filter') + '<p><b>' + prim.length + ' filter' + (prim.length === 1 ? ' is' : 's are') + ' hiding results:</b> ' +
-          esc(prim.map(function (c) { return c.label + ' ' + c.value; }).join(', ')) + '. ' + nParts(r.base) + ' outside this context.</p>' +
-          '<button class="btn-o slim" type="button" data-fb-clear>Remove</button></div>';
-      }
-      var sug = X.suggest(q, type), tries = X.searchTry(type, q);
-      return notice + '<div class="no-res"><span class="nr-ico">' + icon('search') + '</span>' +
-        '<h2>No ' + esc(lbl) + ' match' + (q ? ' "' + esc(q) + '"' : ' these filters') + '</h2>' +
-        '<p>' + (type === 'parts' ? 'Check the spelling or try a part number. Searched the JLG and Skyjack catalogs.' : 'Check the spelling, or try another type above.') + '</p>' +
-        (sug.length ? '<div class="s-dym">' + sug.map(function (s) { return '<button class="try-chip dym" type="button" data-try="' + esc(s[1]) + '">' + (s[0] === 'spell' ? 'Did you mean <b>' + esc(s[1]) + '</b>' : '<b>' + esc(s[1]) + '</b>') + '</button>'; }).join('') + '</div>' : '') +
-        (type === 'parts' ? '<button class="btn primary" type="button" data-go="suppliers">' + icon('building') + 'Browse suppliers</button>' : '') + '</div>' +
-        (tries.length ? UI.overline('Try instead') + '<div class="try">' + tries.map(function (s) { return '<button class="try-chip" type="button" data-try="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') + '</div>' : '') +
-        (type !== 'parts' ? '<div class="s-browse">' + browse() + '</div>' : '');
+    function list(q) {
+      if (type === 'parts') return partsList(q);
+      var f = pill();
+      if (type === 'orders') return X.find(q, 'orders').filter(function (o) { return f === 'All' || (ORDER_F[f] || [f]).indexOf(o.status) >= 0; }).map(function (o) {
+        return card({ go: ' data-go="order" data-po="' + esc(o.po) + '"', icon: 'document', title: X.hl(o.po, q), ref: o.wo ? 'Work order #' + X.hl(o.wo, q) : X.hl(o.supplier, q), line: esc(o.placed), chip: UI.chip(o.status) });
+      });
+      if (type === 'fleet') return X.find(q, 'fleet').filter(function (a) { return f === 'All' || a.status === f; }).map(function (a) {
+        return card({ go: ' data-go="asset" data-id="' + esc(a.equip) + '"', icon: 'truck-side', title: X.hl(a.equip, q) + ' · ' + X.hl(a.machine, q), ref: X.hl(a.serial, q), line: esc(a.location), chip: UI.chip(a.status) });
+      });
+      if (type === 'manuals') return X.find(q, 'manuals').filter(function (x) { return !F.machines.length || F.machines.indexOf(x.m.machine) >= 0; }).map(function (x) {
+        var m = x.m;
+        return card({ go: ' data-go="manual" data-id="' + esc(m.id) + '" data-page="' + x.page + '"', icon: 'book-alt', title: X.hl(m.title, q),
+          ref: esc(m.type + (m.language === 'es' ? ' · Spanish' : ' · English')), line: x.sec ? 'Page ' + x.page + ' · ' + X.hl(x.sec.title, q) : esc(m.edition || '') });
+      });
+      // Knowledge Base: recalls, bulletins and notices (News & Bulletins) with the how-to articles
+      var TONE = { Recall: 'danger', Bulletin: 'warning', Notice: 'neutral', Article: 'neutral' };
+      return X.find(q, 'news').concat(X.find(q, 'kb')).filter(function (x) { return f === 'all' || x.kind === f; }).map(function (x) {
+        return card({ go: ' data-go="article" data-id="' + esc(x.id) + '"', icon: x.kind === 'Article' ? 'notebook' : 'megaphone', title: X.hl(x.title, q), ref: X.hl(x.summary, q), line: esc(x.meta || ''), chip: UI.chip(x.kind === 'Article' ? 'How-to' : x.kind, TONE[x.kind]) });
+      });
     }
 
-    // ---------- states
-    function idle() {
-      var rec = X.recentFor(type);
-      return seg(false) + fbar() +
-        (rec.length ? UI.overline('Recent ' + X.searchLabel(type).toLowerCase() + ' searches') + '<div class="recent">' + rec.map(function (r) {
-          return '<button class="recent-row" type="button" data-recent="' + esc(r) + '">' + icon('time-past') + '<span>' + esc(r) + '</span></button>';
-        }).join('') + '</div>' : '') +
-        (type === 'parts' ? UI.overline('Describe the part') + '<div class="recent nlq">' + (D.nlqExamples || []).map(function (r) {
-          return '<button class="recent-row" type="button" data-recent="' + esc(r) + '">' + icon('comment') + '<span>' + esc(r) + '</span></button>';
-        }).join('') + '</div>' +
-          (X.ctxChips().length ? '<button class="see-all" type="button" data-ctxall>' + icon('filter') + '<span>See every part in this context</span></button>' : '') : '') +
-        UI.overline('Or browse') + browse();
+    // ---------- the page
+    function head() {
+      var sel = facetSel(), d = PILLS[type], cur = pill();
+      var cat = '<button class="sx-pill sx-cat" type="button" data-cat aria-haspopup="dialog" aria-label="Search for: ' + esc(catLabel(type)) + '. Change category">' +
+        esc(catLabel(type)) + (sel.length ? ' <span class="sx-n">' + sel.length + '</span>' : '') + icon('angle-small-down') + '</button>';
+      var more = '';
+      if (d) more = d.map(function (x) { return '<button class="sx-pill" type="button" aria-pressed="' + (x[0] === cur) + '" data-pf="' + esc(x[0]) + '">' + esc(x[1]) + '</button>'; }).join('');
+      if (type === 'parts') more = X.ctxChips().filter(function (c) { return !c.derived; }).map(function (c) {
+        return '<button class="sx-pill sx-ctx" type="button" data-ctx-x="' + c.key + '" aria-label="Remove ' + esc(c.label + ' ' + c.value) + '">' + esc(c.label + ' ' + c.value) + SVG('<path d="M7 7l10 10M17 7 7 17"/>') + '</button>';
+      }).join('');
+      return '<div class="sx-for"><h2 class="sx-label">Search for</h2><div class="sx-pills" role="group" aria-label="Category and filters">' + cat + more + '</div></div>';
     }
-    function live(q) {
-      var pq = type === 'parts' ? X.parseQuery(q) : null;
-      var pending = pq && Object.keys(pq.ents).length;
-      // preview the chips the words will make, without committing them
-      var useQ = pending ? pq.text : q, ctxNow = pending ? X.ctxFromEnts(pq.ents) : X.ctx();
-      var head = seg(false) + fbar() + (pending ? interp(useQ, pq.ents, true) : '');
-      if (type === 'parts') {
-        var r = X.searchParts(useQ, ctxNow);
-        if (!r.groups.length) return head + noResults(useQ, r);
-        return head + '<p class="meta-line res-meta"><b>' + r.groups.length + ' part' + (r.groups.length === 1 ? '' : 's') + '</b><span>' + (r.outside ? r.outside + ' more outside this context' : 'Updates as you type') + '</span></p>' +
-          '<div class="res">' + r.groups.slice(0, 5).map(function (g) { return partCard(g, useQ, true); }).join('') + '</div>' +
-          '<button class="see-all" type="button" data-submit>' + icon('search') + '<span>' + (r.groups.length === 1 ? 'See the part result' : 'See all ' + r.groups.length + ' part results') + '</span></button>';
-      }
-      var list = X.find(q, type);
-      if (!list.length) return head + noResults(q, { base: 0 });
-      return head + '<p class="meta-line res-meta"><b>' + list.length + ' ' + esc(X.searchLabel(type).toLowerCase()) + '</b><span>Updates as you type</span></p>' +
-        '<div class="list sug-list">' + list.slice(0, 6).map(function (x) { return otherRow(type, x, q); }).join('') + '</div>' +
-        '<button class="see-all" type="button" data-submit>' + icon('search') + '<span>See all ' + list.length + ' ' + esc(X.searchLabel(type).toLowerCase()) + ' results</span></button>';
-    }
-    function results() {
-      var q = submitted, head = seg(true) + fbar();
-      if (type === 'parts') {
-        var r = X.searchParts(q);
-        if (X.ctxChips().length) head += interp(q, {}, false);
-        if (!r.groups.length) return head + noResults(q, r);
-        return head + '<p class="meta-line res-meta"><b>' + r.groups.length + ' part' + (r.groups.length === 1 ? '' : 's') + '</b><span>' + (r.outside ? r.outside + ' more outside this context' : 'JLG and Skyjack catalogs') + '</span></p>' +
-          '<div class="res">' + r.groups.map(function (g) { return partCard(g, q, false); }).join('') + '</div>' +
-          '<div class="res-note">' + UI.banner('<b>Results are parts only.</b> Machines, units and work orders narrow them from the filter bar.', 'info') + '</div>' + browse();
-      }
-      var list = X.find(q, type);
-      if (!list.length) return head + noResults(q, { base: 0 });
-      var meta = { fleet: 'Your fleet' + (X.state.location === 'all' ? '' : ', ' + X.locationLabel().name), manuals: 'Titles and headings; body text in Text documents', orders: 'Order history: PO, work order, part, supplier', news: 'Recalls, bulletins and notices', kb: 'How-to articles' }[type];
-      return head + '<p class="meta-line res-meta"><b>' + list.length + ' ' + esc(X.searchLabel(type).toLowerCase()) + '</b><span>' + esc(meta) + '</span></p>' +
-        '<div class="list sug-list">' + list.map(function (x) { return otherRow(type, x, q); }).join('') + '</div>';
+    function empty(ic, title, text, extra) {
+      return '<div class="sx-empty"><span class="sx-empty-ico">' + icon(ic) + '</span><h3>' + title + '</h3><p>' + text + '</p>' + (extra || '') + '</div>';
     }
     function render() {
-      var q = input.value.trim();
-      if (mode === 'results') body.innerHTML = results();
-      else body.innerHTML = q.length >= 2 ? live(q) : idle();
-      clear.hidden = !input.value;
-      mic.hidden = !!input.value;
-      input.placeholder = 'Search ' + X.searchLabel(type).toLowerCase();
-      el.querySelector('#s-lbl').textContent = 'Search ' + X.searchLabel(type).toLowerCase();
+      var q = input.value.trim(), ctxAll = type === 'parts' && p.ctx && X.ctxChips().length && !q;
+      var out = head();
+      if (!q && !ctxAll) out += '<div class="sx-meta"><p class="sx-count">Showing 0 results</p></div>' + empty('search', 'Start your search', 'Enter a term and tap Search on your keyboard.');
+      else {
+        var all = list(q), shown = showAll ? all : all.slice(0, SHOWN);
+        var moreBtn = type === 'parts' ? (all.length > shown.length ? '<button class="sx-more" type="button" data-more>View more in Parts' + icon('angle-small-right') + '</button>' : '')
+          : '<button class="sx-more" type="button" data-more>View more in ' + esc(catLabel(type)) + icon('angle-small-right') + '</button>';
+        out += '<div class="sx-meta"><p class="sx-count" aria-live="polite">Showing ' + shown.length + (all.length > shown.length ? ' of ' + all.length : '') + ' result' + (shown.length === 1 && all.length === 1 ? '' : 's') + '</p>' + (all.length ? moreBtn : '') + '</div>';
+        if (all.length) out += '<div class="sx-list">' + shown.join('') + '</div>';
+        else {
+          var sug = X.suggest(q, type === 'kb' ? 'kb' : type);
+          out += empty('search', 'No results' + (q ? ' for “' + esc(q) + '”' : ''), (facetSel().length || (pill() && pill() !== 'All' && pill() !== 'all') ? 'Try fewer filters, ' : '') + 'check the spelling or try another category.',
+            sug.length ? '<div class="sx-dym">' + sug.map(function (s) { return '<button class="sx-pill" type="button" data-try="' + esc(s[1]) + '">' + (s[0] === 'spell' ? 'Did you mean <b>' + esc(s[1]) + '</b>' : esc(s[1])) + '</button>'; }).join('') + '</div>' : '');
+        }
+      }
+      body.innerHTML = out;
+      var ph = { orders: 'Search orders…', parts: 'Search parts…', fleet: 'Search fleet…', manuals: 'Search manuals…', kb: 'Search the knowledge base…' }[type];
+      input.placeholder = ph;
+      el.querySelector('#s-lbl').textContent = 'Search ' + catLabel(type).toLowerCase();
     }
-    // Enter: submit at once (T3); results live in the URL, the entry is replaced so Back returns to the opener
+    // the category's own section, with the query and the filter (Parts: every result here)
+    function viewMore() {
+      var q = input.value.trim(), f = pill();
+      if (type === 'parts') { showAll = true; render(); return; }
+      IOS.hideKeyboard(true);
+      if (q) X.addRecent(type, q);
+      if (type === 'orders') X.go('orders', Object.assign({ q: q }, f !== 'All' ? { filter: f } : {}));
+      else if (type === 'fleet') X.go('fleet', Object.assign({ q: q }, f !== 'All' ? { status: f } : {}));
+      else if (type === 'manuals') X.go('manuals', Object.assign({ q: q }, F.machines.length === 1 ? { m: F.machines[0] } : {}));
+      else X.go('kb', Object.assign({ q: q }, f !== 'all' ? { kind: f } : {}));
+    }
+    function setType(t) { type = t; S.type = t; showAll = false; X.save(); }
+    // Enter or the search key: results live in the URL, the entry is replaced so Back returns to the opener
     function submit(q) {
       clearTimeout(timer);
       q = (q || '').trim();
-      if (!q) return;
+      if (!q) { input.focus(); return; }
       X.addRecent(type, q);
       X.countAttempt(type);
-      var params = { q: q };
-      if (type !== 'parts') params.type = type;
-      X.go('search', params, 'replace');
+      X.go('search', { q: q, type: type }, 'replace');
     }
-    function goCtxAll() { X.go('search', { type: 'parts', ctx: '1' }, 'replace'); }
     function onInput() {
-      if (mode === 'results') mode = 'live';
-      clearTimeout(timer);
+      clearTimeout(timer); showAll = false;
       var q = input.value.trim();
-      clear.hidden = !input.value; mic.hidden = !!input.value;
       if (q.length < 2) { render(); return; }
       // debounce: the settled query is the attempt; a newer keystroke cancels the pending one
       timer = setTimeout(function () { if (q !== liveQ) { liveQ = q; X.countAttempt(type); } render(); }, X.reducedMotion && !X.flags.capture ? 0 : 250);
     }
-    var fbCtl = { layer: layer, onChange: function () { render(); } };
+
+    // ---------- category sheet, then Select Suppliers / Select Machines
+    function facetOpts(t) {
+      return t === 'parts' ? D.suppliers.map(function (s) { return [s.id, s.name]; })
+        : Object.keys(D.machines).map(function (k) { return [k, D.machines[k].name]; });
+    }
+    function openCats() {
+      IOS.hideKeyboard(true);
+      var sh = IOS.sheet(layer, '<div class="sx-sheet-in"></div>', { label: 'sx-sh-t', onClose: function () { if (input.isConnected) render(); } });
+      sh.el.classList.add('sx-sheet');
+      var box = sh.el.querySelector('.sx-sheet-in'), pick = null, step = 'cats', find = '';
+      function hd(title, sub, back) {
+        return '<div class="sx-sh-hd">' + (back ? '<button class="sx-sh-btn sx-sh-back" type="button" aria-label="Back to categories" data-sh-back>' + BACK_ICON + '</button>' : '') +
+          '<div class="sx-sh-t"><h2 id="sx-sh-t">' + title + '</h2><p>' + sub + '</p></div>' +
+          '<button class="sx-sh-btn sx-sh-x" type="button" aria-label="Close" data-sh-x>' + X_ICON + '</button></div>';
+      }
+      function cats() {
+        sh.el.classList.remove('tall');
+        box.innerHTML = hd('Select category', 'Search by', false) +
+          '<div class="sx-rows" role="radiogroup" aria-label="Category">' + CATS.map(function (c) {
+            return '<button class="sx-row' + (c[0] === type ? ' on' : '') + '" type="button" role="radio" aria-checked="' + (c[0] === type) + '" data-pick="' + c[0] + '"><span>' + esc(c[1]) + '</span>' +
+              (c[2] ? icon('angle-small-right') : c[0] === type ? icon('check') : '') + '</button>';
+          }).join('') + '</div>';
+      }
+      function facet() {
+        var t = type, opts = facetOpts(t), noun = t === 'parts' ? 'Suppliers' : 'Machines';
+        sh.el.classList.add('tall');
+        var shown = opts.filter(function (o) { return !find || o[1].toLowerCase().indexOf(find.toLowerCase()) >= 0; });
+        box.innerHTML = hd('Select ' + noun, 'Search by ' + catLabel(t), true) +
+          '<div class="sx-sh-body scrollable">' +
+            '<label class="sx-find"><span class="sr-only">Search ' + noun.toLowerCase() + '</span><input type="text" data-sh-find placeholder="Search ' + noun.toLowerCase().replace(/s$/, '') + '…" value="' + esc(find) + '" autocomplete="off"><span class="sx-div" aria-hidden="true"></span>' + icon('search') + '</label>' +
+            '<p class="sx-sel-n" aria-live="polite">' + pick.length + ' of ' + opts.length + ' selected</p>' +
+            '<div class="sx-rows multi" role="group" aria-label="' + noun + '">' + shown.map(function (o) {
+              var on = pick.indexOf(o[0]) >= 0;
+              return '<button class="sx-row' + (on ? ' on' : '') + '" type="button" role="checkbox" aria-checked="' + on + '" data-opt="' + esc(o[0]) + '"><span>' + esc(o[1]) + '</span>' + (on ? icon('check') : '') + '</button>';
+            }).join('') + (shown.length ? '' : '<p class="sx-none">No ' + noun.toLowerCase() + ' match</p>') + '</div>' +
+          '</div>' +
+          '<div class="sx-sh-foot"><button class="btn-y sx-apply" type="button" data-sh-apply>Apply' + (pick.length ? ' (' + pick.length + ')' : '') + '</button>' +
+            '<button class="btn-o sx-clear" type="button" data-sh-clear>Clear filter</button></div>';
+      }
+      function show() { if (step === 'cats') cats(); else facet(); }
+      show();
+      box.addEventListener('input', function (e) {
+        if (!e.target.matches('[data-sh-find]')) return;
+        find = e.target.value; var pos = e.target.selectionStart; facet();
+        var f = box.querySelector('[data-sh-find]'); f.focus(); f.setSelectionRange(pos, pos);
+      });
+      box.addEventListener('click', function (e) {
+        var b = e.target.closest('button');
+        if (!b) return;
+        if (b.hasAttribute('data-sh-x')) { sh.close(); return; }
+        if (b.hasAttribute('data-sh-back')) { step = 'cats'; show(); return; }
+        if (b.dataset.pick) {
+          var c = CATS.find(function (x) { return x[0] === b.dataset.pick; });
+          setType(c[0]);
+          if (c[2]) { pick = facetSel().slice(); find = ''; step = 'facet'; show(); return; }
+          sh.close(); return;
+        }
+        if (b.dataset.opt) { var k = pick.indexOf(b.dataset.opt); if (k >= 0) pick.splice(k, 1); else pick.push(b.dataset.opt); facet(); return; }
+        if (b.hasAttribute('data-sh-clear')) { pick = []; facet(); return; }
+        if (b.hasAttribute('data-sh-apply')) {
+          if (type === 'parts') F.suppliers = pick.slice(); else F.machines = pick.slice();
+          X.save(); sh.close();
+        }
+      });
+    }
 
     el.querySelector('.s-form').addEventListener('submit', function (e) { e.preventDefault(); IOS.hideKeyboard(true); submit(input.value); });
     input.addEventListener('input', onInput);
-    input.addEventListener('focus', function () { if (mode === 'results') { mode = 'live'; render(); } });
     el.addEventListener('click', function (e) {
-      if (UI.filterBar.click(e, fbCtl)) return;
       var t = e.target.closest('button');
-      if (!t || t.closest('[inert]')) return;
-      if (t === clear) { input.value = ''; mode = 'idle'; render(); input.focus(); return; }
+      if (!t || t.closest('[inert]') || layer.contains(t)) return;
       if (t === mic) { dictate(); return; }
-      if (t.dataset.pill) {
-        type = t.dataset.pill; S.type = type; X.save();
-        if (mode === 'results' && submitted) { submit(submitted); return; }
-        render(); return;
-      }
-      if (t.dataset.recent) { input.value = t.dataset.recent; submit(t.dataset.recent); return; }
+      if (t.hasAttribute('data-cat')) { openCats(); return; }
+      if (t.dataset.pf) { F.pill[type] = t.dataset.pf; X.save(); showAll = false; render(); return; }
+      if (t.dataset.ctxX) { X.ctxRemove(t.dataset.ctxX); render(); return; }
+      if (t.hasAttribute('data-more')) { viewMore(); return; }
       if (t.dataset.try) { input.value = t.dataset.try; submit(t.dataset.try); return; }
-      if (t.hasAttribute('data-submit')) { IOS.hideKeyboard(true); submit(input.value); return; }
-      if (t.hasAttribute('data-ctxall')) { goCtxAll(); return; }
       if (t.dataset.line) { IOS.hideKeyboard(true); X.addRecent(type, input.value); X.go('supplier', { sup: t.dataset.sup, line: t.dataset.line, pn: t.dataset.pn }); return; }
-      if (t.dataset.go) { IOS.hideKeyboard(true); if (mode === 'live') X.addRecent(type, input.value); X.kitClick(e); return; }
+      if (t.dataset.go) { IOS.hideKeyboard(true); if (input.value.trim()) X.addRecent(type, input.value); X.kitClick(e); return; }
       X.kitClick(e);
     });
     // ---------- voice dictation (mobile only): permission once, then a listening sheet

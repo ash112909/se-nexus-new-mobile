@@ -140,3 +140,95 @@
   .ios-switch[aria-checked="true"] span { transform: translateX(20px); }
 }
 
+
+/* 1208 (owner's frames): the search screen. A black header with an outlined Back plate and a white field (microphone,
+   a rule, the search key); "Search for" with the category dropdown pill and its filter pills; the count line with
+   View more; result cards with a yellow-tint icon tile and a status pill; the Select category sheet, and Parts and
+   Manuals' multi-select step (Select Suppliers / Select Machines) with Apply (n) and Clear filter. */
+@layer components {
+  .sx { background: var(--surface); }
+  .sx-hdr { position: relative; z-index: 2; flex: none; display: flex; align-items: center; gap: 12px; padding: 10px 16px 16px; background: var(--header); }
+  .sx-back { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border: 1.5px solid #4A4B52; border-radius: 14px; background: transparent; color: #fff; }
+  .sx-back .i { width: 24px; height: 24px; }
+  .sx-form { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; height: 48px; padding: 0 6px 0 14px; border-radius: 12px; background: #fff; }
+  :root[data-theme="dark"] .sx-form { background: #2E2F35; }
+  .sx-field { flex: 1 1 auto; min-width: 0; display: flex; }
+  .sx-field input { width: 100%; min-width: 0; height: 44px; border: 0; background: none; font: inherit; font-size: 17px; line-height: 22px; letter-spacing: -.3px; color: #000; outline: none; }
+  :root[data-theme="dark"] .sx-field input { color: #fff; }
+  .sx-field input::placeholder { color: #85878E; }
+  .sx-mic, .sx-go { display: grid; place-items: center; flex: none; width: 40px; height: 44px; border: 0; background: none; color: #25262A; }
+  :root[data-theme="dark"] .sx-mic, :root[data-theme="dark"] .sx-go { color: #fff; }
+  .sx-mic .i, .sx-go .i { width: 20px; height: 20px; }
+  .sx-div { flex: none; width: 1px; height: 24px; background: #C6C5C5; }
+  :root[data-theme="dark"] .sx-div { background: #4A4B52; }
+
+  .sx-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 18px 0 calc(var(--bottom, 20px) + 20px); background: var(--surface); }
+  .sx-for { padding: 0 0 16px; border-bottom: 1px solid var(--line); }
+  .sx-label { padding: 0 20px 10px; font-size: 15px; line-height: 20px; font-weight: 500; letter-spacing: -.2px; color: var(--muted); }
+  .sx-pills { display: flex; gap: 8px; padding: 0 20px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .sx-pills::-webkit-scrollbar { display: none; }
+  .sx-pill { display: inline-flex; align-items: center; gap: 4px; flex: none; height: 38px; padding: 0 16px; border: 1px solid var(--line-strong); border-radius: 19px; background: var(--surface); font-size: 15px; line-height: 20px; font-weight: 500; letter-spacing: -.2px; color: var(--ink); white-space: nowrap; }
+  .sx-pill[aria-pressed="true"] { border: 1.5px solid var(--ink); background: var(--container); font-weight: 600; }
+  :root[data-theme="dark"] .sx-pill[aria-pressed="true"] { background: #4A4B52; }
+  .sx-cat { padding: 0 10px 0 16px; border: 1.5px solid var(--ink); font-weight: 600; }
+  .sx-cat .i { width: 20px; height: 20px; }
+  .sx-n { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--ink); color: var(--surface); font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; }
+  .sx-ctx { padding: 0 8px 0 14px; background: var(--tint-info); border-color: transparent; color: var(--info); }
+  .sx-ctx .i { width: 16px; height: 16px; }
+
+  .sx-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px 6px; }
+  .sx-count { font-size: 15px; line-height: 20px; color: var(--muted); }
+  .sx-more { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; margin: -12px -6px -12px 0; padding: 0 6px; border: 0; background: none; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--link); white-space: nowrap; }
+  .sx-more .i { width: 18px; height: 18px; }
+
+  .sx-list { display: flex; flex-direction: column; gap: 12px; padding: 8px 16px 0; }
+  .sx-card { display: flex; align-items: flex-start; gap: 14px; width: 100%; padding: 14px; border: 1px solid var(--land-tile-edge, #E6E5E6); border-radius: 14px; background: var(--surface); text-align: left; font: inherit; color: var(--ink); }
+  :root[data-theme="dark"] .sx-card { background: #25262A; border-color: #3A3B41; }
+  .sx-card:active { background: var(--row-pressed); }
+  .sx-ico { display: grid; place-items: center; flex: none; width: 56px; height: 56px; border-radius: 12px; background: rgba(244, 168, 0, .16); color: #A97800; }
+  :root[data-theme="dark"] .sx-ico { color: var(--brand); }
+  .sx-ico .i { width: 24px; height: 24px; }
+  .sx-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding-top: 2px; }
+  .sx-main b { font-size: 17px; line-height: 22px; font-weight: 700; letter-spacing: -.3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sx-ref, .sx-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; line-height: 20px; color: var(--muted); }
+  .sx-line { font-size: 14px; }
+  .sx-chip { flex: none; margin-top: 2px; }
+
+  .sx-empty { display: flex; flex-direction: column; align-items: center; padding: 56px 32px 24px; text-align: center; }
+  .sx-empty-ico { display: grid; place-items: center; width: 88px; height: 88px; margin-bottom: 18px; border-radius: 50%; background: var(--tint-info); color: var(--info); }
+  .sx-empty-ico .i { width: 36px; height: 36px; }
+  .sx-empty h3 { font-size: 20px; line-height: 26px; font-weight: 700; letter-spacing: -.4px; color: var(--ink); }
+  .sx-empty p { max-width: 280px; margin-top: 6px; font-size: 15px; line-height: 21px; color: var(--muted); }
+  .sx-dym { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
+
+  /* ---------- the category sheet and its Select Suppliers / Select Machines step */
+  .sheet.sx-sheet { display: flex; flex-direction: column; padding: 0; border-radius: 20px 20px 0 0; background: var(--surface); }
+  :root[data-theme="dark"] .sheet.sx-sheet { background: #25262A; }
+  .sheet.sx-sheet.tall { top: 255px; }
+  .sx-sheet .grab { flex: none; }
+  .sx-sheet-in { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .sx-sh-hd { flex: none; display: flex; align-items: center; gap: 4px; padding: 6px 8px 14px 20px; border-bottom: 1px solid var(--line); }
+  .sx-sh-hd:has(.sx-sh-back) { padding-left: 8px; }
+  .sx-sh-t { flex: 1 1 auto; min-width: 0; }
+  .sx-sh-t h2 { font-size: 20px; line-height: 26px; font-weight: 700; letter-spacing: -.4px; color: var(--ink); }
+  .sx-sh-t p { margin-top: 2px; font-size: 15px; line-height: 20px; color: var(--muted); }
+  .sx-sh-btn { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 0; background: none; color: var(--ink); }
+  .sx-sh-btn .i { width: 24px; height: 24px; }
+  .sx-sheet-in > .sx-rows { padding: 8px 12px calc(var(--bottom, 20px) + 8px); }
+  .sx-rows { display: flex; flex-direction: column; gap: 4px; }
+  .sx-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; padding: 0 12px; border: 0; border-radius: 12px; background: none; text-align: left; font: inherit; font-size: 17px; line-height: 22px; letter-spacing: -.3px; color: var(--ink); }
+  .sx-row .i { width: 22px; height: 22px; color: var(--muted); }
+  .sx-row:active { background: var(--row-pressed); }
+  .sx-row.on { font-weight: 700; }
+  .sx-row.on .i { color: var(--ink); }
+  .sx-rows.multi .sx-row.on { background: var(--container); }
+  .sx-sh-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px 12px 12px; }
+  .sx-find { display: flex; align-items: center; gap: 10px; height: 48px; margin: 0 8px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--muted); }
+  .sx-find input { flex: 1 1 auto; min-width: 0; height: 44px; border: 0; background: none; font: inherit; font-size: 17px; color: var(--ink); outline: none; }
+  .sx-find .i { width: 20px; height: 20px; color: var(--ink); }
+  .sx-sel-n { padding: 14px 12px 8px; font-size: 15px; line-height: 20px; color: var(--muted); }
+  .sx-none { padding: 16px 12px; font-size: 15px; color: var(--muted); }
+  .sx-sh-foot { flex: none; display: flex; flex-direction: column; gap: 10px; padding: 12px 20px calc(var(--bottom, 20px) + 8px); border-top: 1px solid var(--line); }
+  .sx-sh-foot .btn-y, .sx-sh-foot .btn-o { width: 100%; min-height: 52px; border-radius: 14px; font-size: 17px; line-height: 22px; font-weight: 600; }
+  .sx-sh-foot .btn-o { flex: none; border: 1.5px solid var(--ink); background: transparent; }
+}
