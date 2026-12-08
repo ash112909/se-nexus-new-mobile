@@ -106,7 +106,8 @@ ARA.views.part = function (el, p) {
       return '<article class="pc-cmt"><header><b>' + esc(x.by) + '</b><span>' + esc(x.role) + ' · ' + esc(x.date) + '</span><span class="pub">Published</span></header><p>' + esc(x.text) + '</p></article>';
     }).join('') + '</div>';
   }
-  function addLabel() { return 'Add to cart · ' + ARA.money(part.price * qty); }
+  // 1208 (owner): no cart; parts go to the work order this card was opened for, else the current one
+  function addLabel() { var tw = (wo && wo.id) || (ARA.currentWO() || {}).id; return (tw ? 'Add to #' + tw : 'Add to work order') + ' · ' + ARA.money(part.price * qty); }
   function bar() {
     if (repl) return UI.bottomBar('<button class="btn primary" type="button" data-go="part" data-pn="' + repl.pn + '" data-from="' + esc(part.pn) + '"' + C.woAttr(p.wo) + '>View replacement' + icon('arrow-small-right') + '</button>');
     if (!ok) return UI.bottomBar('<button class="btn primary" type="button" data-pick-unit>' + icon('lock') + 'Choose your unit to order</button>');
@@ -153,10 +154,11 @@ ARA.views.part = function (el, p) {
     if (!ok || repl) return;
     if (part.stock === 'Backordered' && !accepted) { IOS.actionSheet({title:'Accept backorder?',message:part.name + ' is backordered. Its current lead time may run past your needed-by date.',actions:[{label:'Accept backorder and add',handler:function(){add2cart(true);}},{label:'Cancel',style:'cancel'}]}); return; }
     var add = el.querySelector('[data-add]');
-    ARA.addToCart(part.pn, qty, wo ? wo.id : null, {unit:unit && unit.equip,backorderAccepted:!!accepted});
-    ARA.toast('Added to cart', 'shopping-cart');
-    add.classList.add('done'); add.dataset.incart='1'; add.innerHTML=icon('check')+'View cart · '+ARA.cartCount();
-    clearTimeout(revert); revert=setTimeout(function(){if(!document.contains(add))return;add.classList.remove('done');delete add.dataset.incart;add.textContent=addLabel();},4000);
+    ARA.addToWO(part.pn, qty, wo ? wo.id : null, {backorderAccepted:!!accepted}, function (id) {
+      if (!document.contains(add)) return;
+      add.classList.add('done'); add.dataset.incart=id; add.innerHTML=icon('check')+'View work order #'+id;
+      clearTimeout(revert); revert=setTimeout(function(){if(!document.contains(add))return;add.classList.remove('done');delete add.dataset.incart;add.textContent=addLabel();},4000);
+    });
   }
   el.addEventListener('click', function (e) {
     var t = e.target.closest('button');
@@ -165,7 +167,7 @@ ARA.views.part = function (el, p) {
       if (t.dataset.equip) { chooseUnit(t.dataset.equip); return; }
       if (t.hasAttribute('data-pick-unit')) { openUnits(); return; }
       if (t.dataset.step) { var add = el.querySelector('[data-add]'); qty = Math.max(1, Math.min(99, qty + +t.dataset.step)); UI.stepper.sync(el.querySelector('.stepper'), qty); if (!add.dataset.incart) add.textContent = addLabel(); return; }
-      if (t.hasAttribute('data-add')) { if (t.dataset.incart) ARA.go('cart'); else add2cart(); return; }
+      if (t.hasAttribute('data-add')) { if (t.dataset.incart) ARA.go('work-order', { id: t.dataset.incart }); else add2cart(); return; }
     }
     C.click(e);
   });

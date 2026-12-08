@@ -52,7 +52,7 @@
       (o.n != null ? '<span class="co-num" aria-hidden="true">' + o.n + '</span>' : ARA.ui.thumb()) +
       '<span class="main"><b>' + esc(x.name) + '</b><small>' + esc(x.pn) + (o.sub ? ' · ' + esc(o.sub) : '') + '</small></span>' + end + '</button>';
     var add = !o.add ? '' : C.addable(x, o.unit)
-      ? '<button class="pr-add" type="button" data-quick="' + x.pn + '" aria-label="Add ' + esc(x.name) + ' to cart">' + icon('plus-small') + '</button>'
+      ? '<button class="pr-add" type="button" data-quick="' + x.pn + '" aria-label="Add ' + esc(x.name) + ' to the work order">' + icon('plus-small') + '</button>'
       : '<span class="pr-add off" aria-hidden="true">' + icon('angle-small-right') + '</span>';
     return '<div class="row prow' + (o.add ? ' has-add' : '') + '">' + open + add + '</div>';
   };
@@ -61,8 +61,7 @@
     var pt=ARA.part(pn), unit=C.unit(wo);
     if (!pt || !C.addable(pt,unit)) { ARA.go('part',{pn:pn,wo:wo}); return; }
     if (pt.stock === 'Backordered' && !accepted) { IOS.actionSheet({title:'Accept backorder?',message:pt.name + ' · ' + pt.eta,actions:[{label:'Accept backorder and add',handler:function(){C.quickAdd(pn,wo,true);}},{label:'Cancel',style:'cancel'}]}); return; }
-    ARA.addToCart(pn, 1, wo || null, {unit:unit && unit.equip,backorderAccepted:!!accepted});
-    ARA.toast('Added to cart', 'shopping-cart');
+    ARA.addToWO(pn, 1, wo || null, {backorderAccepted:!!accepted});
   };
   // route from a [data-go] element: every data-* attribute except go and anim becomes a parameter
   C.go = function (t) {

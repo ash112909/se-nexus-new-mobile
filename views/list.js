@@ -15,7 +15,7 @@ ARA.views.list = function (el, p) {
   var l = ARA.list(p.id);
   if (!l) {
     el.innerHTML = '<section class="view screen lr">' + UI.nav({ back: 'Lists', title: 'Shopping List' }) +
-      '<div class="pane">' + UI.empty({ icon: 'list', tone: 'neutral', title: 'This list was deleted', text: 'Lines already in a cart stay there.', action: { label: 'All Lists', attrs: ' data-go="lists"' } }) + '</div></section>';
+      '<div class="pane">' + UI.empty({ icon: 'list', tone: 'neutral', title: 'This list was deleted', text: 'Parts already added to a work order stay there.', action: { label: 'All Lists', attrs: ' data-go="lists"' } }) + '</div></section>';
     ARA.chrome({ status: 'dark', indicator: 'dark' });
     el.addEventListener('click', function (e) { ARA.kitClick(e); });
     return;
@@ -25,7 +25,7 @@ ARA.views.list = function (el, p) {
     var part = ARA.part(i.pn), bad = LX.issue(part);
     return { pn: i.pn, use: i.pn, qty: i.qty, on: bad !== 'superseded' && bad !== 'serial' && bad !== 'backordered' };
   });
-  var added = 0, sheet = null;
+  var added = 0, addedTo = null, sheet = null;
   // V2: the unit this order is prepared for (the search context's unit when it fits the list's model)
   if (p.unit && ARA.asset(p.unit)) ARA.setContext({ equip: p.unit, wo: null });
   function kitUnit() { var c = ARA.ctx(), a = c.equip && ARA.asset(c.equip); return a && (!l.machine || a.model === l.machine) ? a : null; }
@@ -88,7 +88,7 @@ ARA.views.list = function (el, p) {
       (l.description ? '<p class="h-sub">' + esc(l.description) + '</p>' : '') +
       '<div class="lr-meta">' + UI.chip(l.tag, 'neutral') + (mach ? '<span>' + icon('truck-side') + esc(mach) + '</span>' : '') + '</div>' +
       '<p class="lr-by">Updated by ' + esc(l.updatedBy) + ', ' + esc(l.updatedAt) + '</p>' +
-      (n ? UI.banner('<b>' + n + ' part' + (n === 1 ? ' has' : 's have') + ' changed since this list was written.</b> Check ' + (n === 1 ? 'it' : 'them') + ' before ' + (n === 1 ? 'it goes' : 'they go') + ' to the cart.', 'warning', 'exclamation') : '') +
+      (n ? UI.banner('<b>' + n + ' part' + (n === 1 ? ' has' : 's have') + ' changed since this list was written.</b> Check ' + (n === 1 ? 'it' : 'them') + ' before ' + (n === 1 ? 'it goes' : 'they go') + ' to a work order.', 'warning', 'exclamation') : '') +
       (c.serial && !kitUnit() ? '<p class="lr-unit">' + icon('marker') + '<span>Priced for unit <b>' + esc(c.equip || c.serial) + '</b>, serial ' + esc(c.serial) + '</span></p>' : '') + prep();
   }
   // V2: the unit this order is for, and what its history changed
@@ -134,11 +134,11 @@ ARA.views.list = function (el, p) {
     if (!l.items.length) return '';
     var n = count();
     if (added && n) {
-      return '<div class="or-bar-sum"><small>Added to cart</small><b>' + added + ' item' + (added === 1 ? '' : 's') + '</b></div>' +
-        '<button class="btn primary lr-cta" type="button" data-go="cart">View Cart</button>';
+      return '<div class="or-bar-sum"><small>Added to #' + addedTo + '</small><b>' + added + ' item' + (added === 1 ? '' : 's') + '</b></div>' +
+        '<button class="btn primary lr-cta" type="button" data-go="work-order" data-id="' + addedTo + '">View work order #' + addedTo + '</button>';
     }
     return '<div class="or-bar-sum"><small>' + (n ? 'Estimated total' : 'Nothing included') + '</small><b>' + money(total()) + '</b></div>' +
-      '<button class="btn primary lr-cta" type="button" data-addall' + (n ? '' : ' disabled') + '>Add ' + n + ' item' + (n === 1 ? '' : 's') + ' to cart</button>';
+      '<button class="btn primary lr-cta" type="button" data-addall' + (n ? '' : ' disabled') + '>Add ' + n + ' item' + (n === 1 ? '' : 's') + ' to work order</button>';
   }
 
   el.innerHTML = '<section class="view screen lr">' +
@@ -179,12 +179,12 @@ ARA.views.list = function (el, p) {
   function addAll() {
     var inc = included(), n = count();
     if (!n) return;
-    inc.forEach(function (x) { ARA.addToCart(x.use, x.qty, null, { unit: ARA.catalog.unit() && ARA.catalog.unit().equip, backorderAccepted: lineIssue(x) === 'backordered' }); });
-    added = n;
-    ARA.toast('Added ' + n + ' item' + (n === 1 ? '' : 's') + ' to the cart', 'shopping-cart');
-    var b = el.querySelector('.nav-cart [data-cart-badge]');
-    if (b) ARA.animate(b, [{ transform: 'scale(1.5)' }, { transform: 'scale(1)' }], { duration: 480, easing: ARA.SPRING, fill: 'none' });
-    render();
+    ARA.toWO(null, function (id) {
+      inc.forEach(function (x) { ARA.addToCart(x.use, x.qty, id, { backorderAccepted: lineIssue(x) === 'backordered' }); });
+      added = n; addedTo = id;
+      ARA.toast('Added ' + n + ' item' + (n === 1 ? '' : 's') + ' to work order #' + id, 'clipboard-list');
+      render();
+    });
   }
 
   el.addEventListener('click', function (e) {

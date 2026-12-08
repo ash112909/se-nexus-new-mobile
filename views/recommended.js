@@ -41,9 +41,7 @@ ARA.views.recommended = function (el, p) {
     if (t.dataset.pill) { pri = t.dataset.pill; ARA.setParams(pri === 'All' ? null : { priority: pri }); render(); return; }
     if (t.dataset.add) {
       var q = +t.dataset.qty, pt = ARA.part(t.dataset.add);
-      ARA.addToCart(pt.pn, q);
-      ARA.toast(q + ' x ' + pt.name + ' added to cart', 'shopping-cart');
-      t.disabled = true; t.innerHTML = icon('check') + 'Added';
+      ARA.addToWO(pt.pn, q, null, {}, function () { if (document.contains(t)) { t.disabled = true; t.innerHTML = icon('check') + 'Added'; } });
     }
   });
 };

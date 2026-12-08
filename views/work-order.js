@@ -57,6 +57,20 @@ ARA.views['work-order'] = function (el, p) {
     if (!h) h = '<div class="list"><div class="wo-none">' + icon('box') + '<span>No parts requested yet.</span></div></div>';
     return h;
   }
+  // 1208 (owner): no cart. Parts added for this work order wait here until they are ordered (Order parts opens the
+  // review and checkout for this work order only)
+  function toOrder(live) {
+    var ls = ARA.woLines(w.id);
+    if (!ls.length) return live ? '<div class="list"><div class="wo-none">' + icon('box') + '<span>Nothing waiting to order. Find parts adds them here.</span></div></div>' : '';
+    var total = ls.reduce(function (t, l) { var pt = ARA.part(l.pn); return t + (pt ? pt.price * ARA.tx.alloc(l).buy : 0); }, 0);
+    return '<div class="list wo-parts">' + ls.map(function (l) {
+      var pt = ARA.part(l.pn) || { pn: l.pn, name: l.pn, price: 0 };
+      return '<button class="row part-row" type="button" data-go="part" data-pn="' + esc(pt.pn) + '" data-wo="' + w.id + '">' + UI.thumb() +
+        '<span class="main"><b>' + esc(pt.name) + '</b><small>' + esc(pt.pn) + ' · Qty ' + l.qty + '</small></span>' +
+        '<span class="end"><b>' + ARA.money(pt.price * l.qty) + '</b></span></button>';
+    }).join('') +
+    '<button class="row wo-link-row" type="button" data-go="cart" data-wo="' + w.id + '"><span class="main"><b>Review and order</b><small>' + ls.length + ' line' + (ls.length === 1 ? '' : 's') + ' · estimated ' + ARA.money(total) + '</small></span>' + icon('angle-small-right', 'chev') + '</button></div>';
+  }
   // 1017 (V1 fault to fix): the work order's fault code finds the article written for it; the article opens for
   // this work order, so its parts deep-link to the catalog filtered to the unit
   function troubleshoot(live) {
@@ -85,10 +99,15 @@ ARA.views['work-order'] = function (el, p) {
           UI.kv([['Machine', esc(w.machine)], ['Asset', esc(w.equip)], ['Serial', esc(unit.serial || 'Unknown')], ['Branch', esc(unit.location || 'Unknown')]]) +
           UI.overline('Work') +
           UI.kv([['Assignee', esc(w.assignee || 'Unassigned')], ['Opened', esc(w.opened)], ['Due', esc(w.due || 'Not set')], ['Warranty', w.warranty ? 'Until ' + esc(w.warranty) : '<span class="muted">Expired</span>']]) +
-          UI.overline('Parts') + parts() +
+          (live || ARA.woLines(w.id).length ? UI.overline('Parts to order') + toOrder(live) : '') +
+          UI.overline(live ? 'Ordered and requested' : 'Parts') + parts() +
           UI.overline('Activity') + log() +
         '</div>' +
-        (live ? UI.bottomBar('<button class="btn primary" type="button" data-go="machine" data-m="' + key + '" data-wo="' + w.id + '">' + icon('search') + 'Find parts</button>') : '') +
+        (live ? UI.bottomBar((function () {
+          var n = ARA.woLines(w.id).length, find = key ? ' data-go="machine" data-m="' + key + '" data-wo="' + w.id + '"' : ' data-go="search" data-type="parts"';
+          return n ? '<button class="btn-o wo-find" type="button"' + find + '>' + icon('search') + 'Find parts</button><button class="btn primary" type="button" data-go="cart" data-wo="' + w.id + '">Order parts (' + n + ')</button>'
+            : '<button class="btn primary" type="button"' + find + '>' + icon('search') + 'Find parts</button>';
+        })()) : '') +
       '</section>';
   }
   function more() {

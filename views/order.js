@@ -46,10 +46,12 @@ ARA.views.order = function (el, p) {
     if (ARA.kitClick(e)) return;
     var t = e.target.closest('[data-reorder]');
     if (!t || t.closest('[inert]')) return;
-    o.items.forEach(function (i) { ARA.addToCart(i.pn, i.qty, i.wo || o.wo, { unit: i.unit || i.equip, shipTo: i.shipTo || o.shipTo, backorderAccepted: false }); });
-    ARA.toast('Draft added. Review current parts, serials and availability.', 'shopping-cart');
-    ARA.go('cart');
-    var b = el.querySelector('.nav-cart [data-cart-badge]');
-    if (b) ARA.animate(b, [{ transform: 'scale(1.5)' }, { transform: 'scale(1)' }], { duration: 500, easing: ARA.SPRING, fill: 'none' });
+    // a reorder goes to the order's own work order while it is open, else to the current one (or 1 chosen)
+    var ow = o.wo && ARA.wo(o.wo), live = ow && ['Done', 'Cancelled'].indexOf(ARA.work.status(ow)) < 0;
+    ARA.toWO(live ? o.wo : null, function (id) {
+      o.items.forEach(function (i) { ARA.addToCart(i.pn, i.qty, id, { backorderAccepted: false }); });
+      ARA.toast('Added to work order #' + id + '. Review current parts and availability.', 'clipboard-list');
+      ARA.go('cart', { wo: id });
+    });
   });
 };

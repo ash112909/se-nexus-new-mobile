@@ -7,10 +7,20 @@
    - 1017 (V4 global branch): Compare sources on a line opens a sheet that costs every shelf transfer against the
      supplier purchase (ARA.ops.sources), in the destination branch's currency, and recommends 1; the summary
      shows how many items come from the fleet's own shelves.
-   State: #/cart (content comes from ARA.state.cart)   #/cart?tools=1 (the actions sheet open)
+   State: #/cart (content comes from lines())   #/cart?tools=1 (the actions sheet open)
           #/cart?fill=monterrey (2 seal kits for FL-117 at Monterrey Branch)   &sources=1 (its sources sheet open) */
+/* 1208 (owner): there is no cart. This screen is "Order parts" for 1 work order (#/cart?wo=100094): the lines added
+   for it, reviewed and checked out on their own. Without a work order it opens the current one, or Orders to choose. */
 ARA.views.cart = function (el, p) {
   var UI = ARA.ui, esc = ARA.esc, icon = ARA.icon, money = ARA.money;
+  var WOID = p && p.wo && ARA.wo(p.wo) ? p.wo : null;
+  if (!WOID) {
+    var cw = ARA.currentWO();
+    setTimeout(function () { if (cw) ARA.replace('work-order', 'fade', { id: cw.id }); else { ARA.replace('work-orders', 'fade', { view: 'wo' }); ARA.toast('Choose a work order to order parts for', 'clipboard-list'); } }, 0);
+    return;
+  }
+  var WO = ARA.wo(WOID);
+  function lines() { return ARA.woLines(WOID); }
   var removed = null, undoTimer = null, sheet = null, O = ARA.ops;
   // review link: the Monterrey branch orders 2 seal kits for FL-117
   if (p && p.fill === 'monterrey') {
@@ -22,7 +32,7 @@ ARA.views.cart = function (el, p) {
 
   function groups() {
     var list = [], by = {};
-    ARA.state.cart.forEach(function (l) {
+    lines().forEach(function (l) {
       var s = ARA.part(l.pn) ? (ARA.supplierOf(l.pn) || {}).name : 'Unrecognized part';
       if (!by[s]) { by[s] = { name: s, lines: [] }; list.push(by[s]); }
       by[s].lines.push(l);
@@ -48,12 +58,12 @@ ARA.views.cart = function (el, p) {
   function body() {
     var g = groups();
     if (!g.length) {
-      return '<div class="empty or-empty"><span class="empty-ico neutral">' + icon('shopping-cart') + '</span><b>Your cart is empty</b>' +
-        '<p>Add parts from the catalog or from search. Parts you order for a work order keep its number.</p>' +
-        '<div class="or-empty-btns"><button class="btn-k" type="button" data-go="suppliers">Browse catalog</button>' +
-        '<button class="btn-o" type="button" data-go="search">Search parts</button></div></div>';
+      return '<div class="empty or-empty"><span class="empty-ico neutral">' + icon('box') + '</span><b>Nothing to order for #' + esc(WOID) + '</b>' +
+        '<p>Find parts for this work order and add them; they wait here until you order them.</p>' +
+        '<div class="or-empty-btns"><button class="btn-k" type="button" data-go="work-order" data-id="' + esc(WOID) + '">Back to work order</button>' +
+        '<button class="btn-o" type="button" data-go="search" data-type="parts">Search parts</button></div></div>';
     }
-    var n = ARA.cartCount();
+    var n = lines().reduce(function (t, l) { return t + l.qty; }, 0);
     return review() + '<p class="meta-line"><span><b>' + n + ' item' + (n === 1 ? '' : 's') + '</b> from ' + g.length + ' supplier' + (g.length === 1 ? '' : 's') + '</span></p>' +
       g.map(function (s) {
         return UI.overline(s.name) +
@@ -63,14 +73,14 @@ ARA.views.cart = function (el, p) {
       UI.overline('Summary') +
       '<div class="list totals">' + g.map(function (s) {
         return '<div class="kv-row"><span>' + esc(s.name) + '</span><span class="v">' + money(sum(s.lines)) + '</span></div>';
-      }).join('') + (function () { var sh = O.internalShare(ARA.state.cart); return '<div class="kv-row"><span>From your branch shelves</span><span class="v">' + sh.internal + ' of ' + sh.items + ' item' + (sh.items === 1 ? '' : 's') + '</span></div>'; })() +
-      '<div class="kv-row grand"><span>Estimated purchase total</span><span class="v">' + money(sum(ARA.state.cart)) + '</span></div></div>' +
+      }).join('') + (function () { var sh = O.internalShare(lines()); return '<div class="kv-row"><span>From your branch shelves</span><span class="v">' + sh.internal + ' of ' + sh.items + ' item' + (sh.items === 1 ? '' : 's') + '</span></div>'; })() +
+      '<div class="kv-row grand"><span>Estimated purchase total</span><span class="v">' + money(sum(lines())) + '</span></div></div>' +
       '<p class="or-note">Tax and freight are added by the supplier.</p>' +
       '<div class="or-perm">' + icon('shield-check') + '<p><b>You can approve your own orders.</b> Checkout sends them straight to the supplier.' +
-        ' Each work order keeps its own line and destination.' + '</p></div>';
+        ' Parts ship to the work order’s branch.' + '</p></div>';
   }
   function review() {
-    var issues = ARA.tx.issues(ARA.state.cart);
+    var issues = ARA.tx.issues(lines());
     if (!issues.length) return '';
     return UI.overline('Review before checkout') + '<div class="list" role="status">' + issues.map(function(i) {
       var l = ARA.tx.line(i.lineId), pt = l && ARA.part(l.pn), id = esc(i.lineId || '');
@@ -108,12 +118,13 @@ ARA.views.cart = function (el, p) {
   }
   var srcLine = null;
   function bar() {
-    if (!ARA.state.cart.length) return '';
-    return UI.bottomBar('<div class="or-bar-sum"><small>Estimated purchase total</small><b>' + money(sum(ARA.state.cart)) + '</b></div>' +
+    if (!lines().length) return '';
+    return UI.bottomBar('<div class="or-bar-sum"><small>Estimated purchase total</small><b>' + money(sum(lines())) + '</b></div>' +
       '<button class="btn primary or-cta" type="button" data-checkout>Checkout</button>');
   }
 
-  el.innerHTML = '<section class="view screen or-cart">' + UI.nav({ back: 'Back', title: 'Cart', right: '<button class="plate" type="button" data-tools aria-label="Cart actions">' + icon('share') + '</button>' }) +
+  el.innerHTML = '<section class="view screen or-cart">' + UI.nav({ back: 'Back', title: 'Order parts', right: '<button class="plate" type="button" data-tools aria-label="Order actions">' + icon('share') + '</button>' }) +
+    '<p class="or-wohead">' + icon('clipboard-list') + '<span><b>Work order #' + esc(WOID) + '</b> · ' + esc(WO.issue) + '</span></p>' +
     '<div class="pane" id="or-pane"></div><div id="or-bar"></div>' +
     '<div class="or-undo" id="or-undo" role="status" aria-live="polite" hidden></div></section><div class="layer" id="layer"></div>';
   ARA.chrome({ status: 'dark', indicator: 'dark' });
@@ -122,29 +133,29 @@ ARA.views.cart = function (el, p) {
   function render() {
     var top = pane.scrollTop;
     pane.innerHTML = body();
-    pane.classList.toggle('with-bar', !!ARA.state.cart.length);
+    pane.classList.toggle('with-bar', !!lines().length);
     barEl.innerHTML = bar();
-    barEl.style.display = ARA.state.cart.length ? 'contents' : 'none';
+    barEl.style.display = lines().length ? 'contents' : 'none';
     pane.scrollTop = top;
-    undoEl.classList.toggle('over-bar', !!ARA.state.cart.length);
-    el.querySelector('[data-tools]').hidden = !ARA.state.cart.length;
+    undoEl.classList.toggle('over-bar', !!lines().length);
+    el.querySelector('[data-tools]').hidden = !lines().length;
   }
   function tools() {
-    var n = ARA.cartCount();
+    var n = lines().reduce(function (t, l) { return t + l.qty; }, 0);
     IOS.actionSheet({
-      title: 'Cart actions',
-      message: n + ' item' + (n === 1 ? '' : 's') + ' · ' + money(sum(ARA.state.cart)),
+      title: 'Order actions',
+      message: n + ' item' + (n === 1 ? '' : 's') + ' · ' + money(sum(lines())),
       actions: [
         { label: 'Save as Shopping List', handler: function () {
-          var lines = ARA.state.cart.map(function (l) { return { pn: l.pn, qty: l.qty }; });
+          var lines = lines().map(function (l) { return { pn: l.pn, qty: l.qty }; });
           var first = ARA.part(lines[0].pn) || {}, id = 'sl-cart-' + (ARA.lists().length + 1);
-          ARA.lists().unshift({ id: id, name: 'Saved cart, ' + lines.length + ' line' + (lines.length === 1 ? '' : 's'), description: 'Saved from the cart by Sarah Martinez.', tag: 'Repair', machine: first.machine || null, items: lines, updatedBy: 'Sarah Martinez', updatedAt: 'Today' });
+          ARA.lists().unshift({ id: id, name: 'Work order #' + WOID + ', ' + lines.length + ' line' + (lines.length === 1 ? '' : 's'), description: 'Saved from work order #' + WOID + ' by Sarah Martinez.', tag: 'Repair', machine: first.machine || null, items: lines, updatedBy: 'Sarah Martinez', updatedAt: 'Today' });
           ARA.saveLists();
           ARA.toast('Saved as a shopping list', 'list');
           ARA.go('list', { id: id });
         } },
-        { label: 'Share cart snapshot', handler: function () { var url = ARA.tx.shareCart(ARA.state.cart); IOS.actionSheet({title:'Read-only draft snapshot',message:'Anyone with this portable link can review a copy and explicitly import it. It does not synchronize carts.',actions:[{label:'Download snapshot link',handler:function(){ ARA.tx.download('cart-snapshot.txt',url,'text/plain'); }},{label:'Cancel',style:'cancel'}]}); } },
-        { label: 'Export as CSV', handler: function () { try { ARA.tx.download('cart.csv',ARA.tx.exportCSV(ARA.state.cart),'text/csv'); ARA.toast('CSV download started','download'); } catch(err) { ARA.toast(err.message,'exclamation'); } } },
+        { label: 'Share draft snapshot', handler: function () { var url = ARA.tx.shareCart(lines()); IOS.actionSheet({title:'Read-only draft snapshot',message:'Anyone with this portable link can review a copy and explicitly import it. It does not synchronize carts.',actions:[{label:'Download snapshot link',handler:function(){ ARA.tx.download('cart-snapshot.txt',url,'text/plain'); }},{label:'Cancel',style:'cancel'}]}); } },
+        { label: 'Export as CSV', handler: function () { try { ARA.tx.download('cart.csv',ARA.tx.exportCSV(lines()),'text/csv'); ARA.toast('CSV download started','download'); } catch(err) { ARA.toast(err.message,'exclamation'); } } },
         { label: 'Cancel', style: 'cancel' },
       ],
     });
@@ -189,11 +200,11 @@ ARA.views.cart = function (el, p) {
     if (t.dataset.step) { step(t); return; }
     if (t.dataset.remove) { remove(t.dataset.remove); return; }
     if (t.hasAttribute('data-undo') && removed) { ARA.state.cart.splice(removed.index, 0, removed.line); ARA.save(); hideUndo(); render(); return; }
-    if (t.hasAttribute('data-checkout')) { if (ARA.tx.issues(ARA.state.cart).length) { ARA.toast('Resolve the draft issues above before checkout','exclamation'); pane.scrollTop=0; } else ARA.go('checkout', null, 'modal'); }
+    if (t.hasAttribute('data-checkout')) { if (ARA.tx.issues(lines()).length) { ARA.toast('Resolve the draft issues above before checkout','exclamation'); pane.scrollTop=0; } else ARA.go('checkout', { wo: WOID }, 'modal'); }
   });
   render();
   if (p && p.import) { try { var snapshot = ARA.tx.readSnapshot(p.import); IOS.actionSheet({title:'Import draft snapshot?',message:snapshot.length + ' lines. This is a read-only copy, not a shared live cart. Current availability and serials require review.',actions:[{label:'Import draft',handler:function(){ARA.tx.importCart(p.import);history.replaceState(null,'','#/cart');render();}},{label:'Cancel',style:'cancel',handler:function(){history.replaceState(null,'','#/cart');}}]}); } catch(err) { ARA.toast(err.message,'exclamation'); } }
-  if (p && p.tools && ARA.state.cart.length) tools();
-  if (p && p.sources && ARA.state.cart.length) { srcLine = ARA.state.cart[0].id; sources(srcLine); }
+  if (p && p.tools && lines().length) tools();
+  if (p && p.sources && lines().length) { srcLine = lines()[0].id; sources(srcLine); }
   return function () { clearTimeout(undoTimer); };
 };

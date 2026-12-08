@@ -2,9 +2,14 @@
    Ship to (3 branches; the work order's branch when a line carries a WO), Needed by (required,
    nothing chosen at first so the validation branch can be shown), PO reference (auto-assigned),
    notes, order summary per supplier. Submit places 1 PO per supplier and replaces itself with Placed.
-   Opened with ARA.go('checkout', null, 'modal'); Cancel is ARA.close('cart').
+   Opened with ARA.go('checkout', null, 'modal'); Cancel is ARA.close('work-order?id=' + WOID).
    State: #/checkout */
-ARA.views.checkout = function (el) {
+ARA.views.checkout = function (el, p) {
+  // 1208 (owner): checkout is for 1 work order's parts (#/checkout?wo=100094); Cancel returns to its Order parts
+  p = p || {};
+  var WOID = p.wo && ARA.wo(p.wo) ? p.wo : (ARA.currentWO() || {}).id;
+  function woLines() { return ARA.woLines(WOID); }
+  function total() { return woLines().reduce(function (t, l) { var pt = ARA.part(l.pn); return t + (pt ? pt.price * ARA.tx.alloc(l).buy : 0); }, 0); }
   var UI = ARA.ui, D = ARA.data, esc = ARA.esc, icon = ARA.icon, money = ARA.money;
   var NEED = [
     ['standard', 'Standard', '3 to 5 business days', 'Standard, 3 to 5 business days'],
@@ -20,9 +25,9 @@ ARA.views.checkout = function (el) {
     return l ? l.id : null;
   }
   ARA.tx.normalizeCart();
-  var cart = ARA.state.cart;
+  var cart = woLines();
   if (cart.length && ARA.tx.issues(cart).length) {
-    el.innerHTML='<section class="view screen">'+UI.nav({close:'Cancel',title:'Review draft'})+'<div class="pane">'+UI.empty({icon:'exclamation',title:'Review before checkout',text:'Resolve the part, unit, availability or destination issues in your cart.',action:{label:'Review cart',attrs:' data-go="cart"'}})+'</div></section>';
+    el.innerHTML='<section class="view screen">'+UI.nav({close:'Cancel',title:'Review draft'})+'<div class="pane">'+UI.empty({icon:'exclamation',title:'Review before checkout',text:'Resolve the part, unit, availability or destination issues on this work order.',action:{label:'Review order',attrs:' data-go="cart" data-wo="'+esc(WOID||'')+'"'}})+'</div></section>';
     ARA.chrome({status:'dark',indicator:'dark'}); el.addEventListener('click',ARA.kitClick); return;
   }
   var unbound = cart.filter(function(l){return !l.wo;});
@@ -53,14 +58,14 @@ ARA.views.checkout = function (el) {
       return '<div class="list or-sum"><div class="or-sum-head"><b>'+esc(s.name)+'</b><span>'+ (purchase ? 'Purchase draft' : 'No purchase charge') +'</span></div><p class="or-note">'+esc(route + (s.wo ? ' · WO #'+s.wo : ''))+'</p>'+
       s.lines.map(function(portion){var l=portion.line,p=ARA.part(l.pn);return '<div class="or-sum-row"><span><b>'+esc(p.name)+'</b><small>'+esc(p.pn+' · '+(l.unit || 'No unit')+(l.serial ? ' · '+l.serial : ''))+'</small><small>'+portion.qty+(purchase ? ' × '+money(p.price)+' · supplier purchase' : s.kind==='pick' ? ' from own shelf at destination' : ' transferred from source shelf')+'</small></span><span class="v">'+(purchase ? money(p.price*portion.qty) : money(0))+'</span></div>';}).join('')+
       '<div class="or-subtotal"><span>'+(purchase ? 'Purchase subtotal' : 'Purchase charge')+'</span><b>'+money(sub)+'</b></div></div>';
-    }).join('')+'<div class="list totals or-grand"><div class="kv-row grand"><span>Estimated purchase total</span><span class="v">'+money(ARA.cartTotal())+'</span></div></div>';
+    }).join('')+'<div class="list totals or-grand"><div class="kv-row grand"><span>Estimated purchase total</span><span class="v">'+money(total())+'</span></div></div>';
   }
   function poReference() { var count=purchaseCount();return count ? count+' purchase order'+(count===1 ? '' : 's')+' · references assigned on submit' : 'No purchase order · filled from branch stock'; }
   function refreshSummary() {
     g=groups();
     el.querySelector('#or-summary').innerHTML=summary();
     el.querySelector('#or-reference').textContent=poReference();
-    el.querySelector('#or-purchase-total').textContent=money(ARA.cartTotal());
+    el.querySelector('#or-purchase-total').textContent=money(total());
     el.querySelector('#or-record-count').textContent=g.length+' order'+(g.length===1 ? '' : 's');
   }
 
@@ -70,8 +75,8 @@ ARA.views.checkout = function (el) {
   }
   function form() {
     if (!cart.length) {
-      return '<div class="empty"><span class="empty-ico neutral">' + icon('shopping-cart') + '</span><b>Nothing to check out</b><p>Your cart is empty.</p>' +
-        '<button class="btn-o slim" type="button" data-close>Back to cart</button></div>';
+      return '<div class="empty"><span class="empty-ico neutral">' + icon('shopping-cart') + '</span><b>Nothing to check out</b><p>No parts are waiting to order on this work order.</p>' +
+        '<button class="btn-o slim" type="button" data-close>Back</button></div>';
     }
     var woLines = cart.some(function (l) { return l.wo; });
     return (woLines ? '<p class="or-hint">' + icon('clipboard-list') + 'Work-order items ship to their unit’s branch.</p>' : '') +
@@ -96,9 +101,9 @@ ARA.views.checkout = function (el) {
       '<p class="or-note">' + 'Orders are split by supplier, destination and work order. ' + 'Tax and freight are added by the supplier.</p>';
   }
 
-  el.innerHTML = '<section class="view screen or-checkout">' + UI.nav({ close: 'Cancel', title: 'Checkout', right: '' }) +
+  el.innerHTML = '<section class="view screen or-checkout">' + UI.nav({ close: 'Cancel', title: 'Checkout · #' + esc(WOID || ''), right: '' }) +
     '<div class="pane' + (cart.length ? ' with-bar' : '') + '" id="or-pane">' + form() + '</div>' +
-    (cart.length ? UI.bottomBar('<div class="or-bar-sum"><small id="or-record-count">'+g.length+' order'+(g.length===1 ? '' : 's')+'</small><b id="or-purchase-total">'+money(ARA.cartTotal())+'</b></div>' +
+    (cart.length ? UI.bottomBar('<div class="or-bar-sum"><small id="or-record-count">'+g.length+' order'+(g.length===1 ? '' : 's')+'</small><b id="or-purchase-total">'+money(total())+'</b></div>' +
       '<button class="btn primary or-cta" type="button" data-submit>' + ctaLabel() + '</button>') : '') +
     '</section><div class="layer" id="layer"></div>';
   ARA.chrome({ status: 'dark', indicator: 'dark' });
@@ -132,7 +137,7 @@ ARA.views.checkout = function (el) {
       el.querySelector('#or-need').classList.toggle('invalid', !dateBad);
       return;
     }
-    try { ARA.tx.validate(cart); } catch(err) { ARA.toast(err.message,'exclamation'); ARA.close('cart'); return; }
+    try { ARA.tx.validate(cart); } catch(err) { ARA.toast(err.message,'exclamation'); ARA.close('work-order?id=' + WOID); return; }
     busy = true;
     btn.setAttribute('aria-busy', 'true');
     btn.innerHTML = ARA.activity() + '<span>Submitting</span>';
@@ -140,10 +145,11 @@ ARA.views.checkout = function (el) {
     var note = el.querySelector('#or-notes').value.trim();
     setTimeout(function () {
       try {
-        var problem = ARA.tx.guard(ARA.state.cart,need,picked);
+        var problem = ARA.tx.guard(woLines(),need,picked);
         if (problem) throw new Error(problem);
-        var made = ARA.tx.fulfill(ARA.state.cart.slice(), { shipTo: ship, needBy: need === 'date' ? picked : label, need: need, picked: picked, note: note, from: 'cart' });
-        ARA.state.cart = [];
+        var mine = woLines(), made = ARA.tx.fulfill(mine.slice(), { shipTo: ship, needBy: need === 'date' ? picked : label, need: need, picked: picked, note: note, from: 'cart' });
+        // only this work order's lines were ordered; any other work order keeps its own
+        ARA.state.cart = ARA.state.cart.filter(function (l) { return mine.indexOf(l) < 0; });
         ARA.save();
         ARA.replace('placed', 'fade', { po: made.map(function (o) { return o.po || o.id; }).join(',') });
       } catch(err) {
@@ -168,7 +174,7 @@ ARA.views.checkout = function (el) {
   }
   el.addEventListener('click', function (e) {
     var c = e.target.closest('[data-close]');
-    if (c && !c.closest('[inert]')) { if (!busy) ARA.close('cart'); return; }
+    if (c && !c.closest('[inert]')) { if (!busy) ARA.close('work-order?id=' + WOID); return; }
     if (ARA.kitClick(e)) return;
     var t = e.target.closest('button');
     if (!t || t.disabled || t.closest('[inert]')) return;

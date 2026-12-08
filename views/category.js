@@ -67,7 +67,7 @@ ARA.views.category = function (el, p) {
     return '<figure class="diagram"><svg viewBox="0 0 340 236" role="group" aria-label="' + esc(cat.name) + ' schematic, generic">' + lines + boxes + '</svg>' +
       '<figcaption>Generic schematic, not to scale. Tap a numbered area to see its parts.</figcaption></figure>' +
       (sub ? '<div class="dg-filter"><span>Showing <b>' + esc(sub) + '</b></span><button type="button" class="link-btn" data-all>Show all</button></div>' + grouped(sub, true)
-        : '<p class="dg-hint">' + icon('info') + '<span>Pick an area: its parts open here, ready to add to the cart.</span></p>');
+        : '<p class="dg-hint">' + icon('info') + '<span>Pick an area: its parts open here, ready to add to the work order.</span></p>');
   }
   // ---------- static fallback: supplier image (hatched slot, no icon) and the numbered callout list
   function image() {

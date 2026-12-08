@@ -37,6 +37,48 @@
       : '<button class="plate nav-wo" type="button" aria-label="Choose a work order" data-go="work-orders" data-view="wo" data-wo-pick>' + ic + '</button>';
   };
   UI.cartBtn = function () { return UI.woBtn(); };
+  // 1208 (owner): parts are only ever ordered for a work order. ARA.toWO(wo, fn) calls fn(id) with the work order to
+  // add to: the given one, else the current one; with neither, a sheet lists the open work orders at the chosen
+  // location (or New work order) and the 1 chosen becomes current. ARA.addToWO adds a part line to it (the line's unit
+  // is the work order's unit) and says so.
+  function sheetHost() {
+    var page = document.querySelector('#app .page:not([inert])') || document.getElementById('app');
+    var host = page.querySelector(':scope > .layer.wo-pick-host');
+    if (!host) { host = document.createElement('div'); host.className = 'layer wo-pick-host'; page.appendChild(host); }
+    return host;
+  }
+  ARA.toWO = function (wo, fn) {
+    var w = (wo && ARA.wo(wo)) || ARA.currentWO();
+    if (w) { fn(w.id); return; }
+    var open = ARA.workOrders().filter(function (x) { var st = ARA.work.status(x); return st !== 'Done' && st !== 'Cancelled'; });
+    var sh = IOS.sheet(sheetHost(),
+      '<div class="sheet-hd util"><h2 id="wp-t">Add to which work order?</h2><button class="close" type="button" aria-label="Close" data-wp-x>' + icon('cross-small') + '</button></div>' +
+      '<p class="wp-sub">Parts are ordered for a work order. ' + esc(ARA.locationLabel().name) + ' · ' + open.length + ' open</p>' +
+      '<div class="wp-list scrollable"><div class="opt-group" role="radiogroup" aria-labelledby="wp-t">' + open.map(function (x) {
+        return '<button class="opt" type="button" role="radio" aria-checked="false" data-wp="' + x.id + '"><span class="main"><b>#' + x.id + ' · ' + esc(x.issue) + '</b><small>' + esc(x.machine) + (x.equip ? ' · ' + esc(x.equip) : '') + '</small></span>' + icon('check', 'tick') + '</button>';
+      }).join('') + '</div></div>' +
+      '<button class="btn-o wp-new" type="button" data-wp-new>' + icon('plus-small') + 'New work order</button>', { label: 'wp-t' });
+    sh.el.classList.add('wp-sheet');
+    sh.el.querySelector('.wp-list').addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    sh.el.addEventListener('click', function (e) {
+      var t = e.target.closest('button');
+      if (!t) return;
+      if (t.hasAttribute('data-wp-x')) { sh.close(); return; }
+      if (t.hasAttribute('data-wp-new')) { sh.close().then(function () { ARA.go('wo-new', null, 'modal'); }); return; }
+      if (t.dataset.wp) { var id = t.dataset.wp; ARA.state.currentWo = id; ARA.save(); sh.close().then(function () { fn(id); }); }
+    });
+  };
+  ARA.addToWO = function (pn, qty, wo, opts, done) {
+    ARA.toWO(wo, function (id) {
+      var o = Object.assign({}, opts || {}); delete o.unit; delete o.equip;
+      ARA.addToCart(pn, qty, id, o);
+      ARA.toast('Added to work order #' + id, 'clipboard-list');
+      document.querySelectorAll('.nav-wo').forEach(function (b) { if (b.animate && !ARA.reducedMotion) b.animate([{ transform: 'scale(1.15)' }, { transform: 'scale(1)' }], { duration: 420, easing: ARA.SPRING }); });
+      if (done) done(id);
+    });
+  };
+  // the lines waiting to be ordered for a work order
+  ARA.woLines = function (id) { return (ARA.state.cart || []).filter(function (l) { return l.wo === id; }); };
   document.addEventListener('click', function (e) {
     if (e.target.closest && e.target.closest('[data-wo-pick]')) setTimeout(function () { ARA.toast('Choose a work order to work in', 'clipboard-list'); }, 350);
   }, true);
