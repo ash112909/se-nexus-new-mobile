@@ -10,8 +10,8 @@
      #/search?q=..&type=fleet         results of another type (rows open asset, manual at its page, order)
      #/search?type=parts&ctx=1        every part in the current filter context
      #/search?q=boom%20cylinder       no results: spelling and part-number suggestions, catalog, filter notice (T5)
-   Parts: 1 row per part identity with its supplier options nested (T4); serial-priced parts say so until a
-   serial is in context; supplier-line hits (no machine) open the supplier's line, not a machine tree.
+   Parts: 1 row per part identity with its supplier options nested (T4); no price or availability (those are
+   on the part card, owner 1208); supplier-line hits (no machine) open the supplier's line, not a machine tree.
    Described parts (NLQ, rule based): equipment numbers, serials, models and makes, work orders and part types
    inside free text become filter chips (ARA.setContext) and the rest stays the query.
    Voice (T6, DES-45 use case 7 state 2) is mobile only: the microphone asks for the microphone once (iOS alert),
@@ -391,8 +391,9 @@
         var x = g.lead, sups = g.parts.map(function (y) { return X.supplierOf(y.pn).name; });
         return card({ go: goAttrs(x), icon: 'box', title: X.hl(x.name, q),
           ref: X.hl(x.pn, q) + ' · ' + esc(sups.length > 1 ? sups.length + ' suppliers' : sups[0]),
-          line: g.parts.length > 1 ? 'From ' + X.money(Math.min.apply(null, g.parts.map(function (y) { return y.price; }))) : X.priceVisible(x) ? X.money(x.price) + ' ' + per(x) : 'Price with serial context',
-          chip: UI.chip(x.stock), add: x.supersededBy ? null : x.pn, addName: x.name });
+          // 1208 (owner): no price or availability in results; they are on the part card
+          line: esc([x.machine && X.machine(x.machine) ? 'Fits ' + X.machine(x.machine).model : null, x.sub].filter(Boolean).join(' · ')),
+          add: x.supersededBy ? null : x.pn, addName: x.name });
       });
     }
     function list(q) {
@@ -571,7 +572,7 @@
       if (t.hasAttribute('data-sup-edit')) { openCats(true); return; }
       if (t.dataset.pf) { F.pill[type] = t.dataset.pf; X.save(); showAll = false; render(); return; }
       if (t.dataset.ctxX) { X.ctxRemove(t.dataset.ctxX); render(); return; }
-      if (t.dataset.addpart) { IOS.hideKeyboard(true); if (input.value.trim()) X.addRecent(type, input.value); X.addSheet(t.dataset.addpart); return; }
+      if (t.dataset.addpart) { IOS.hideKeyboard(true); if (input.value.trim()) X.addRecent(type, input.value); X.addSheet(t.dataset.addpart, { noPrice: true }); return; }
       if (t.hasAttribute('data-more')) { viewMore(); return; }
       if (t.dataset.try) { input.value = t.dataset.try; submit(t.dataset.try); return; }
       if (t.dataset.line) { IOS.hideKeyboard(true); X.addRecent(type, input.value); X.go('supplier', { sup: t.dataset.sup, line: t.dataset.line, pn: t.dataset.pn }); return; }

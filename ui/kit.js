@@ -104,7 +104,7 @@
     function main() {
       var cur = woFor(), chev = icon('angle-small-right', 'chev');
       return hd('Add part', false) +
-        '<div class="as2-part"><span class="main"><b>' + esc(part.name) + '</b><small>' + esc(part.pn) + ' · ' + ARA.money(part.price) + '</small></span>' + UI.stepper(qty, 'Quantity of ' + part.name) + '</div>' +
+        '<div class="as2-part"><span class="main"><b>' + esc(part.name) + '</b><small>' + esc(part.pn) + (o.noPrice ? '' : ' · ' + ARA.money(part.price)) + '</small></span>' + UI.stepper(qty, 'Quantity of ' + part.name) + '</div>' +
         '<h3 class="as2-lbl">Work order</h3><div class="as2-group">' +
           (cur ? row('data-as-wo="' + cur.id + '"', 'clipboard-list', 'Add to work order #' + cur.id, esc(cur.issue) + ' · ' + esc(cur.machine), '<span class="as2-cur">Current</span>') : '') +
           row('data-as-step="wo"', 'swap', cur ? 'Add to a different work order' : 'Add to a work order', openWOs().length + ' open', chev) +
