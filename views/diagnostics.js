@@ -244,7 +244,7 @@ ARA.views.diagnostics = function (el, p) {
       var t = e.target.closest('button'); if (!t) return;
       if (t.hasAttribute('data-sh-x')) { sh.close(); return; }
       if (t.dataset.pick) { pick = t.dataset.pick; sh.el.querySelectorAll('[data-pick]').forEach(function (b) { var on = b.dataset.pick === pick; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); return; }
-      if (t.hasAttribute('data-pick-new')) { ARA.diagPending = S.cart.map(function (i) { return Object.assign({}, i); }); sh.close().then(function () { clearCart(); ARA.go('wo-new', { diag: '1' }, 'modal'); }); return; }
+      if (t.hasAttribute('data-pick-new')) { ARA.diagPending = S.cart.map(function (i) { return Object.assign({}, i); }); ARA.diagPendingFrom = 'Diagnostics'; sh.close().then(function () { clearCart(); ARA.go('wo-new', { diag: '1' }, 'modal'); }); return; }
       if (t.hasAttribute('data-pick-ok')) {
         if (!pick) { ARA.toast('Select a work order first', 'exclamation'); return; }
         var id = pick; putOn(id); sh.close().then(function () { clearCart(); ARA.toast('Parts added to work order #' + id, 'check'); });

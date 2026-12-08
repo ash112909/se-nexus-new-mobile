@@ -23,7 +23,7 @@ ARA.views['wo-new'] = function (el, p) {
       UI.nav({ close: 'Cancel', title: 'New Order', right: '' }) +
       '<form class="pane with-bar" id="wo-form" novalidate autocomplete="off">' +
         (p.addpn && ARA.part(p.addpn) ? '<p class="or-wohead wn-adds">' + icon('box') + '<span>Adds <b>' + Math.max(1, +p.addqty || 1) + ' × ' + esc(ARA.part(p.addpn).name) + '</b> once created</span></p>' : '') +
-        (p.diag && ARA.diagPending && ARA.diagPending.length ? '<p class="or-wohead wn-adds">' + icon('box') + '<span>Adds <b>' + ARA.diagPending.length + ' part' + (ARA.diagPending.length === 1 ? '' : 's') + ' from Diagnostics</b> once created</span></p>' : '') +
+        (p.diag && ARA.diagPending && ARA.diagPending.length ? '<p class="or-wohead wn-adds">' + icon('box') + '<span>Adds <b>' + ARA.diagPending.length + ' part' + (ARA.diagPending.length === 1 ? '' : 's') + ' from ' + esc(ARA.diagPendingFrom || 'Diagnostics') + '</b> once created</span></p>' : '') +
         '<h2 class="form-lbl" id="lbl-type">Order Type <span class="req" aria-hidden="true">*</span></h2>' +
         '<button class="field pick" type="button" id="f-type" aria-haspopup="dialog" aria-labelledby="lbl-type f-type-v"><span class="pick-v" id="f-type-v"><b></b></span>' + icon('angle-small-down', 'chev') + '</button>' +
         '<label class="form-lbl" for="f-equip" id="lbl-equip"></label>' +
@@ -155,7 +155,7 @@ ARA.views['wo-new'] = function (el, p) {
       // opened from the Diagnostic Assistant's cart: its parts go on the new work order (web shape for parts outside the catalog)
       ARA.state.currentWo = id;
       ARA.diagPending.forEach(function (it) { var line = ARA.addToCart(it.partNo, it.qty, id, {}); if (line && !ARA.part(it.partNo)) { line.description = it.desc; line.vendor = 'Skyjack'; line.price = it.price || 0; } });
-      ARA.diagPending = null; ARA.save();
+      ARA.diagPending = null; ARA.diagPendingFrom = null; ARA.save();
       ARA.toast('Work order #' + id + ' created', 'check');
     } else ARA.toast('Order #' + id + ' created', 'check');
     ARA.replace('work-order', 'fade', { id: id });

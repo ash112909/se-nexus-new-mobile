@@ -1,209 +1,147 @@
-/* Shopping list, quantity review (DES-50, USE-CASES 1 states 2 and 3). The list as authored, in its order,
-   each member with the quantity the fleet recommends, editable for this order only. Members that went bad
-   since the list was written are caught here, before the cart inherits them:
-   - replaced (superseded): "Replaced by JLG-4120-329"; Use Replacement swaps it in for this order
-   - priced by unit (serialPricing, no serial in context): "Needs a unit for pricing"; Choose Unit sets it
-   - backordered: ship time, Keep or Skip
-   Every member has an include check (iOS selection circle). "Add N items to cart" adds every included
-   member in 1 action; skipped members are left out. Edit opens list-edit as a modal.
-   1017 (V2 proactive maintenance): Prepare for a unit. The list is the template; the unit chosen for this order
-   adjusts it from its service history (ARA.ops.kit): a part the history points at and the list lacks is added,
-   with the reason, included like any member. The unit also prices serial-priced parts and goes on every line.
-   State: #/list?id=sl-insp-1930   #/list?id=sl-insp-1930&unit=FL-118 (prepared for FL-118) */
+/* A list (DES-51). 1208 (owner): the same as web's list panel (#/lists, the selected list):
+   - header: name, Private or Public, rename (pencil, your lists), item count; Add all to cart, Make public or
+     private, Edit and Delete (your lists)
+   - 1 card per part, in the list's order: part number, ×qty when more than 1, name, supplier and unit of measure,
+     sub-assembly; Add to cart, View part (the part card), Move to… (another of your lists) and Remove (your lists)
+   - Add to cart and Add all to cart ask for the work order (open work orders, or Create new work order); the
+     parts go on that work order's cart with the list's quantities
+   - an empty list: "This list is empty." and Edit list
+   Price and availability show on the part card only (owner, 1208).
+   State: #/list?id=sl-insp-1930 */
 ARA.views.list = function (el, p) {
-  var UI = ARA.ui, esc = ARA.esc, icon = ARA.icon, money = ARA.money, LX = ARA.lx;
+  var D = ARA.data, UI = ARA.ui, esc = ARA.esc, icon = ARA.icon, LX = ARA.lx;
   var l = ARA.list(p.id);
   if (!l) {
-    el.innerHTML = '<section class="view screen lr">' + UI.nav({ back: 'Lists', title: 'Shopping List' }) +
+    el.innerHTML = '<section class="view screen lr">' + UI.nav({ back: 'Lists', title: 'List' }) +
       '<div class="pane">' + UI.empty({ icon: 'list', tone: 'neutral', title: 'This list was deleted', text: 'Parts already added to a work order stay there.', action: { label: 'All Lists', attrs: ' data-go="lists"' } }) + '</div></section>';
     ARA.chrome({ status: 'dark', indicator: 'dark' });
-    el.addEventListener('click', function (e) { ARA.kitClick(e); });
+    el.addEventListener('click', ARA.kitClick);
     return;
   }
-  // review lines: a draft for this order; the list itself does not change
-  var lines = l.items.map(function (i) {
-    var part = ARA.part(i.pn), bad = LX.issue(part);
-    return { pn: i.pn, use: i.pn, qty: i.qty, on: bad !== 'superseded' && bad !== 'serial' && bad !== 'backordered' };
-  });
-  var added = 0, addedTo = null, sheet = null;
-  // V2: the unit this order is prepared for (the search context's unit when it fits the list's model)
-  if (p.unit && ARA.asset(p.unit)) ARA.setContext({ equip: p.unit, wo: null });
-  function kitUnit() { var c = ARA.ctx(), a = c.equip && ARA.asset(c.equip); return a && (!l.machine || a.model === l.machine) ? a : null; }
-  function adjust() {
-    lines = lines.filter(function (x) { return !x.extra; });
-    var u = kitUnit(), k = u ? ARA.ops.kit(l, u.equip) : null;
-    if (k) k.adds.forEach(function (a) { lines.push({ pn: a.pn, use: a.pn, qty: a.qty, on: true, extra: true, because: ARA.ops.because(a.events) }); });
-    return k;
-  }
-  var kit = adjust();
+  var renaming = false;
+  function can() { return LX.canEdit(l); }
+  function others() { return ARA.lists().filter(function (o) { return o.id !== l.id && LX.canEdit(o); }); }
 
-  function lineIssue(x) { return x.use !== x.pn ? 'swapped' : LX.issue(ARA.part(x.pn)); }
-  function included() { return lines.filter(function (x) { var k = lineIssue(x); return x.on && k !== 'superseded' && k !== 'serial'; }); }
-  function count() { return included().reduce(function (n, x) { return n + x.qty; }, 0); }
-  function total() { return included().reduce(function (t, x) { return t + ARA.part(x.use).price * x.qty; }, 0); }
-
-  function issueBox(x, i) {
-    var k = lineIssue(x), part = ARA.part(x.pn);
-    if (x.extra) return '<div class="lr-issue info">' + icon('time-past') + '<div><b>Added for ' + esc(kit.unit.equip) + '</b><p>Its history: ' + esc(x.because) + '.</p></div></div>';
-    if (k === 'superseded') {
-      var rep = ARA.part(part.supersededBy);
-      return '<div class="lr-issue warning">' + icon('swap') + '<div><b>Replaced by ' + esc(part.supersededBy) + '</b><p>' + esc(rep.name) + ', ' + money(rep.price) + '. The old number cannot be ordered.</p>' +
-        '<button class="btn-o slim" type="button" data-use="' + i + '">Use Replacement</button></div></div>';
-    }
-    if (k === 'swapped') {
-      return '<div class="lr-issue success">' + icon('check') + '<div><b>Using ' + esc(x.use) + ' for this order</b><p>Replaces ' + esc(x.pn) + '. The list keeps the old number until you edit it.</p>' +
-        '<button class="btn-o slim" type="button" data-unuse="' + i + '">Undo</button></div></div>';
-    }
-    if (k === 'serial') {
-      return '<div class="lr-issue warning">' + icon('lock') + '<div><b>Needs a unit for pricing</b><p>' + esc(ARA.supplierOf(x.pn).name) + ' prices this part by serial number. Choose the unit it is for.</p>' +
-        '<button class="btn-o slim" type="button" data-unit="' + i + '">Choose Unit</button></div></div>';
-    }
-    if (k === 'backordered') {
-      return '<div class="lr-issue warning">' + icon('time-past') + '<div><b>Backordered · ' + esc(part.eta) + '</b><p>Keep it on this order or skip it for now.</p>' +
-        '<div class="lr-choice" role="radiogroup" aria-label="Backordered part">' +
-          '<button type="button" role="radio" aria-checked="' + x.on + '" data-keep="' + i + '">Keep</button>' +
-          '<button type="button" role="radio" aria-checked="' + !x.on + '" data-skip="' + i + '">Skip</button></div></div></div>';
-    }
-    return '';
-  }
-  function line(x, i) {
-    var part = ARA.part(x.use), k = lineIssue(x), blocked = k === 'superseded' || k === 'serial';
-    var on = x.on && !blocked;
-    var step = UI.stepper(x.qty, 'Quantity of ' + part.name).replace('class="stepper"', 'class="stepper small"');
-    var price = ARA.priceVisible(part) ? '<b>' + money(part.price) + '</b><small class="lr-each">each</small>' : '<b class="lr-np">No price</b>';
-    return '<div class="lr-line' + (on ? '' : ' skipped') + '" data-line="' + i + '">' +
-      '<div class="lr-top">' +
-        '<button class="lr-check" type="button" role="checkbox" aria-checked="' + on + '"' + (blocked ? ' disabled' : '') + ' data-toggle="' + i + '" aria-label="Include ' + esc(part.name) + '">' + '<span class="ck">' + icon('check') + '</span></button>' +
-        '<button class="lr-main" type="button" data-go="part" data-pn="' + esc(part.pn) + '">' + UI.thumb() +
-          '<span class="main"><b>' + esc(part.name) + '</b><small>' + esc(part.pn) + ' · ' + esc(part.uom) + '</small>' + UI.stock(part) + '</span>' +
-          '<span class="end">' + price + '</span></button>' +
-      '</div>' +
-      issueBox(x, i) +
-      '<div class="lr-foot">' + step + '<b class="lr-sum">' + (on ? money(part.price * x.qty) : blocked ? 'Not added' : 'Skipped') + '</b></div>' +
-    '</div>';
-  }
   function head() {
-    var mach = LX.machineName(l.machine), n = LX.issues(l), c = ARA.ctx();
-    return '<h2 class="h-title lr-title">' + esc(l.name) + '</h2>' +
-      (l.description ? '<p class="h-sub">' + esc(l.description) + '</p>' : '') +
-      '<div class="lr-meta">' + UI.chip(l.tag, 'neutral') + (mach ? '<span>' + icon('truck-side') + esc(mach) + '</span>' : '') + '</div>' +
-      '<p class="lr-by">Updated by ' + esc(l.updatedBy) + ', ' + esc(l.updatedAt) + '</p>' +
-      (n ? UI.banner('<b>' + n + ' part' + (n === 1 ? ' has' : 's have') + ' changed since this list was written.</b> Check ' + (n === 1 ? 'it' : 'them') + ' before ' + (n === 1 ? 'it goes' : 'they go') + ' to a work order.', 'warning', 'exclamation') : '') +
-      (c.serial && !kitUnit() ? '<p class="lr-unit">' + icon('marker') + '<span>Priced for unit <b>' + esc(c.equip || c.serial) + '</b>, serial ' + esc(c.serial) + '</span></p>' : '') + prep();
+    var vis = l.public ? '<span class="wl-vis pub">' + icon('share') + 'Public</span>' : '<span class="wl-vis priv">' + icon('lock') + 'Private</span>';
+    var name = renaming
+      ? '<div class="wl-ren"><div class="field"><input id="wl-ren" type="text" value="' + esc(l.name) + '" aria-label="List name" enterkeyhint="done"></div>' +
+        '<button type="button" class="btn-o slim" data-ren-cancel>Cancel</button><button type="button" class="btn primary slim" data-ren-save>' + icon('check') + 'Save</button></div>'
+      : '<div class="wl-title"><h2 class="h-title">' + esc(l.name) + '</h2>' + (can() ? '<button type="button" class="wl-ren-btn" data-ren aria-label="Rename list">' + icon('pencil') + '</button>' : '') + '</div>';
+    return name + '<p class="wl-sub">' + vis + '<span>' + l.items.length + ' item' + (l.items.length !== 1 ? 's' : '') + '</span></p>' +
+      (can() ? '<div class="wl-acts">' +
+        (l.items.length ? '<button type="button" class="btn primary wl-all" data-add-all>' + icon('shopping-cart') + 'Add all to cart</button>' : '') +
+        '<div class="wl-acts-row"><button type="button" class="btn-o" data-pub>' + icon(l.public ? 'lock' : 'share') + (l.public ? 'Make private' : 'Make public') + '</button>' +
+        '<button type="button" class="btn-o" data-edit>' + icon('pencil') + 'Edit</button>' +
+        '<button type="button" class="btn-o danger" data-del>' + icon('trash') + 'Delete</button></div></div>' : '');
   }
-  // V2: the unit this order is for, and what its history changed
-  function prep() {
-    if (!l.machine) return '';
-    if (!kit) return '<div class="list lr-prep">' + UI.row({ title: 'Prepare for a unit', sub: 'Its service history adjusts this list', lead: '<span class="lead-ico">' + icon('marker') + '</span>', data: { prep: '1' } }) + '</div>';
-    var h = kit.history.slice(0, 3);
-    return '<div class="lr-for"><div class="lr-for-hd">' + icon('marker') + '<p><b>Prepared for ' + esc(kit.unit.equip) + '</b><small>' + esc(kit.unit.serial + ' · ' + kit.unit.location) + '</small></p>' +
-        '<button class="btn-o slim" type="button" data-prep="1">Change</button></div>' +
-      (h.length ? '<ul class="lr-hist">' + h.map(function (e) { return '<li><time>' + esc(e.date.replace(/, \d{4}$/, '')) + '</time><span>' + esc(e.event) + '</span></li>'; }).join('') + '</ul>' : '<p class="lr-hist-none">No service events recorded for this unit.</p>') +
-      '<p class="lr-for-sum">' + (kit.adds.length ? kit.adds.length + ' part' + (kit.adds.length === 1 ? '' : 's') + ' added from its history, below.' : 'Its history adds nothing to this list.') + '</p></div>';
-  }
-  function choosePrep() {
-    var hist = function (u) { return ARA.ops.history(u.equip).length; };
-    var units = ARA.assetsHere().filter(function (a) { return a.model === l.machine; }).sort(function (a, b) { return hist(b) - hist(a) || (a.equip < b.equip ? -1 : 1); }).slice(0, 8);
-    sheet = IOS.sheet(el.querySelector('#layer'),
-      '<div class="sheet-hd"><h2 id="lp-t">Prepare for a unit</h2><p>' + esc(LX.machineName(l.machine)) + ' units, the ones with service history first.</p>' +
-        '<button class="close" type="button" aria-label="Close" data-x>' + icon('cross-small') + '</button></div>' +
-      '<div class="unit-pick scrollable" role="listbox" aria-label="Units">' + units.map(function (u) {
-        var n = hist(u);
-        return '<button class="up-row" type="button" role="option" aria-selected="' + (kit && kit.unit.equip === u.equip) + '" data-prep-unit="' + esc(u.equip) + '"><span class="main"><b>' + esc(u.equip) + '</b><small>' + esc(u.location) + ' · ' + (n ? n + ' service event' + (n === 1 ? '' : 's') : 'no service events') + '</small></span>' + UI.chip(u.status) + '</button>';
-      }).join('') + '</div>',
-      { label: 'lp-t', onClose: function () { sheet = null; } });
-  }
-  function prepareFor(equip) {
-    ARA.setContext({ equip: equip, wo: null });
-    kit = adjust(); added = 0;
-    lines.forEach(function (x) { if (LX.issue(ARA.part(x.pn)) === 'serial') x.on = true; });
-    var done = function () { render(); ARA.toast(kit.adds.length ? 'Adjusted for ' + equip + ': ' + kit.adds.length + ' part' + (kit.adds.length === 1 ? '' : 's') + ' added' : 'Prepared for ' + equip, 'check'); };
-    if (sheet) sheet.close().then(done); else done();
+  function card(item) {
+    var part = ARA.part(item.pn);
+    if (!part) return '';
+    var sup = ARA.supplierOf(item.pn), mv = can() && others().length;
+    return '<li class="wl-item">' +
+      '<div class="wl-item-top"><span class="wl-pn">' + esc(part.pn) + '</span>' + (item.qty > 1 ? '<span class="wl-qty">×' + item.qty + '</span>' : '') + '</div>' +
+      '<div class="wl-item-desc">' + esc(part.name) + '</div>' +
+      '<div class="wl-item-meta"><span>' + esc(sup.name) + '</span>' + (part.uom ? '<span class="uom-badge">' + esc(part.uom) + '</span>' : '') + (part.sub ? '<span class="wl-item-sub">' + esc(part.sub) + '</span>' : '') + '</div>' +
+      '<div class="wl-item-acts">' +
+        '<button type="button" class="btn-o slim" data-add="' + esc(part.pn) + '">' + icon('shopping-cart') + 'Add to cart</button>' +
+        '<button type="button" class="btn-o slim" data-go="part" data-pn="' + esc(part.pn) + '">' + icon('search') + 'View part</button>' +
+        (mv ? '<button type="button" class="btn-o slim icon-only" data-move="' + esc(part.pn) + '" aria-label="Move ' + esc(part.name) + ' to another list">' + icon('arrow-small-right') + 'Move to…</button>' : '') +
+        (can() ? '<button type="button" class="wl-del" data-rm="' + esc(part.pn) + '" aria-label="Remove ' + esc(part.name) + ' from list">' + icon('trash') + '</button>' : '') +
+      '</div></li>';
   }
   function body() {
-    if (!l.items.length) {
-      return head() + UI.empty({ icon: 'list', tone: 'neutral', title: 'No parts on this list', text: 'Add parts from the same search you use to order.', action: { label: 'Edit List', attrs: ' data-edit' } });
-    }
-    var inc = included().length;
-    return head() +
-      UI.overline('Quantity review', '<span class="lr-count">' + inc + ' of ' + lines.length + ' included</span>') +
-      '<div class="list lr-list">' + lines.map(line).join('') + '</div>' +
-      '<p class="lr-note">Quantities here are for this order only. Edit the list to change what your fleet recommends.</p>';
-  }
-  function bar() {
-    if (!l.items.length) return '';
-    var n = count();
-    if (added && n) {
-      return '<div class="or-bar-sum"><small>Added to #' + addedTo + '</small><b>' + added + ' item' + (added === 1 ? '' : 's') + '</b></div>' +
-        '<button class="btn primary lr-cta" type="button" data-go="work-order" data-id="' + addedTo + '">View work order #' + addedTo + '</button>';
-    }
-    return '<div class="or-bar-sum"><small>' + (n ? 'Estimated total' : 'Nothing included') + '</small><b>' + money(total()) + '</b></div>' +
-      '<button class="btn primary lr-cta" type="button" data-addall' + (n ? '' : ' disabled') + '>Add ' + n + ' item' + (n === 1 ? '' : 's') + ' to work order</button>';
+    return '<div class="wl-head">' + head() + '</div>' +
+      (!l.items.length
+        ? '<div class="wl-empty"><p>This list is empty.</p><p>Add parts using <b>Add to a list</b> on any part.</p>' + (can() ? '<button type="button" class="btn-o" data-edit>' + icon('pencil') + 'Edit list</button>' : '') + '</div>'
+        : '<ul class="wl-items">' + l.items.map(card).join('') + '</ul>');
   }
 
-  el.innerHTML = '<section class="view screen lr">' +
-    UI.nav({ back: 'Lists', title: 'Shopping List', right: '<button class="nav-txt" type="button" data-edit>Edit</button>' + UI.cartBtn() }) +
-    '<div class="pane with-bar" id="lr-pane"></div>' + UI.bottomBar('<span id="lr-bar" class="lr-bar"></span>') + '</section>' +
-    '<div class="layer" id="layer"></div>';
+  el.innerHTML = '<section class="view screen lr wl">' + UI.nav({ back: 'Lists', title: l.name }) + '<div class="pane" id="wl-pane"></div></section><div class="layer" id="wl-layer"></div>';
   ARA.chrome({ status: 'dark', indicator: 'dark' });
-  var pane = el.querySelector('#lr-pane'), barEl = el.querySelector('#lr-bar');
-  if (!l.items.length) { el.querySelector('.bottom-bar').remove(); pane.classList.remove('with-bar'); }
-
+  var pane = el.querySelector('#wl-pane'), layer = el.querySelector('#wl-layer');
   function render() {
-    var top = pane.scrollTop;
     pane.innerHTML = body();
-    barEl.innerHTML = bar();
-    pane.scrollTop = top;
+    if (renaming) { var i = pane.querySelector('#wl-ren'); if (i) { i.focus(); i.select(); } }
   }
-  function chooseUnit(i) {
-    var part = ARA.part(lines[i].pn), m = ARA.machine(part.machine);
-    // units of this model at the chosen location, the ones with an open work order first, 5 at most
-    var open = {};
-    ARA.workOrders().forEach(function (w) { if (w.status !== 'Done' && !ARA.state.cancelled[w.id]) open[w.equip] = w.id; });
-    var units = ARA.assetsHere().filter(function (a) { return a.model === part.machine; })
-      .sort(function (a, b) { return (open[b.equip] ? 1 : 0) - (open[a.equip] ? 1 : 0); }).slice(0, 5);
-    IOS.actionSheet({
-      title: 'Price for which unit?',
-      message: m.name + ' units, open work orders first',
-      actions: units.map(function (u) {
-        return { label: u.equip + (open[u.equip] ? ' · WO #' + open[u.equip] : ' · ' + u.location.replace(' Branch', '')), handler: function () {
-          var was = lines.map(function (x) { return lineIssue(x) === 'serial'; });
-          ARA.setContext({ equip: u.equip }); kit = adjust();
-          lines.forEach(function (x, k) { if (was[k]) x.on = true; });
-          render();
-          ARA.toast('Priced for ' + u.equip, 'check');
-        } };
-      }).concat([{ label: 'Cancel', style: 'cancel' }]),
-    });
-  }
-  function addAll() {
-    var inc = included(), n = count();
-    if (!n) return;
-    ARA.toWO(null, function (id) {
-      inc.forEach(function (x) { ARA.addToCart(x.use, x.qty, id, { backorderAccepted: lineIssue(x) === 'backordered' }); });
-      added = n; addedTo = id;
-      ARA.toast('Added ' + n + ' item' + (n === 1 ? '' : 's') + ' to work order #' + id, 'clipboard-list');
-      render();
+
+  // the work order the parts go to (web's woPickDlg): open work orders, or Create new work order
+  function woPick(confirmLabel, items, onDone) {
+    var wos = ARA.allWorkOrders().filter(function (w) { return w.status !== 'Done' && !(ARA.state.cancelled || {})[w.id]; }), pick = null;
+    function toNew() {
+      ARA.diagPending = items.map(function (i) { var pt = ARA.part(i.pn); return { partNo: i.pn, qty: i.qty, desc: pt ? pt.name : i.pn, price: pt ? pt.price : 0 }; });
+      ARA.diagPendingFrom = '"' + l.name + '"';
+      ARA.go('wo-new', { diag: '1' }, 'modal');
+    }
+    if (!wos.length) { toNew(); return; }
+    var sh = IOS.sheet(layer, '<div class="dg-sh"><div class="sheet-hd util wo-sh-hd"><div><h2 id="wl-sh-t">Add to work order</h2></div><button class="close" type="button" aria-label="Close" data-sh-x>' + icon('cross-small') + '</button></div>' +
+      '<div class="dg-sh-scroll dg-ctx-opts">' + wos.map(function (w) {
+        return '<button type="button" class="dg-opt" data-pick="' + esc(w.id) + '" aria-pressed="false">' + icon('clipboard-list') + '<span><b>#' + esc(w.id) + '</b><small>' + esc((w.issue || w.equip) + ' · ' + w.equip) + '</small></span><span class="dg-radio" aria-hidden="true"></span></button>';
+      }).join('') + '<button type="button" class="btn-o dg-sh-new" data-pick-new>' + icon('plus-small') + 'Create new work order</button></div>' +
+      '<div class="wo-sh-btns"><button type="button" class="btn-o" data-sh-x>Cancel</button><button type="button" class="btn primary" data-pick-ok>' + icon('shopping-cart') + esc(confirmLabel) + '</button></div></div>', { label: 'wl-sh-t' });
+    sh.el.classList.add('wo-sheet', 'tall');
+    sh.el.querySelectorAll('.dg-sh-scroll').forEach(function (n) { n.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); });
+    sh.el.addEventListener('click', function (e) {
+      var t = e.target.closest('button'); if (!t) return;
+      if (t.hasAttribute('data-sh-x')) { sh.close(); return; }
+      if (t.dataset.pick) { pick = t.dataset.pick; sh.el.querySelectorAll('[data-pick]').forEach(function (b) { var on = b.dataset.pick === pick; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); return; }
+      if (t.hasAttribute('data-pick-new')) { sh.close().then(toNew); return; }
+      if (t.hasAttribute('data-pick-ok')) {
+        if (!pick) { ARA.toast('Select a work order first', 'exclamation'); return; }
+        var id = pick; sh.close().then(function () { items.forEach(function (i) { ARA.addToCart(i.pn, i.qty, id, {}); }); onDone(id); });
+      }
     });
   }
 
+  el.addEventListener('keydown', function (e) {
+    if (!renaming) return;
+    if (e.key === 'Enter') { e.preventDefault(); var b = el.querySelector('[data-ren-save]'); if (b) b.click(); }
+    if (e.key === 'Escape') { renaming = false; render(); }
+  });
   el.addEventListener('click', function (e) {
+    if (layer.contains(e.target)) return;
     if (ARA.kitClick(e)) return;
     var t = e.target.closest('button');
-    if (!t || t.disabled || t.closest('[inert]')) return;
-    var d = t.dataset, row = t.closest('[data-line]'), i = row ? +row.dataset.line : -1;
+    if (!t || t.closest('[inert]')) return;
+    var d = t.dataset;
+    if (t.hasAttribute('data-ren')) { renaming = true; render(); return; }
+    if (t.hasAttribute('data-ren-cancel')) { renaming = false; render(); return; }
+    if (t.hasAttribute('data-ren-save')) {
+      var nm = (pane.querySelector('#wl-ren').value || '').trim();
+      if (nm) { l.name = nm; l.updatedBy = D.user.name; l.updatedAt = LX.today(); ARA.saveLists(); el.querySelector('.nav-title').textContent = nm; }
+      renaming = false; render(); return;
+    }
+    if (t.hasAttribute('data-pub')) { l.public = !l.public; ARA.saveLists(); render(); return; }
     if (t.hasAttribute('data-edit')) { ARA.go('list-edit', { id: l.id }, 'modal'); return; }
-    if (t.hasAttribute('data-addall')) { addAll(); return; }
-    if (d.step) { lines[i].qty = Math.max(1, lines[i].qty + (+d.step)); added = 0; render(); return; }
-    if (d.toggle != null) { lines[+d.toggle].on = !lines[+d.toggle].on; added = 0; render(); return; }
-    if (d.use != null) { var x = lines[+d.use]; x.use = ARA.part(x.pn).supersededBy; x.on = true; added = 0; render(); ARA.toast('Using ' + x.use + ' for this order', 'swap'); return; }
-    if (d.unuse != null) { var y = lines[+d.unuse]; y.use = y.pn; y.on = false; added = 0; render(); return; }
-    if (d.keep != null) { lines[+d.keep].on = true; added = 0; render(); return; }
-    if (d.skip != null) { lines[+d.skip].on = false; added = 0; render(); return; }
-    if (d.unit != null) { chooseUnit(+d.unit); return; }
-    if (d.prep) { choosePrep(); return; }
-    if (d.prepUnit) { prepareFor(d.prepUnit); return; }
-    if (t.hasAttribute('data-x') && sheet) { sheet.close(); return; }
+    if (t.hasAttribute('data-del')) {
+      IOS.actionSheet({ title: 'Delete "' + l.name + '"?', message: 'Your team stops seeing this list. Parts already in a cart stay there. This cannot be undone.',
+        actions: [{ label: 'Delete list', style: 'destructive', handler: function () { var ls = ARA.lists(); ls.splice(ls.indexOf(l), 1); ARA.saveLists(); ARA.toast('List deleted', 'trash'); ARA.replace('lists', 'fade'); } }, { label: 'Keep it', style: 'cancel' }] });
+      return;
+    }
+    if (t.hasAttribute('data-add-all')) {
+      var all = l.items.slice();
+      woPick('Add all to cart', all, function (wo) { ARA.toast('Added ' + all.length + ' item' + (all.length !== 1 ? 's' : '') + ' to cart · WO #' + wo, 'shopping-cart'); });
+      return;
+    }
+    if (d.add) {
+      var it = l.items.filter(function (i) { return i.pn === d.add; })[0], part = ARA.part(d.add);
+      woPick('Add to cart', [{ pn: d.add, qty: it ? it.qty : 1 }], function (wo) { ARA.toast(part.name + ' added to cart · WO #' + wo, 'shopping-cart'); });
+      return;
+    }
+    if (d.move) {
+      var pn = d.move;
+      IOS.actionSheet({ title: 'Move to…', actions: others().map(function (o) {
+        return { label: o.name, handler: function () {
+          var item = l.items.filter(function (i) { return i.pn === pn; })[0];
+          if (!item) return;
+          if (!o.items.some(function (i) { return i.pn === pn; })) o.items.push({ pn: pn, qty: item.qty });
+          l.items = l.items.filter(function (i) { return i.pn !== pn; });
+          ARA.saveLists(); render(); ARA.toast('Moved to "' + o.name + '"', 'check');
+        } };
+      }).concat([{ label: 'Cancel', style: 'cancel' }]) });
+      return;
+    }
+    if (d.rm) { l.items = l.items.filter(function (i) { return i.pn !== d.rm; }); ARA.saveLists(); render(); }
   });
   render();
 };
