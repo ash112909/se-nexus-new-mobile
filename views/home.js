@@ -81,6 +81,10 @@ ARA.views.home = function (el, p) {
   // yellow. They replace the 6 shortcut tiles; every one of those destinations stays in the menu (ui/kit.js UI.MENU).
   // Work orders and assets follow the location, and their accessible names say which.
   function where() { return ARA.state.location === 'all' ? 'all locations' : 'at ' + ARA.locationLabel().name; }
+  function subline() {
+    var d = ARA.tx.today();
+    return d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' }) + ' • ' + ARA.locationLabel().name;
+  }
   function tiles() {
     var n = pending().length, wos = activeWOs().length, units = ARA.assetsHere().length;
     return [
@@ -113,8 +117,10 @@ ARA.views.home = function (el, p) {
       '<div class="scroll-wrap"><div class="ptr" aria-hidden="true">' + ARA.activity() + '</div>' +
         '<div class="scroll" id="home-body">' +
           '<h1 class="greet">' + ARA.greeting() + ',<br><span class="greet-name">' + esc(D.user.first) + '</span></h1>' +
+          // today and the chosen location, as web's sub line under the greeting
+          '<p class="greet-sub" id="greet-sub">' + esc(subline()) + '</p>' +
           '<div class="appr-sec" id="appr-sec">' +
-            '<h2 class="sr-only" id="appr-h">Recent orders and work orders</h2>' +
+            '<div class="ops-head"><h2 id="appr-h">Recent orders &amp; work orders</h2><button class="ops-all" type="button" data-go="work-orders">View all</button></div>' +
             '<div class="cards" id="cards" role="region" aria-roledescription="carousel" aria-labelledby="appr-h">' + cards() + '</div>' +
             '<div class="dots" id="dots">' + dots() + '</div></div>' +
           '<section class="qa-sec" aria-label="Quick actions">' +
@@ -286,6 +292,7 @@ ARA.views.home = function (el, p) {
     setTimeout(function () {
       open && open.close();
       renderTiles();
+      el.querySelector('#greet-sub').textContent = subline();
       track.innerHTML = cards(); dotsEl.innerHTML = dots(); track.scrollLeft = 0;
       // the counts that follow the location pulse
       el.querySelectorAll('.tile[data-go="work-orders"] .metric, .tile[data-go="fleet"] .metric').forEach(function (m) {

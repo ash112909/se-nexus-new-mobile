@@ -456,6 +456,16 @@
   .ops-approve:disabled { opacity: .45; }
 }
 
+/* Home head (owner's frame, 2026-12): today and the location under the greeting; Recent orders & work orders with a
+   View all button over the record cards (web's section head) */
+@layer components {
+  .greet-sub { margin: 8px 0 0 8px; font-size: 15px; line-height: 20px; color: var(--ink); }
+  .home .appr-sec { margin-top: 26px; }
+  .ops-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px 8px; }
+  .ops-head h2 { min-width: 0; font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -.4px; color: var(--ink); }
+  .ops-all { flex: none; min-height: 44px; padding: 0 14px; border: 1.5px solid var(--land-tile-edge); border-radius: 12px; background: var(--land-card); color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; letter-spacing: -.2px; }
+}
+
 /* Fleet news & updates sheet (owner's frame, 2026-12): a white sheet from 256 down, grab handle, centred title with a
    plain X and a full-width rule under it; rows with a tinted kicker (icon + kind), a bold title and a 1-line summary;
    View all pinned at the bottom in brand yellow. The News plate's unread dot is web's red. */
